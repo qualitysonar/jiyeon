@@ -2240,6 +2240,12 @@ body { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 8px); }
 .gdone-box { background: var(--paper); border-radius: 18px; padding: 14px 12px; display: grid; gap: 6px; justify-items: center; text-align: center; box-shadow: 0 2px 4px rgba(19, 38, 44, 0.05); }
 .gdone-box .gw-nav { width: 100%; grid-template-columns: minmax(0, 1fr); }
 
+/* ---------- 5b. 수학 코스 단원 선택 줄 ---------- */
+.g-pickrow { display: flex; justify-content: flex-end; }
+.g-pickrow .guide-pick { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.g-pickrow .guide-pick > span { font-size: 11px; font-weight: 800; color: var(--ink-2); white-space: nowrap; }
+.g-pickrow select { min-height: 36px; font-size: 12.5px; border-radius: 10px; border: 1px solid var(--v4-hair); background: var(--paper); color: var(--ink); font-weight: 700; padding: 2px 8px; }
+
 /* ---------- 6. 🔥 초특급 단골! 강조 배지 + IPA ---------- */
 .mbadge { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1.45; white-space: nowrap; }
 .mbadge.imp3.hot, .lchip.imp3.hot {
@@ -6978,18 +6984,11 @@ function guideStep1HTML(g) {
 }
 function guideStep2HTML(g, stats) {
   const ch = GRAMMAR.find(c => c.id === g.gid) || nextGrammarChapter();
-  const done = getDone('g', ch.id).done;
-  return '<div class="g-stepwrap">' +
-    '<div class="card g-headcard">' + guideStepTitleHTML(g, 2) +
-    '<p class="g-sub">' + (done ? '오늘 이 챕터 완료 ✓ — 한 번 더 훑어도 좋아!' : '공식 → 컬러 예문 → 한 줄 함정 → 확인 퀴즈 3문제로 끝!') + '</p></div>' +
-    grammarChapterHTML(ch, stats, true) + '</div>';
+  return '<div class="g-stepwrap">' + grammarChapterHTML(ch, stats, true) + '</div>';
 }
 function guideStep3HTML(g, stats) {
   ensureGuideQuiz(false);
-  return '<div class="g-stepwrap">' +
-    '<div class="card g-headcard">' + guideStepTitleHTML(g, 3) +
-    '<p class="g-sub">10문제 한 판! 시험 빈출·윤정미 실전 퀴즈 — 틀린 단어는 자동으로 헷갈려요에 저장돼.</p></div>' +
-    quizHTML(state.vocab.quiz) + '</div>';
+  return '<div class="g-stepwrap">' + quizHTML(state.vocab.quiz) + '</div>';
 }
 function moodRowHTML(mood) {
   let h = '<div class="mood-row" role="group" aria-label="오늘 기분 선택">';
@@ -7084,13 +7083,13 @@ function guideMathPickHTML(g) {
     const done = getDone('m', c.id).done;
     return '<option value="' + c.id + '"' + (c.id === g.mid ? ' selected' : '') + '>' + c.num + '장 ' + esc(c.title) + (done ? ' ✓' : '') + '</option>';
   }).join('');
-  return '<label class="cc-pick guide-pick"><span>오늘 할 단원 자유 선택 — 학원 진도에 맞춰 아무 단원이나!</span>' +
+  return '<label class="cc-pick guide-pick"><span>오늘 할 단원 자유 선택</span>' +
     '<select id="guide-math-pick" aria-label="수학 단원 자유 선택">' + opts + '</select></label>';
 }
 function guideMathStepHTML(g, stats, tabKey) {
   const ch = MATH.find(c => c.id === g.mid) || nextMathChapter();
   return '<div class="g-stepwrap">' +
-    '<div class="card g-headcard">' + guideStepTitleHTML(g, g.step) + guideMathPickHTML(g) + '</div>' +
+    '<div class="g-pickrow">' + guideMathPickHTML(g) + '</div>' +
     mathChapterHTML(ch, stats, true, tabKey) + '</div>';
 }
 /* v4: 거대한 '다음 단계로' 푸터 제거 — 상단 스테퍼(Step 1~4)로 언제든 이동 */
@@ -7367,7 +7366,7 @@ function grammarChapterHTML(ch, stats, guide) {
   if (['core', 'lp', 'quiz'].indexOf(ctab) < 0) ctab = 'core';
   let html = '<div class="chapter">';
   if (!guide) html += chapBarHTML('g', ch, idx, GRAMMAR.length);
-  html += '<div class="chapter-rest"><span class="flip-hint">집중이 안 되면 잠깐 쉬어도 괜찮아!</span><button type="button" class="rest-btn" data-act="rest">잠깐 쉴게요 ☕</button></div>';
+  if (!guide) html += '<div class="chapter-rest"><span class="flip-hint">집중이 안 되면 잠깐 쉬어도 괜찮아!</span><button type="button" class="rest-btn" data-act="rest">잠깐 쉴게요 ☕</button></div>';
   html += '<section class="card chap-hero compact v4"><div class="hero-seal">' + (done ? '<span class="seal sm">완료</span>' : '') + '</div>' +
     '<div class="chap-hero-main"><div class="ch-topline"><span class="ch-num">문법 ' + ch.num + '장</span>' +
     '<span class="lesson-chips" aria-label="윤정미 중2 연계 과">' +
@@ -7606,7 +7605,7 @@ function mathChapterHTML(ch, stats, guide, forcedTab) {
 
   let html = '<div class="chapter">';
   if (!guide) html += chapBarHTML('m', ch, idx, MATH.length);
-  html += '<div class="chapter-rest"><span class="flip-hint">집중이 안 되면 잠깐 쉬어도 괜찮아!</span><button type="button" class="rest-btn" data-act="rest">잠깐 쉴게요 ☕</button></div>';
+  if (!guide) html += '<div class="chapter-rest"><span class="flip-hint">집중이 안 되면 잠깐 쉬어도 괜찮아!</span><button type="button" class="rest-btn" data-act="rest">잠깐 쉴게요 ☕</button></div>';
   html += '<section class="card chap-hero compact"><div class="hero-seal">' + (done ? '<span class="seal sm">통과</span>' : '') + '</div>' +
     '<div class="chap-hero-main"><span class="ch-num">수학 ' + ch.num + '장</span>' +
     '<h1>' + esc(ch.title) + '</h1><p class="ch-sub">' + esc(ch.sub) + '</p>' +
