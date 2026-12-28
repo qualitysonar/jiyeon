@@ -2003,6 +2003,474 @@ body { padding-top: calc(54px + env(safe-area-inset-top)); }
   .mc-title { font-size: 18px; }
   .mc-mission-line { font-size: 16.5px; }
 }
+
+/* ==========================================================================
+   v4 — 글로벌 에듀테크(Duolingo · Quizlet · Khan Academy) 벤치마킹 전면 UI/UX 재설계
+   · Border Soup 제거: 은은한 면(surface tint) + 여백 + 최소 구분선
+   · 넓은 화면(≥768px) 진정한 2단 레이아웃 + 100dvh 한 화면 지향
+   · 3열 슬림 히어로 · 미션 스트립 · 플로우 스테퍼 코스 카드 · 3열 이어하기 타일
+   · 가이드 1줄 헤더+타이머 · IPA 2줄 발음 · 🔥 초특급 단골 · 신호등 점프 · 2단 문법 · 회고 2단
+   ========================================================================== */
+
+:root {
+  --v4-surf: var(--paper);
+  --v4-tint: color-mix(in srgb, var(--paper) 78%, var(--wall));
+  --v4-tint-2: color-mix(in srgb, var(--paper) 88%, var(--wall));
+  --v4-hair: color-mix(in srgb, var(--line) 45%, transparent);
+  --v4-amber: #F2A33A;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --v4-amber: #FFB25E; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; border: 0; }
+
+/* ---------- 0. 공통: Border Soup 제거 + 콘테이너 확장 ---------- */
+body { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 8px); }
+.topbar-inner { max-width: 1180px; padding: 0 16px; }
+.wrap { max-width: 1180px; padding: 8px 10px 6px; }
+.viewpane { gap: 8px; }
+.card {
+  background: var(--paper); border: 0; border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(19, 38, 44, 0.05), 0 6px 16px rgba(19, 38, 44, 0.05);
+}
+.ex-box, .tip-box, .pair-box { border: 0 !important; background: var(--paper-2); }
+.gex { border: 0; background: var(--paper-2); }
+.wl-item, .resume-row, .mission { border: 0; }
+.navbar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.nav-back { border: 0; background: var(--paper); color: var(--accent); font-weight: 900; box-shadow: 0 1px 2px rgba(19, 38, 44, 0.08); min-height: 40px; }
+
+/* 넓은 화면: 100dvh 안에 헤더+콘텐츠+하단 탭이 한 화면에 들어오도록 */
+@media (min-width: 768px) {
+  .wrap {
+    padding: 8px 18px 4px;
+    height: calc(100dvh - 54px - var(--tab-h) - env(safe-area-inset-bottom) - 4px);
+    overflow-y: auto;
+  }
+  .home-v4 { min-height: 100%; align-content: start; }
+}
+
+/* ---------- 1. 홈: 3열 한 줄 슬림 히어로 ---------- */
+.v4hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: stretch;
+  padding: 8px 10px; margin: 0; border-radius: 18px;
+}
+.v4hero .hv-teacher { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 1px 2px; }
+.hv-t-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hv-tag { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: var(--high); background: rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 1px 8px; line-height: 1.5; white-space: nowrap; }
+.hv-date { min-width: 0; font-size: 11px; font-weight: 700; color: var(--chalk-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.greet-btn {
+  flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 30px; padding: 2px 10px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--high); color: var(--high-ink); font-size: 12px; font-weight: 900; white-space: nowrap;
+}
+.greet-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.greet-btn.playing { background: var(--accent); color: var(--accent-ink); }
+.hv-teacher-text { margin: 0; font-family: var(--f-body); font-size: clamp(13px, 1.35vw, 16px); font-weight: 800; line-height: 1.35; color: var(--chalk); word-break: keep-all; }
+.v4hero .dday-badge {
+  min-width: 104px; padding: 4px 10px 3px; border-radius: 14px; gap: 0;
+  background: var(--accent); color: var(--accent-ink);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 6px 14px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.v4hero .dday-badge .dd-label { font-size: 10px; }
+.v4hero .dday-badge .dd-num { font-size: clamp(24px, 2.7vw, 32px); }
+.v4hero .dday-badge .dd-sub { font-size: 10px; }
+.v4hero .streak-badge { min-width: 76px; padding: 4px 8px; border-radius: 14px; border: 0; background: rgba(255, 255, 255, 0.1); }
+.v4hero .streak-badge .sb-num { font-size: 22px; gap: 3px; }
+.v4hero .streak-badge .sb-num svg { width: 17px; height: 17px; }
+.v4hero .streak-badge .sb-label { font-size: 10px; }
+
+/* ---------- 2. 홈: 추천 미션 3개 스트립 (히어로 바로 밑) ---------- */
+.mis-strip { display: grid; gap: 4px; }
+.mis-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 4px; }
+.mis-head b { font-family: var(--f-body); font-size: 13px; font-weight: 900; color: var(--ink); }
+.mis-head span { font-size: 11px; font-weight: 600; color: var(--ink-2); }
+.mis-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mchip {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 5px;
+  min-height: 42px; padding: 4px 8px; border: 0; border-radius: 14px; cursor: pointer; text-align: left;
+  background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(19, 38, 44, 0.06);
+}
+.mchip-emo { font-size: 15px; line-height: 1; }
+.mchip-main { display: grid; gap: 3px; min-width: 0; }
+.mchip-t { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.mbar { display: block; height: 4px; border-radius: 999px; background: var(--paper-2); overflow: hidden; }
+.mbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--teal), var(--good)); }
+.mchip-seal { font-size: 10.5px; font-weight: 900; color: var(--teal); white-space: nowrap; }
+.mchip.done { background: var(--good-soft); }
+.mchip.done .mchip-seal { color: var(--good); font-size: 14px; }
+
+/* ---------- 3. 홈: 코스 카드 v4 — 가로 플로우 스테퍼 + 진행도 + ▶ 시작 원형 버튼 ---------- */
+.course-cards.v4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.course-cards.v4 .course-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  background: var(--paper); border: 0; border-top: 0; border-radius: 18px; padding: 9px 10px 9px 12px;
+  box-shadow: 0 1px 2px rgba(19, 38, 44, 0.06), 0 6px 14px rgba(19, 38, 44, 0.05);
+}
+.cc-body { display: grid; gap: 5px; min-width: 0; }
+.cc-head { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.cc-emo { font-size: 17px; line-height: 1; }
+.cc-title { font-family: var(--f-body); font-size: 16px; font-weight: 900; line-height: 1.15; }
+.cc-time { align-self: center; font-size: 10px; font-weight: 800; color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 1px 6px; line-height: 1.45; white-space: nowrap; }
+.cc-count { margin-left: auto; font-size: 11px; font-weight: 900; color: var(--teal); background: var(--teal-soft); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.course-card.math .cc-count { color: var(--accent); background: var(--accent-soft); }
+.cc-flow { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.cc-step {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px 2px 3px; border-radius: 999px;
+  background: var(--paper-2); color: var(--ink-2); font-size: 12px; font-weight: 800; white-space: nowrap; line-height: 1.35;
+}
+.cc-step i {
+  font-style: normal; display: inline-flex; align-items: center; justify-content: center;
+  width: 17px; height: 17px; border-radius: 50%; font-size: 10px; font-weight: 900;
+  background: color-mix(in srgb, var(--ink-2) 16%, transparent);
+}
+.cc-step b { font-weight: 800; }
+.cc-step.done { background: var(--good-soft); color: var(--good); }
+.cc-step.done i { background: var(--good); color: var(--good-ink); }
+.cc-step.cur { background: var(--teal); color: var(--teal-ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--teal) 28%, transparent); }
+.cc-step.cur i { background: rgba(255, 255, 255, 0.28); color: inherit; }
+.course-card.math .cc-step.cur { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
+.cc-arr { font-size: 10px; font-weight: 900; color: var(--ink-2); opacity: 0.45; }
+.cc-prog { display: grid; gap: 3px; min-width: 0; }
+.cc-prog .pbar { height: 6px; }
+.cc-status { font-size: 11px; font-weight: 800; color: var(--teal); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.course-card.math .cc-status { color: var(--accent); }
+.cc-pick { display: block; min-width: 0; }
+.cc-pick select { width: 100%; min-height: 28px; font-size: 11px; padding: 1px 4px; border-radius: 8px; border: 1px solid var(--v4-hair); background: var(--paper); color: var(--ink); font-weight: 700; }
+.cc-go {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  width: 50px; height: 50px; border-radius: 50%; border: 0; cursor: pointer; flex: 0 0 auto;
+  background: var(--teal); color: var(--teal-ink); font-weight: 900; font-size: 12px; line-height: 1.1;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--teal) 55%, #000), 0 6px 12px color-mix(in srgb, var(--teal) 26%, transparent);
+  transition: transform 0.08s;
+}
+.cc-go-ico { font-size: 12px; line-height: 1; }
+.course-card.math .cc-go { background: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 6px 12px color-mix(in srgb, var(--accent) 26%, transparent); }
+.cc-go:active { transform: scale(0.94); }
+
+/* ---------- 4. 홈 탭 + 이어서 공부하기 3열 아이콘 타일 ---------- */
+.vtabs.htabs button { min-height: 40px; border: 0; border-radius: 12px; background: var(--paper); box-shadow: none; font-size: 13px; }
+.vtabs.htabs button.active { background: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 55%, #000); }
+.htab-panel { gap: 8px; }
+.v4resume { padding: 8px 10px 10px; display: grid; gap: 5px; }
+.v4resume .resume-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.v4resume .resume-head h2 { margin: 0; font-family: var(--f-body); font-size: 13.5px; font-weight: 900; }
+.v4resume .resume-head span { font-size: 11px; color: var(--ink-2); font-weight: 600; }
+.resume-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.rtile {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ico main" "go go";
+  align-items: center; gap: 4px 6px; padding: 7px 8px; border: 0; border-radius: 14px;
+  background: var(--paper-2); cursor: pointer; text-align: left; color: var(--ink);
+}
+.rtile.recent { background: var(--teal-soft); }
+.rtile-ico { grid-area: ico; display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 9px; background: var(--paper); }
+.rtile-ico svg { width: 17px; height: 17px; fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rtile-main { grid-area: main; display: grid; min-width: 0; }
+.rtile-main b { font-family: var(--f-body); font-size: 13px; font-weight: 900; line-height: 1.25; }
+.rtile-detail { font-size: 10.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rtile-go { grid-area: go; font-size: 11px; font-weight: 900; color: var(--teal); }
+.end-row.v4 .btn-end { min-height: 38px; font-size: 12.5px; padding: 5px 10px; border: 0; background: var(--paper-2); }
+@media (min-width: 768px) {
+  .htab-panel.htab-today { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: center; gap: 8px; }
+  .htab-panel.htab-today > .yreview, .htab-panel.htab-today > .promise-card { grid-column: 1 / -1; }
+  .htab-panel.htab-today > .v4resume { grid-column: 1; }
+  .htab-panel.htab-today > .end-row { grid-column: 2; flex-direction: column; align-items: stretch; gap: 4px; }
+  .htab-panel.htab-today > .end-row .end-label { text-align: center; font-size: 11px; }
+  .htab-panel.htab-today > .end-row .btn-end { min-height: 34px; font-size: 12px; }
+  .htab-panel.htab-sub { max-height: calc(100dvh - 54px - var(--tab-h) - 250px); overflow-y: auto; padding-right: 2px; }
+}
+
+/* ---------- 5. 가이드: 한 줄 슬림 헤더(← 홈으로 + Step 1~4 + ⏱ 타이머) ---------- */
+.v4guide { gap: 7px; padding-bottom: 10px; }
+.gbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.gbar .guide-exit { min-height: 36px; padding: 4px 9px; font-size: 12px; font-weight: 800; border: 0; background: var(--paper); white-space: nowrap; }
+.gsteps.v4 { display: flex; gap: 4px; min-width: 0; padding: 0; margin: 0; background: transparent; border: 0; box-shadow: none; }
+.gsteps.v4 .gstep {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 3px;
+  min-height: 36px; padding: 3px 4px; border-radius: 10px; border: 0; cursor: pointer;
+  background: var(--paper); color: var(--ink-2);
+}
+.gsteps.v4 .gstep .gs-badge { font-family: var(--f-body); font-size: 10px; font-weight: 900; color: var(--accent); white-space: nowrap; }
+.gsteps.v4 .gstep .gs-lbl { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gsteps.v4 .gstep.active { background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 55%, #000); }
+.gsteps.v4 .gstep.active .gs-badge { color: var(--accent-ink); }
+.gsteps.v4 .gstep.done { background: var(--good-soft); color: var(--good); }
+.gsteps.v4 .gstep.done .gs-badge { color: var(--good); }
+.gtimer { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 900; color: var(--ink); background: var(--paper); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+.gtimer b { font-weight: 900; }
+
+/* Step 1 단어 카드 v4 */
+.g-step1.v4 { display: grid; gap: 6px; }
+.gwarm-empty.slim { margin: 0; font-size: 11.5px; color: var(--ink-2); font-weight: 600; padding: 0 4px; }
+.gwarm.v4 { padding: 6px 8px; border-radius: 14px; background: var(--paper); display: grid; gap: 4px; }
+.gwarm.v4 h3 { margin: 0; font-size: 12.5px; }
+.gwarm.v4 .gwarm-list { display: flex; gap: 6px; overflow-x: auto; }
+.gwarm.v4 .gwarm-item { flex: 1 1 0; min-width: 0; border: 0; background: var(--paper-2); padding: 6px 8px; }
+.gwords-head { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+.gwords-head h3 { margin: 0; font-size: 13.5px; white-space: nowrap; }
+.gwords-head .pbar { flex: 1 1 auto; margin: 0; }
+.gw-card.v4 {
+  background: var(--paper); border: 0; border-radius: 20px; padding: 11px 13px 10px; display: grid; gap: 7px;
+  box-shadow: 0 2px 4px rgba(19, 38, 44, 0.05), 0 10px 24px rgba(19, 38, 44, 0.06);
+}
+.gw-head { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 0 10px; }
+.gw-head .gw-word { font-family: var(--f-title); font-size: clamp(28px, 5vw, 40px); line-height: 1.08; color: var(--ink); }
+.pron2 { display: inline-flex; flex-direction: column; gap: 0; line-height: 1.25; padding-bottom: 3px; }
+.pron2-ipa { font-family: var(--f-body); font-size: 14px; font-weight: 700; color: var(--ink-2); letter-spacing: 0.01em; white-space: nowrap; }
+.pron2-ko { font-size: 12.5px; font-weight: 800; color: var(--teal); white-space: nowrap; }
+.gw-metarow { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.gw-peek { font-size: 11.5px; font-weight: 800; color: var(--teal); white-space: nowrap; min-height: 30px; padding: 2px 6px; }
+.gw-actions.v4 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.gw-actions.v4 .btn { min-height: 42px; padding: 4px 3px; font-size: 13px; border-radius: 12px; font-weight: 800; white-space: nowrap; gap: 2px; }
+.gw-actions.v4 .gw-no { background: var(--warn-soft); border: 0; color: var(--warn); }
+.gw-actions.v4 .gw-no[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--warn); }
+.gw-actions.v4 .gw-yes { background: var(--good); border: 0; color: var(--good-ink); }
+.gw-actions.v4 .gw-yes[aria-pressed="true"] { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6); }
+.gw-actions.v4 .gw-skip { background: transparent; border: 1.5px solid var(--v4-hair); color: var(--ink-2); font-weight: 700; font-size: 12.5px; }
+.gw-nav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.gw-nav .btn { min-height: 38px; font-size: 12.5px; padding: 4px 8px; border-radius: 12px; border: 0; background: var(--paper); font-weight: 800; white-space: nowrap; }
+.gw-nav .gwn-next { background: var(--accent); color: var(--accent-ink); }
+.gw-nav .btn[disabled] { opacity: 0.4; }
+.wtraffic { display: flex; justify-content: center; align-items: center; gap: 0; overflow-x: auto; padding: 2px 0; }
+.wdot { flex: 0 0 auto; width: 26px; height: 26px; padding: 0; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.wdot::before { content: ''; display: block; width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--ink-2) 20%, transparent); transition: transform 0.12s; }
+.wdot.good::before { background: var(--good); }
+.wdot.confused::before { background: var(--v4-amber); }
+.wdot.none::before { background: color-mix(in srgb, var(--ink-2) 20%, transparent); }
+.wdot.cur::before { transform: scale(1.3); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+.gdone-box { background: var(--paper); border-radius: 18px; padding: 14px 12px; display: grid; gap: 6px; justify-items: center; text-align: center; box-shadow: 0 2px 4px rgba(19, 38, 44, 0.05); }
+.gdone-box .gw-nav { width: 100%; grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- 6. 🔥 초특급 단골! 강조 배지 + IPA ---------- */
+.mbadge { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1.45; white-space: nowrap; }
+.mbadge.imp3.hot, .lchip.imp3.hot {
+  background: linear-gradient(100deg, #FF5A36, #FF9E3D 40%, #FFD84D 55%, #FF5A36 70%, #FF5A36);
+  background-size: 220% 100%;
+  color: #2A0D06; font-weight: 900;
+  box-shadow: 0 0 0 1px rgba(196, 55, 31, 0.35), 0 0 10px rgba(255, 120, 40, 0.55);
+  animation: hotShine 2.8s linear infinite;
+}
+.mbadge.tb.hot-tb { background: var(--high-soft); color: var(--high-ink); font-weight: 900; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--warn) 42%, transparent); }
+@keyframes hotShine { 0% { background-position: 0% 50%; } 100% { background-position: 220% 50%; } }
+@media (prefers-reduced-motion: reduce) { .mbadge.imp3.hot, .lchip.imp3.hot { animation: none; } }
+
+/* ---------- 7. 단어 탭 v4: 필터 압축 + 좌우 높이 동기화 독립 스크롤 ---------- */
+.vocab-top.v4 { gap: 6px; padding: 9px 10px; }
+.vocab-top-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+.vocab-top-row .seg { width: 100%; }
+.vocab-top-row .qmode-seg button { font-size: 12.5px; min-height: 38px; }
+.filter-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 7px; }
+.fsel { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px; min-width: 0; }
+.fsel > span { font-size: 11px; font-weight: 900; color: var(--ink-2); white-space: nowrap; }
+.fsel select {
+  width: 100%; min-width: 0; min-height: 34px; padding: 2px 6px; border-radius: 10px;
+  border: 1px solid var(--v4-hair); background: var(--paper); color: var(--ink); font-size: 12.5px; font-weight: 700;
+}
+.vocab-top .study-tips { margin: 0; }
+@media (min-width: 768px) {
+  .filter-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .vocab-top-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; }
+}
+/* 좌 카드 ↔ 우 목록 높이 동기화: 우측 패널은 좌측 높이만큼만 차지하고 내부에서만 스크롤 */
+.vocab-layout { align-items: start; }
+.word-list-panel { min-width: 0; }
+.word-list-panel .wl-scroll { max-height: 560px; overflow-y: auto; overscroll-behavior: contain; }
+@media (min-width: 768px) {
+  .vocab-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 350px); align-items: stretch; }
+  .word-list-panel { display: flex; flex-direction: column; height: 0; min-height: 100%; overflow: hidden; padding: 10px 8px 8px; }
+  .word-list-panel .wl-scroll { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
+}
+.word-big { font-family: var(--f-title); }
+.word-head { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 0 10px; }
+.word-head .pron2 { padding-bottom: 4px; }
+.word-head .pron2-ipa { font-size: 15px; }
+.word-head .pron2-ko { font-size: 13px; }
+
+/* ---------- 8. 문법 v4: 2단(좌 SVG 도식 | 우 컬러 예문·공식·함정) + 상단 연계 칩 ---------- */
+.gcore-v4 { display: grid; gap: 8px; }
+.gcore-left { min-width: 0; }
+.gcore-left .diagram { margin: 0; padding: 8px; border-radius: 16px; background: var(--paper-2); }
+.gcore-left .diagram svg { max-width: 100%; height: auto; }
+.gcore-right { display: grid; gap: 7px; align-content: start; min-width: 0; }
+@media (min-width: 768px) {
+  .chapter { max-width: none; }
+  .gcore-v4 { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 12px; align-items: start; }
+  .gcore-left { position: sticky; top: 6px; }
+  .guide-pane .quiz-wrap { max-width: 820px; }
+  .guide-pane .g-stepwrap, .guide-pane .g-step1 { max-width: 100%; }
+}
+.ch-topline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lesson-chips { display: inline-flex; gap: 4px; overflow-x: auto; max-width: 100%; }
+.lchip { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); white-space: nowrap; }
+.lchip.tb { background: var(--high-soft); color: var(--high-ink); }
+.chapter .card.chap-hero { padding: 8px 11px; }
+.chap-hero.compact.v4 .chap-hero-main { padding-right: 54px; }
+.gtab-panel { gap: 7px; }
+
+/* ---------- 9. 실전 퀴즈 v4: 문제 번호 신호등 + ◀ 이전 문제 / 다음 문제 ▶ ---------- */
+.qdots { display: flex; gap: 5px; justify-content: center; flex-wrap: nowrap; overflow-x: auto; padding: 2px 0; }
+.qdot {
+  flex: 0 0 auto; min-width: 30px; height: 30px; padding: 0 4px; border-radius: 50%; border: 0; cursor: pointer;
+  font-size: 12px; font-weight: 900;
+  background: color-mix(in srgb, var(--ink-2) 14%, var(--paper)); color: var(--ink-2);
+}
+.qdot.ok { background: var(--good); color: var(--good-ink); }
+.qdot.no { background: var(--accent); color: var(--accent-ink); }
+.qdot.cur { box-shadow: 0 0 0 2.5px var(--paper), 0 0 0 4.5px var(--ink); transform: scale(1.06); }
+.qnav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+.qnav .btn { min-height: 40px; font-size: 12.5px; padding: 4px 8px; border-radius: 12px; border: 0; background: var(--paper); font-weight: 800; white-space: nowrap; }
+.qnav .btn[disabled] { opacity: 0.4; }
+.qnav-pos { font-size: 11.5px; font-weight: 800; color: var(--ink-2); white-space: nowrap; text-align: center; }
+.quiz-wrap { gap: 6px; }
+.quiz-card { padding: 11px; gap: 8px; border: 0; box-shadow: 0 2px 4px rgba(19, 38, 44, 0.05), 0 10px 24px rgba(19, 38, 44, 0.06); }
+
+/* ---------- 10. 회고(Step 4) v4: 2단 그리드 1화면 콤팩트 ---------- */
+.g-step4.v4 { display: grid; gap: 7px; }
+.rv-head .gstep-title b { font-size: 15px; }
+.rv-grid { display: grid; gap: 8px; }
+.rv-col { display: grid; gap: 7px; align-content: start; min-width: 0; }
+.rv-block { background: var(--paper); border-radius: 16px; padding: 9px 11px; display: grid; gap: 5px; box-shadow: 0 1px 2px rgba(19, 38, 44, 0.05); }
+.rv-block h3 { margin: 0; font-family: var(--f-body); font-size: 13.5px; font-weight: 900; }
+.rv-block h3 span { font-size: 11.5px; font-weight: 700; color: var(--ink-2); margin-left: 4px; }
+.rv-mood .mood-row { gap: 5px; }
+.rv-mood .mood-btn { min-height: 50px; padding: 3px 2px; border-radius: 12px; }
+.rv-mood .mood-e { font-size: 19px; line-height: 1.1; }
+.rv-mood .mood-l { font-size: 10.5px; }
+.rv-stats { grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 0; }
+.rv-stats .stat { padding: 6px 8px; border-radius: 11px; }
+.rv-stats .st-label { font-size: 10.5px; }
+.rv-stats .st-value { font-size: 14px; }
+.rv-save { min-height: 46px; font-size: 16px; border-radius: 14px; }
+.g-step4 .g-memo { gap: 3px; }
+.g-step4 .g-memo label { font-size: 12px; font-weight: 800; }
+.g-step4 .g-memo textarea { min-height: 54px; font-size: 13.5px; padding: 7px 9px; }
+.g-step4 .next-preview { padding: 7px 10px; border-radius: 13px; }
+.g-step4 .saved-box { padding: 8px 10px; }
+.g-step4 .conf-chips { max-height: 118px; overflow-y: auto; }
+@media (min-width: 768px) {
+  .rv-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+
+/* ---------- 11. 노트 탭 IPA 보조 ---------- */
+.ci-ipa { font-size: 12px; color: var(--ink-2); font-weight: 700; margin-left: 6px; }
+
+/* ---------- 11b. 공통: 브레드크럼 · 슬림 스트립 · 챕터 상단 바(← 이전 화면 + 타이머) ---------- */
+.board.strip.v4strip { padding: 8px 12px 9px; border-radius: 16px; }
+.board.strip.v4strip .crumb { margin: 0 0 1px; font-size: 11px; font-weight: 800; color: var(--high); opacity: 0.95; }
+.board.strip.v4strip h1 { font-size: 19px; margin: 0; }
+.board.strip.v4strip p { font-size: 11.5px; }
+.chapbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 6px; }
+.chapbar .cb-back { min-height: 36px; padding: 4px 9px; font-size: 12px; font-weight: 800; border: 0; background: var(--paper); white-space: nowrap; }
+.cb-title { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.cb-crumb { flex: 0 0 auto; font-size: 10.5px; font-weight: 900; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 7px; }
+.cb-title b { font-family: var(--f-body); font-size: 14px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cb-nav { display: inline-flex; gap: 3px; }
+.cb-nav .btn { min-height: 34px; min-width: 34px; padding: 2px 6px; font-size: 11px; border: 0; background: var(--paper); border-radius: 10px; }
+@media (max-width: 560px) { .cb-title b { font-size: 12.5px; } .chapbar { gap: 4px; } }
+
+/* ---------- 11c. 수학 개념 카드 2단(좌 카드 | 우 목록·체크 동기화 스크롤) + 신호등 점 ---------- */
+.mlayout { display: grid; gap: 8px; align-items: start; }
+.mcard-stage { min-width: 0; display: grid; gap: 8px; }
+.mcard-aside { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.maside-block { background: var(--paper); border-radius: 16px; padding: 9px 10px; display: grid; gap: 5px; box-shadow: 0 1px 2px rgba(19, 38, 44, 0.05); min-height: 0; }
+.maside-h { margin: 0; font-family: var(--f-body); font-size: 13px; font-weight: 900; }
+.maside-h span { font-size: 11px; color: var(--ink-2); font-weight: 700; margin-left: 4px; }
+.maside-list { display: grid; gap: 4px; align-content: start; }
+.mcard-item { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 5px; text-align: left; border: 0; border-radius: 10px; background: var(--paper-2); padding: 6px 8px; cursor: pointer; color: var(--ink); min-height: 36px; }
+.mcard-item i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--ink-2) 22%, transparent); }
+.mcard-item.seen i { background: var(--teal); }
+.mcard-item.cur { background: var(--teal-soft); box-shadow: inset 0 0 0 1.5px var(--teal); }
+.mcard-item.cur i { background: var(--accent); }
+.mcard-item b { font-size: 11.5px; font-weight: 900; white-space: nowrap; }
+.mcard-item span { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.maside-check { margin: 0; font-size: 12px; line-height: 1.45; font-weight: 700; color: var(--ink); background: var(--paper-2); border-radius: 10px; padding: 6px 8px; }
+@media (min-width: 768px) {
+  .mlayout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); align-items: stretch; }
+  .mcard-aside { height: 0; min-height: 100%; overflow: hidden; grid-template-rows: minmax(0, 1fr) auto; }
+  .mcard-aside .maside-list { overflow-y: auto; min-height: 0; }
+}
+.mdots { display: flex; gap: 2px; }
+.mdots .mdot { width: 18px; height: 18px; padding: 0; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.mdots .mdot::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--ink-2) 22%, transparent); }
+.mdots .mdot.seen::before { background: var(--teal); }
+.mdots .mdot.on::before { background: var(--accent); transform: scale(1.35); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--accent); }
+.mcheck-grid { display: grid; gap: 8px; }
+@media (min-width: 768px) { .mcheck-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: start; } }
+.mcheck-left { display: grid; gap: 8px; align-content: start; }
+.mcheck-grid .memo-area textarea { min-height: 140px; }
+
+/* ---------- 11d. 노트 3단 대시보드(폰은 1열) ---------- */
+.notes-grid { display: grid; gap: 8px; }
+.notes-listcol { display: grid; gap: 5px; min-width: 0; align-content: start; }
+.notes-filter { padding-bottom: 0; }
+.notes-filter .chip { min-height: 32px; padding: 3px 9px; font-size: 12px; border: 0; background: var(--paper); }
+.notes-v4 .note-form { display: grid; gap: 6px; padding: 10px 11px; }
+.notes-v4 .note-form h2 { margin: 0; font-family: var(--f-body); font-size: 14px; font-weight: 900; }
+.notes-v4 .note-form .form-row { gap: 2px; }
+.notes-v4 .note-form label { font-size: 11.5px; }
+.notes-v4 .note-form .field { font-size: 13px; padding: 6px 8px; }
+.notes-v4 .note-form textarea.field { min-height: 56px; }
+.notes-v4 .note-form .btn-big { min-height: 44px; font-size: 15px; }
+.notes-v4 .note-list { display: grid; gap: 5px; }
+.notes-v4 .note-card { border: 0; background: var(--paper); padding: 8px 10px; border-radius: 14px; gap: 4px; box-shadow: 0 1px 2px rgba(19, 38, 44, 0.05); }
+.notes-v4 .note-q { font-size: 14px; }
+.notes-v4 .note-a { font-size: 12.5px; }
+.notes-v4 .note-actions .btn { min-height: 34px; font-size: 12px; padding: 3px 8px; }
+.notes-confusedcol { padding: 10px 11px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.ncc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sec-title.sm { font-family: var(--f-body); font-size: 14px; font-weight: 900; margin: 0; }
+.notes-confusedcol .confused-list { display: grid; gap: 5px; }
+.notes-confusedcol .confused-item { border: 0; background: var(--paper-2); border-radius: 12px; padding: 7px 9px; gap: 3px; }
+.notes-confusedcol .ci-tip { font-size: 12px; line-height: 1.45; }
+.notes-confusedcol .ci-actions .btn { min-height: 34px; font-size: 12px; padding: 3px 8px; }
+@media (min-width: 900px) {
+  .notes-grid { grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.2fr) minmax(0, 1.05fr); align-items: start; }
+  .notes-listcol { max-height: calc(100dvh - 54px - var(--tab-h) - 150px); }
+  .notes-v4 .note-list { max-height: calc(100dvh - 54px - var(--tab-h) - 220px); overflow-y: auto; }
+  .notes-confusedcol { max-height: calc(100dvh - 54px - var(--tab-h) - 150px); }
+  .notes-confusedcol .confused-list { overflow-y: auto; min-height: 0; }
+}
+
+/* ---------- 12. 좁은 화면·낮은 화면 보정 ---------- */
+@media (max-width: 560px) {
+  .v4hero { gap: 5px; padding: 7px 8px; }
+  .hv-date { display: none; }
+  .hv-teacher-text { font-size: 12.5px; }
+  .v4hero .dday-badge { min-width: 78px; padding: 3px 6px 2px; }
+  .v4hero .dday-badge .dd-num { font-size: 24px; }
+  .v4hero .dday-badge .dd-sub { font-size: 9px; }
+  .v4hero .streak-badge { min-width: 58px; padding: 3px 6px; }
+  .v4hero .streak-badge .sb-num { font-size: 18px; }
+  .v4hero .streak-badge .sb-label { display: none; }
+  .course-cards.v4 .course-card { padding: 7px 7px 7px 9px; gap: 5px; }
+  .cc-step { font-size: 10.5px; padding: 2px 5px 2px 2px; gap: 2px; }
+  .cc-step i { width: 14px; height: 14px; font-size: 9px; }
+  .cc-arr { font-size: 9px; }
+  .cc-time { display: none; }
+  .cc-go { width: 44px; height: 44px; font-size: 11px; }
+  .rtile { grid-template-columns: 1fr; grid-template-areas: "ico" "main" "go"; justify-items: start; gap: 2px; padding: 6px 7px; }
+  .gbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px; }
+  .gsteps.v4 .gstep { flex-direction: column; gap: 0; min-height: 38px; padding: 2px 2px; }
+  .gsteps.v4 .gstep .gs-badge { font-size: 9px; }
+  .gsteps.v4 .gstep .gs-lbl { font-size: 10px; }
+  .gbar .guide-exit { padding: 4px 7px; font-size: 11.5px; }
+  .gtimer { font-size: 11px; padding: 4px 7px; }
+  .gw-actions.v4 .btn { font-size: 12px; padding: 4px 2px; }
+  .qdot { min-width: 27px; height: 27px; font-size: 11px; }
+  .qnav-pos { font-size: 10.5px; }
+}
+@media (max-height: 820px) and (min-width: 768px) {
+  .v4hero { padding: 6px 10px; }
+  .v4hero .dday-badge .dd-num { font-size: 26px; }
+  .course-cards.v4 .course-card { padding: 7px 10px 7px 12px; }
+  .cc-go { width: 46px; height: 46px; }
+  .mis-list .mchip { min-height: 38px; }
+  .vtabs.htabs button { min-height: 36px; }
+  .v4resume { padding: 7px 10px 8px; }
+  .rtile { padding: 5px 7px; }
+  .rv-mood .mood-btn { min-height: 44px; }
+  .rv-save { min-height: 42px; }
+  .g-step4 .g-memo textarea { min-height: 46px; }
+}
 </style>
 </head>
 <body>
@@ -2333,11 +2801,36 @@ function lessonInfo(code) {
 function vocabMetaBadges(id, compact) {
   const m = vMeta(id);
   let out = '';
-  if (m.textbook) out += '<span class="mbadge tb">' + (compact ? '' : '📌 ') + '윤정미 ' + esc(m.textbook) + '</span>';
-  if (m.importance === 3) out += '<span class="mbadge imp3">★★★ 단골</span>';
+  if (m.textbook) out += '<span class="mbadge tb hot-tb">' + (compact ? '' : '📌 ') + '윤정미 ' + esc(m.textbook) + '</span>';
+  if (m.importance === 3) out += '<span class="mbadge imp3 hot">🔥 초특급 단골!</span>';
   else if (!compact) out += '<span class="mbadge imp' + m.importance + '">' + (m.importance === 2 ? '★★ 필수' : '★ 확장') + '</span>';
   if (!compact) out += '<span class="mbadge grade g-' + m.grade + '">' + esc(gradeLabel(m.grade)) + '</span>';
   return out;
+}
+
+/* ---------- v4 IPA 발음기호 도우미 ---------- */
+function ipaOf(item) {
+  if (!item) return '';
+  if (typeof IPA_DATA !== 'undefined' && IPA_DATA && IPA_DATA[item.id]) return IPA_DATA[item.id];
+  return item.ipa || '';
+}
+function ipaHTML(item) { const i = ipaOf(item); return i ? '<span class="ipa">/' + esc(i) + '/</span>' : ''; }
+function pron2HTML(item, koCls) {
+  const ipa = ipaOf(item);
+  return '<span class="pron2">' +
+    '<span class="pron2-ipa" aria-label="영어 발음기호">' + (ipa ? '/' + esc(ipa) + '/' : '') + '</span>' +
+    '<span class="pron2-ko ' + (koCls || 'word-pron') + '" aria-label="한글 발음">' + esc(item.pron || '') + '</span>' +
+    '</span>';
+}
+/* ---------- v4 공부 타이머 표기 ---------- */
+function fmtStudyTime(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return (h > 0 ? (h + ':' + pad2(m)) : pad2(m)) + ':' + pad2(s);
+}
+function guideElapsedSec(g) {
+  const st = g && g.started ? g.started : Date.now();
+  return Math.max(0, Math.floor((Date.now() - st) / 1000));
 }
 function grammarMetaBadges(id) {
   const m = gMeta(id);
@@ -2709,6 +3202,51 @@ function getLast(kind) {
   catch (e) { return null; }
 }
 
+/* ---------- v4 전역 내비게이션 스택 (점프 후 정확히 직전 화면으로 1클릭 복귀) ---------- */
+function captureNavSnap() {
+  return {
+    tab: state.tab, homeTab: state.homeTab || 'today',
+    guideSubject: state.guideSubject, guideStep: state.guide ? state.guide.step : null,
+    vocab: {
+      cat: state.vocab.cat, st: state.vocab.st, pri: state.vocab.pri, grade: state.vocab.grade,
+      mode: state.vocab.mode, id: state.vocab.id, flipped: false
+    },
+    grammarOpen: state.grammar.open, mathOpen: state.math.open,
+    notesSubj: state.notes.subj, notesSt: state.notes.st,
+    scrollY: (typeof window !== 'undefined' && window.scrollY) ? window.scrollY : 0
+  };
+}
+function pushNav(label) {
+  if (!Array.isArray(state.navStack)) state.navStack = [];
+  state.navStack.push({snap: captureNavSnap(), label: label || '이전 화면'});
+  if (state.navStack.length > 20) state.navStack.shift();
+}
+function clearNav() { state.navStack = []; }
+function navBack() {
+  if (!Array.isArray(state.navStack) || !state.navStack.length) return false;
+  const e = state.navStack.pop();
+  const s = e.snap;
+  state.tab = s.tab; state.homeTab = s.homeTab || 'today';
+  Object.assign(state.vocab, s.vocab);
+  state.vocab.flipped = false;
+  state.grammar.open = s.grammarOpen;
+  state.math.open = s.mathOpen;
+  state.notes.subj = s.notesSubj || 'all'; state.notes.st = s.notesSt || 'all';
+  if (s.tab === 'guide') {
+    state.guideSubject = s.guideSubject === 'math' ? 'math' : 'en';
+    const g = loadOrCreateGuide(state.guideSubject);
+    if (s.guideStep) g.step = s.guideStep;
+    state.guide = g;
+  } else {
+    state.guide = null;
+  }
+  ssSet('jt_tab', state.tab);
+  if (typeof hideNudge === 'function') { try { hideNudge(); } catch (err) {} }
+  render();
+  try { window.scrollTo(0, s.scrollY || 0); } catch (err) {}
+  return true;
+}
+
 /* ---------- 축하 배너 + 콘페티 + 도장 ---------- */
 const celebrationQueue = [];
 let celebratingNow = false;
@@ -2942,6 +3480,7 @@ const state = {
   guide: null,
   guideSubject: ssGet('jt_guide_subject') || 'en',
   guideWordFlipped: false,
+  navStack: [],
   restOpen: false,
   nudgeVisible: false,
   lastActivity: Date.now()
@@ -3673,6 +4212,90 @@ const MATH_V3 = {
     ],
     checklist: ['‘또는’ → 합의 법칙(+)', '‘이어서’ → 곱의 법칙(×)', '확률 = 일어나는 경우 ÷ 모든 경우', '0 ≤ 확률 ≤ 1', '‘적어도’ → 여사건 1 − P']
   }
+};
+
+/* ===== v4 IPA 발음기호 사전 (미국식, CMU 발음사전 기반 · 400개 표제어 전부) ===== */
+const IPA_DATA = {
+  "v01": "əˈtʃiːv", "v02": "ədˈmaɪr", "v03": "əˈɡriː", "v04": "əˈlaʊ", "v05": "əˈpɪr", "v06": "əˈvɔɪd",
+  "v07": "ˈbɑːroʊ", "v08": "ˈseləˌbreɪt", "v09": "kəmˈper", "v10": "kənˈsɪdər", "v11": "kənˈtɪnjuː", "v12": "dɪˈsaɪd",
+  "v13": "dɪˈveləp", "v14": "dɪˈskʌvər", "v15": "ənˈkərɪdʒ", "v16": "ɪkˈspleɪn", "v17": "ɪmˈpruːv", "v18": "ɪnˈkluːd",
+  "v19": "ɪnˈvent", "v20": "ˌɪˈmædʒən", "v21": "prəˈfər", "v22": "prəˈtekt", "v23": "prəˈvaɪd", "v24": "ˈriːəˌlaɪz",
+  "v25": "ˌrekəˈmend", "v26": "səkˈsiːd", "v27": "səˈdʒest", "v28": "ˈwʌndər", "v29": "ˈbreɪv", "v30": "ˈkerfəl",
+  "v31": "ˈkjʊriːəs", "v32": "ˈdeɪndʒərəs", "v33": "ˈdɪfəkəlt", "v34": "ˈfeɪməs", "v35": "ˈfɔːrən", "v36": "ˈdʒenərəs",
+  "v37": "ˈhelθiː", "v38": "ˈɑːnəst", "v39": "ˌɪmˈpɑːsəbəl", "v40": "ˈpɑːpjələr", "v41": "ˈpraʊd", "v42": "ˈsɪriːəs",
+  "v43": "ˈsɪmələr", "v44": "ˈsʌdən", "v45": "ˈjuːsfəl", "v46": "ˈækˌtʃuːəliː", "v47": "əˈspeʃliː", "v48": "ˈfaɪnəliː",
+  "v49": "ˈprɑːbəˌbliː", "v50": "ˈsʌdənliː", "v51": "əˈbɪləˌtiː", "v52": "ədˈvaɪs", "v53": "ˈætməsˌfɪr", "v54": "əˈtenʃən",
+  "v55": "ˈbæləns", "v56": "kərˈɪr", "v57": "ˈkerɪktər", "v58": "kəmˈjuːnətiː", "v59": "ˈkʌltʃər", "v60": "ˈkʌstəmər",
+  "v61": "ˈdɪfərəns", "v62": "dərˈekʃən", "v63": "ˈdɪstəns", "v64": "ˈenərdʒiː", "v65": "ɪnˈvaɪrənmənt", "v66": "ɪkˈsperəmənt",
+  "v67": "ɪkˈspreʃən", "v68": "ˈfjuːtʃər", "v69": "ˈhæbət", "v70": "ˈhelθ", "v71": "ˌɪnfərˈmeɪʃən", "v72": "ˈnɑːlədʒ",
+  "v73": "ˈmeməriː", "v74": "ˌɑːpərˈtuːnətiː", "v75": "ˈprɑːbləm", "v76": "ˈplænət", "v77": "ˈpreʃər", "v78": "riːˈleɪʃənˌʃɪp",
+  "v79": "təkˈnɑːlədʒiː", "v80": "ˈtemprətʃər", "v81": "əˈpriːʃiːˌeɪt", "v82": "ˈkɑːnsənˌtreɪt", "v83": "ˌdɪsəˈpɔɪnt", "v84": "ˈoʊvərˌkʌm",
+  "v85": "pərˈsweɪd", "v86": "ˌriːˈkwaɪər", "v87": "sərˈvaɪv", "v88": "ˈkɑːnfədənt", "v89": "ɪˈfɪʃənt", "v90": "fəˈmɪljər",
+  "v91": "ˈnesəˌseriː", "v92": "ˈpeɪʃənt", "v93": "ˈriːsəntliː", "v94": "ədˈvæntɪdʒ", "v95": "ɪˈfekt", "v96": "ˈefərt",
+  "v97": "ˈɡoʊl", "v98": "ˈɪnfluːəns", "v99": "əˈpɪnjən", "v100": "səˈluːʃən", "v101": "səkˈses", "i01": "ˈlʊk ˈfɔːr",
+  "i02": "ˈlʊk ˈæftər", "i03": "ˈɡɪv ˈʌp", "i04": "ˈpʊt ˈɑːn", "i05": "ˈteɪk ˈɔːf", "i06": "ˈtərn ˈɑːn", "i07": "ˈtərn ˈɔːf",
+  "i08": "ˈɡet ˈʌp", "i09": "ˈweɪk ˈʌp", "i10": "ˈkʌm ˈbæk", "i11": "ˈɡoʊ ˈɑːn", "i12": "ˈfaɪnd ˈaʊt", "i13": "ˈfɪɡjər ˈaʊt",
+  "i14": "ˈkæriː ˈaʊt", "i15": "ˈdiːl ˈwɪð", "i16": "dɪˈpend ˈɑːn", "i17": "əˈɡriː ˈwɪð", "i18": "bɪˈlɔːŋ ˈtuː", "i19": "ˈteɪk ˈker ˈʌv",
+  "i20": "ˈrʌn ˈaʊt ˈʌv", "i21": "ˈlʊk ˈfɔːrwərd ˈtuː", "i22": "ˈbiː ˈɪntrəstɪd ɪn", "i23": "ˈbiː ˈɡʊd ˈæt", "i24": "ˈbiː əˈfreɪd ˈʌv", "i25": "ˈbiː ˈpraʊd ˈʌv",
+  "i26": "ˈbiː ˈfʊl ˈʌv", "i27": "ˈbiː ˈsɪmələr ˈtuː", "i28": "ˈbiː ˈdɪfərənt ˈfrʌm", "i29": "ɪn ˈɔːrdər ˈtuː", "i30": "ɪnˈsted ˈʌv", "i31": "ˈmeɪk ˈʌp ˈwʌnz ˈmaɪnd",
+  "i32": "ˈteɪk ˈpɑːrt ɪn", "i33": "ˈlʊk ˈʌp", "i34": "ˈpʊt ˈɔːf", "i35": "ˈset ˈʌp", "i36": "ˈhəriː ˈʌp", "i37": "ɪn ˈspaɪt ˈʌv",
+  "i38": "ˈæz ˈsuːn ˈæz", "i39": "ˈæt ˈliːst", "i40": "ˈbaɪ ˈhɑːrt", "v102": "əkˈsept", "v103": "əˈpɑːləˌdʒaɪz", "v104": "əˈplaɪ",
+  "v105": "əˈtend", "v106": "əˈtrækt", "v107": "bɪˈliːv", "v108": "ˈtʃuːz", "v109": "kəˈlekt", "v110": "kəmˈjuːnəˌkeɪt",
+  "v111": "kəmˈpliːt", "v112": "kəˈnekt", "v113": "kənˈtroʊl", "v114": "kriːˈeɪt", "v115": "dɪˈskraɪb", "v116": "dɪˈzaɪn",
+  "v117": "ɪˈskeɪp", "v118": "ɪɡˈzæmɪn", "v119": "ɪkˈspres", "v120": "ˈfoʊkəs", "v121": "ˈfɑːloʊ", "v122": "ˈhæpən",
+  "v123": "ˌɪntrəˈduːs", "v124": "ɪnˈvaɪt", "v125": "ˈdʒɔɪn", "v126": "ˈmænədʒ", "v127": "ˈnoʊtəs", "v128": "priːˈper",
+  "v129": "ˈsɑːlv", "v130": "ˈæktɪv", "v131": "əˈmeɪzɪŋ", "v132": "ˈæŋɡriː", "v133": "əˈveɪləbəl", "v134": "ˈbraɪt",
+  "v135": "ˈkɑːm", "v136": "ˈkʌmfərtəbəl", "v137": "kənˈviːnjənt", "v138": "kriːˈeɪtɪv", "v139": "ˈkraʊdəd", "v140": "ɪmˈberəst",
+  "v141": "ˈeksələnt", "v142": "ɪkˈsaɪtəd", "v143": "ˈfrendliː", "v144": "ˌɪmˈpɔːrtənt", "v145": "ˈɪntrəstɪd", "v146": "ˈmɑːdərn",
+  "v147": "ˈnætʃərəl", "v148": "ˈnərvəs", "v149": "pəˈlaɪt", "v150": "ˈpɑːsəbəl", "v151": "ˈseɪf", "v152": "ˈkerfəliː",
+  "v153": "ˈklɪrliː", "v154": "ˈiːzəliː", "v155": "ˈərliː", "v156": "ˌhaʊˈevər", "v157": "ˈkwɪkliː", "v158": "ˈsloʊliː",
+  "v159": "təˈɡeðər", "v160": "əkˈtɪvətiː", "v161": "ˈeɪdʒ", "v162": "ˈer", "v163": "ˈænəməl", "v164": "ˈænsər",
+  "v165": "ˈeriːə", "v166": "ˈɑːrt", "v167": "ˈɑːrtəkəl", "v168": "bɪˈheɪvjər", "v169": "ˈbenəfɪt", "v170": "ˈbɑːdiː",
+  "v171": "ˈbreɪn", "v172": "ˈbɪldɪŋ", "v173": "ˈbɪznəs", "v174": "ˈsentʃəriː", "v175": "ˈtʃæləndʒ", "v176": "ˈtʃæns",
+  "v177": "ˈtʃɔɪs", "v178": "ˈklæs", "v179": "ˈkɑːlɪdʒ", "v180": "kəmˌjuːnəˈkeɪʃən", "v181": "ˈkʌmpəˌniː", "v182": "ˌkɑːmpəˈtɪʃən",
+  "v183": "kənˈdɪʃən", "v184": "ˈkɑːnfədəns", "v185": "ˌkɑːnvərˈseɪʃən", "v186": "ˈkərədʒ", "v187": "ˈkɔːrs", "v188": "dɪˈsɪʒən",
+  "v189": "dɪˈvaɪs", "v190": "dɪˈteɪl", "v191": "dɪˈveləpmənt", "v192": "ˈdɪkʃəˌneriː", "v193": "ˈdaɪət", "v194": "ˈdriːm",
+  "v195": "ˈərθ", "v196": "ˌedʒəˈkeɪʃən", "v197": "ɪˈvent", "v198": "ɪɡˈzæmpəl", "v199": "ˈeksərˌsaɪz", "v200": "ɪkˈspɪriːəns",
+  "v201": "ˈfækt", "v202": "ˈfɪr", "v203": "ˈfiːlɪŋ", "v204": "ˈfaɪər", "v205": "ˈfriːdəm", "v206": "ˈfrendʃɪp",
+  "v207": "ˈfʌn", "v208": "ˌdʒenərˈeɪʃən", "v209": "ˈɡʌvərmənt", "v210": "ˈɡreɪd", "v211": "ˈɡruːp", "v212": "ˈhɪstəriː",
+  "v213": "ˈhɑːbiː", "v214": "ˈhɑːləˌdeɪ", "v215": "ˈhoʊmwərk", "v216": "aɪˈdiːə", "v217": "ˈɪmədʒ", "v218": "ˌɪnˈvenʃən",
+  "v219": "ˈdʒɑːb", "v220": "ˈlæŋɡwədʒ", "v221": "ˈlɔː", "v222": "ˈliːdər", "v223": "ˈlesən", "v224": "ˈlaɪbrəˌriː",
+  "v225": "ˈlaɪf", "v226": "məˈʃiːn", "v227": "məˈtɪriːəl", "v228": "ˈmembər", "v229": "ˈmesədʒ", "v230": "ˈmeθəd",
+  "v231": "ˈmaɪnd", "v232": "mɪˈsteɪk", "v233": "ˈmoʊmənt", "v234": "ˈmʌniː", "v235": "ˈmaʊntən", "v236": "ˈmuːviː",
+  "v237": "mjuːˈziːəm", "v238": "ˈmjuːzɪk", "v239": "ˈneɪtʃər", "v240": "ˈnuːz", "v241": "ˈnʌmbər", "v242": "ˈpɑːrtnər",
+  "v243": "ˈpərsən", "v244": "ˈpɪktʃər", "v245": "ˈpleɪs", "v246": "ˈplæn", "v247": "ˈpɔɪnt", "v248": "ˈpaʊər",
+  "v249": "ˈpræktəs", "v250": "ˈprɑːɡres", "v251": "ˈprɑːdʒəkt", "v252": "ˈpərpəs", "v253": "ˈkwɑːlətiː", "v254": "ˈkwestʃən",
+  "v255": "ˈriːzən", "v256": "ˈriːsərs", "v257": "rɪˈzʌlt", "v258": "ˈseɪftiː", "v259": "ˈsaɪəns", "v260": "ˈsaɪəntɪst",
+  "v261": "ˈsiːzən", "v262": "ˈsiːkrət", "v263": "ˈsentəns", "v264": "ˈsərvəs", "v265": "ˈʃeɪp", "v266": "ˌsɪtʃuːˈeɪʃən",
+  "v267": "ˈskɪl", "v268": "səˈsaɪətiː", "v269": "ˈspeɪs", "v270": "ˈspiːd", "v271": "ˈspɔːrt", "v272": "ˈstɔːriː",
+  "v273": "ˈstres", "v274": "ˈstuːdənt", "v275": "səbˈdʒekt", "v276": "səˈdʒestʃən", "v277": "ˈsɪstəm", "v278": "ˈtælənt",
+  "v279": "ˈtæsk", "v280": "ˈtiːtʃər", "v281": "ˈtiːm", "v282": "ˈtest", "v283": "ˈtɑːpɪk", "v284": "trəˈdɪʃən",
+  "v285": "ˈtrævəl", "v286": "ˈtruːθ", "v287": "ˈtaɪp", "v288": "ˈvæljuː", "v289": "ˈvɪdiːoʊ", "v290": "ˈvɔɪs",
+  "v291": "ˌvɑːlənˈtɪr", "v292": "ˈwɔːr", "v293": "ˈweɪst", "v294": "ˈweðər", "v295": "ˈwebsaɪt", "v296": "ˈwɪʃ",
+  "v297": "ˈwərd", "v298": "ˈwərk", "v299": "ˈwərld", "v300": "ˈjuːθ", "i41": "ˈɡɪv ˈbæk", "i42": "ˈɡɪv əˈweɪ",
+  "i43": "ˈpɪk ˈʌp", "i44": "ˈkʌm ˈʌp ˈwɪð", "i45": "ˈkʌm ˈtruː", "i46": "ˈkʌm ˈoʊvər", "i47": "ˈɡoʊ ˈoʊvər", "i48": "ˈɡoʊ ˈθruː",
+  "i49": "ˈɡet əˈlɔːŋ ˈwɪð", "i50": "ˈɡet ˈrɪd ˈʌv", "i51": "ˈɡet ˈoʊvər", "i52": "ˈɡet ˈɔːf", "i53": "ˈɡet ˈɑːn", "i54": "ˈlʊk ˈaʊt",
+  "i55": "ˈlʊk ˈʌp ˈtuː", "i56": "ˈteɪk ˈæftər", "i57": "ˈteɪk ˈaʊt", "i58": "ˈpʊt əˈweɪ", "i59": "ˈpʊt ˈʌp", "i60": "ˈtərn ˈdaʊn",
+  "i61": "ˈtərn ˈɪntuː", "i62": "ˈmeɪk ˈʃʊr", "i63": "ˈmeɪk ˈfʌn ˈʌv", "i64": "ˈmeɪk ˈfrendz ˈwɪð", "i65": "ˈkiːp ɪn ˈmaɪnd", "i66": "ˈbreɪk ˈdaʊn",
+  "i67": "ˈkɔːl ˈbæk", "i68": "ˈkɔːl ˈɔːf", "i69": "ˈtʃɪr ˈʌp", "i70": "ˈkliːn ˈʌp", "i71": "ˈfɔːl əˈsliːp", "i72": "ˈfiːl ˈlaɪk",
+  "i73": "ˈhænd ɪn", "i74": "ˈhæŋ ˈaʊt", "i75": "ˈhæŋ ˈʌp", "i76": "ˈpɔɪnt ˈaʊt", "i77": "ˈrʌn ˈɪntuː", "i78": "ˈʃoʊ ˈʌp",
+  "i79": "ˈsaɪn ˈʌp ˈfɔːr", "i80": "ˈsteɪ ˈʌp", "i81": "ˈæt ˈfərst", "i82": "ˈæt ˈlæst", "i83": "ˈæt ˈwʌns", "i84": "ˈbaɪ ðə ˈweɪ",
+  "i85": "ˈfɔːr ɪɡˈzæmpəl", "i86": "ɪn əˈdɪʃən", "i87": "ɪn ˈfækt", "i88": "ɪn ðə ˈend", "i89": "ˈɑːn ˈtaɪm", "i90": "ˈwʌns ɪn ə ˈwaɪl",
+  "i91": "ˈraɪt əˈweɪ", "i92": "ˈsoʊ ˈfɑːr", "i93": "ˈjuːzd ˈtuː", "i94": "ˈbiː ˈeɪbəl ˈtuː", "i95": "ˈbiː əˈbaʊt ˈtuː", "i96": "ˈbiː ˈbɪziː ˈwɪð",
+  "i97": "ˈbiː ˈfeɪməs ˈfɔːr", "i98": "ˈbiː ˈrediː ˈfɔːr", "i99": "ˈbiː ˈwəriːd əˈbaʊt", "i100": "ˈteɪk ˈpleɪs",
+};
+
+/* ==========================================================================
+   v4 데이터 — 선생님 한마디 인사 음성(a_greet.mp3, voice: Aoede) + 발음기호(IPA_DATA)
+   * IPA_DATA 는 ipa_data.js 에 400개 표제어 전부 수록
+   ========================================================================== */
+const GREET_MANIFEST = {
+  file: 'audio/a_greet.mp3',
+  voice: 'Aoede',
+  text: '어서 와, 지연아. 선생님이 기다렸어. 오늘도 내 속도로 가자.',
+  start: 0,
+  end: 4.55,
+  duration: 4.55
 };
 
 /* ===== 영단어·숙어 데이터 : 중2~중3 필수 영단어 300 + 핵심 숙어 100 = 400 ===== */
@@ -4915,7 +5538,7 @@ const MATH = [
 
 
 /* ==========================================================================
-   홈(오늘) — 과외 코치: D-day, 이어하기, 약속, 선생님 한마디, 기록, 미션, 잔디, 로드맵, 배지
+   홈(오늘) — v4 글로벌 2단·노스크롤 홈: 3열 슬림 히어로 · 미션 스트립 · 플로우 스테퍼 코스 카드 · 3열 이어하기 타일
    ========================================================================== */
 
 function vacationInfo() {
@@ -4935,39 +5558,42 @@ function subjectIcon(kind) {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16L4 4v16z"/><path d="M8.5 16.5h1.8M10.5 13.5h1.8M12.5 10.5h1.8"/></svg>';
 }
 
-function resumeCardHTML() {
+/* ---------- v4 이어서 공부하기: 가로 3열 아이콘 타일 (세로 스택 폐기) ---------- */
+function resumeTilesHTML() {
   const lv = getLast('vocab'), lg = getLast('grammar'), lm = getLast('math');
   let vItem = null;
   if (lv && lv.id) vItem = VOCAB.find(v => v.id === lv.id) || null;
-  const rows = [];
   const vT = lv && lv.t ? lv.t : 0, gT = lg && lg.t ? lg.t : 0, mT = lm && lm.t ? lm.t : 0;
   const maxT = Math.max(vT, gT, mT);
 
   let vDetail;
   if (lv) {
     if (lv.mode === 'quiz') vDetail = '스피드 퀴즈 · ' + catLabel(lv.cat || 'all');
-    else vDetail = '뒤집기 카드 · ' + catLabel(lv.cat || 'all') + (vItem ? ' · ' + vItem.en : '');
-  } else vDetail = '아직 기록 전 — 카드를 한 장 넘겨 보면 여기에 저장돼요';
-  rows.push({kind: 'vocab', name: '영단어·숙어', detail: vDetail, recent: lv && vT === maxT && maxT > 0, has: !!lv});
+    else vDetail = '카드 · ' + catLabel(lv.cat || 'all') + (vItem ? ' · ' + vItem.en : '');
+  } else vDetail = '카드 한 장부터 시작!';
 
   const gCh = lg && lg.id ? GRAMMAR.find(c => c.id === lg.id) : null;
-  rows.push({kind: 'grammar', name: '영어 문법', detail: gCh ? (gCh.num + '장 ' + gCh.title + ' · ' + gCh.sub) : '아직 시작 전 — 1장 문장의 뼈대부터', recent: gCh && gT === maxT && maxT > 0, has: !!gCh});
-
   const mCh = lm && lm.id ? MATH.find(c => c.id === lm.id) : null;
-  rows.push({kind: 'math', name: '수학 원리', detail: mCh ? (mCh.num + '장 ' + mCh.title + ' · ' + mCh.sub) : '아직 시작 전 — 1장 유리수와 순환소수부터', recent: mCh && mT === maxT && maxT > 0, has: !!mCh});
 
-  let html = '<section class="card resume-card">' +
-    '<div class="resume-head"><h2>이어서 공부하기</h2><span>마지막으로 보던 곳에서 한 번에 재개!</span></div>';
-  rows.forEach(r => {
-    html += '<button class="resume-row' + (r.recent ? ' recent' : '') + '" data-act="resume" data-kind="' + r.kind + '">' +
-      '<span class="resume-ico">' + subjectIcon(r.kind) + '</span>' +
-      '<span class="resume-main"><b>' + esc(r.name) + (r.recent ? ' <span class="pill teal">최근 위치</span>' : '') + '</b>' +
-      '<span>' + esc(r.detail) + '</span></span>' +
-      '<span class="resume-go">' + (r.has ? '이어서 →' : '시작 →') + '</span></button>';
+  const tiles = [
+    {kind: 'vocab', name: '단어·숙어', detail: vDetail, recent: !!(lv && vT === maxT && maxT > 0), has: !!lv},
+    {kind: 'grammar', name: '문법', detail: gCh ? (gCh.num + '장 ' + gCh.title) : '1장부터 시작!', recent: !!(gCh && gT === maxT && maxT > 0), has: !!gCh},
+    {kind: 'math', name: '수학', detail: mCh ? (mCh.num + '장 ' + mCh.title) : '1장부터 시작!', recent: !!(mCh && mT === maxT && maxT > 0), has: !!mCh}
+  ];
+  let html = '<section class="card resume-card v4resume" aria-label="이어서 공부하기">' +
+    '<div class="resume-head"><h2>이어서 공부하기</h2><span>마지막으로 보던 곳에서 한 번에 재개!</span></div>' +
+    '<div class="resume-tiles">';
+  tiles.forEach(r => {
+    html += '<button type="button" class="rtile' + (r.recent ? ' recent' : '') + '" data-act="resume" data-kind="' + r.kind + '">' +
+      '<span class="rtile-ico">' + subjectIcon(r.kind) + '</span>' +
+      '<span class="rtile-main"><b>' + esc(r.name) + '</b><span class="rtile-detail">' + esc(r.detail) + '</span></span>' +
+      '<span class="rtile-go">' + (r.has ? '이어서 →' : '시작 →') + '</span></button>';
   });
-  html += '</section>';
+  html += '</div></section>';
   return html;
 }
+/* 구 이름 호환 */
+function resumeCardHTML() { return resumeTilesHTML(); }
 
 function promiseCardHTML() {
   const p = getPromise(); if (!p) return '';
@@ -5038,17 +5664,21 @@ function recordCardHTML(stats) {
   return html;
 }
 
+/* ---------- v4 오늘의 추천 미션 3개: 히어로 바로 밑 슬림 가로 3칸 칩/바 ---------- */
 function missionsHTML(missions) {
   const doneN = missions.filter(m => m.done).length;
-  let html = '<div class="sec-head"><h2 class="sec-title">오늘의 추천 미션 3개</h2><span class="sec-sub">' + doneN + ' / 3 완료 · 누르면 바로 이동!</span></div><div class="mission-list">';
+  const emo = ['📚', '🔤', '📐'];
+  let html = '<section class="mis-strip" aria-label="오늘의 추천 미션 3개">' +
+    '<div class="mis-head"><b>오늘의 추천 미션 3개</b><span>' + doneN + ' / 3 완료 · 누르면 바로 이동!</span></div>' +
+    '<div class="mis-list">';
   missions.forEach(m => {
-    html += '<button class="mission' + (m.done ? ' done' : '') + '" data-act="mission" data-i="' + m.i + '">' +
-      '<span class="mission-main"><span class="mission-title">' + esc(m.title) + '</span>' +
-      '<span class="mission-sub">' + esc(m.sub) + '</span>' +
+    html += '<button type="button" class="mchip' + (m.done ? ' done' : '') + '" data-act="mission" data-i="' + m.i + '" title="' + esc(m.sub) + '">' +
+      '<span class="mchip-emo" aria-hidden="true">' + emo[m.i % 3] + '</span>' +
+      '<span class="mchip-main"><span class="mchip-t">' + esc(m.title) + '</span>' +
       '<span class="mbar"><i style="width:' + m.pct + '%"></i></span></span>' +
-      '<span class="seal-slot">' + (m.done ? '<span class="seal">완료</span>' : '') + '</span></button>';
+      '<span class="mchip-seal">' + (m.done ? '✓' : Math.round(m.pct) + '%') + '</span></button>';
   });
-  html += '</div>';
+  html += '</div></section>';
   return html;
 }
 
@@ -5064,13 +5694,34 @@ function badgesHTML(stats) {
   return html;
 }
 
-/* ---------- v3 홈: 영어/수학 독립 코스 시작 카드 2개 ---------- */
+/* ---------- v4 홈: 영어/수학 코스 카드 — 가로 플로우 스테퍼 + 진행도 + 컴팩트 ▶ 시작 ---------- */
 function courseStatusText(subject) {
   const g = getGuideRec(null, subject);
   const r = getSubjectReview(null, subject);
   if (r) return '오늘 ' + (subject === 'math' ? '수학' : '영어') + ' 코스 완주 ✓ · 다시 보기';
   if (g && g.step > 1) return 'Step ' + g.step + '부터 이어서 가자!';
-  return subject === 'math' ? '개념 카드 → 원리 퀴즈 → 마스터 체크 → 회고' : '단어 → 윤정미 문법 → 실전 퀴즈 → 회고';
+  return subject === 'math' ? '개념 → 퀴즈 → 체크 → 회고' : '단어 → 문법 → 퀴즈 → 회고';
+}
+function courseProgress(subject) {
+  const r = getSubjectReview(null, subject);
+  const g = getGuideRec(null, subject);
+  if (r || (g && g.completed)) return {done: 4, cur: 0, pct: 100, finished: true};
+  if (g) {
+    const step = clamp(num(g.step, 1), 1, 4);
+    const done = clamp(step - 1, 0, 3);
+    return {done: done, cur: step, pct: Math.round(done / 4 * 100), finished: false};
+  }
+  return {done: 0, cur: 1, pct: 0, finished: false};
+}
+function courseFlowHTML(steps, prog, labels) {
+  const parts = [];
+  steps.forEach(s => {
+    const cls = 'cc-step' + (prog.finished || s.n < prog.cur ? ' done' : '') + (s.n === prog.cur ? ' cur' : '');
+    const no = (prog.finished || s.n < prog.cur) ? '✓' : String(s.n);
+    const lbl = (labels && labels[s.n - 1]) || s.label;
+    parts.push('<span class="' + cls + '" aria-label="' + esc(lbl) + '"><i>' + no + '</i><b>' + esc(s.short) + '</b></span>');
+  });
+  return parts.join('<span class="cc-arr" aria-hidden="true">→</span>');
 }
 function courseStartHTML() {
   const gM = getGuideRec(null, 'math');
@@ -5081,26 +5732,36 @@ function courseStartHTML() {
     const done = getDone('m', c.id).done;
     return '<option value="' + c.id + '"' + (c.id === pick ? ' selected' : '') + '>' + c.num + '장 ' + esc(c.title) + (done ? ' ✓' : '') + '</option>';
   }).join('');
-  return '<section class="course-cards" aria-label="오늘 코스 시작 — 영어·수학 따로따로">' +
+  const pe = courseProgress('en');
+  const pm = courseProgress('math');
+  const enSteps = GUIDE_COURSES.en.steps, mSteps = GUIDE_COURSES.math.steps;
+  const enLabels = ['헷갈린 단어 + 오늘 새 단어', '윤정미 문법 1챕터', '실전 퀴즈', '영어 회고'];
+  return '<section class="course-cards v4" aria-label="오늘 코스 시작 — 영어·수학 따로따로">' +
     '<div class="course-card en">' +
-      '<div class="cc-top"><span class="cc-emo">🇬🇧</span><span class="cc-title">영어 코스</span></div>' +
-      '<p class="cc-time">약 45~50분</p>' +
-      '<ol class="cc-steps"><li>헷갈린 단어 + 오늘 새 단어</li><li>윤정미 문법 1챕터</li><li>실전 퀴즈</li><li>영어 회고</li></ol>' +
-      '<p class="cc-status">' + esc(courseStatusText('en')) + '</p>' +
-      '<button type="button" class="cc-btn" data-act="guide-start-en">영어 코스 시작 →</button>' +
+      '<div class="cc-body">' +
+        '<div class="cc-head"><span class="cc-emo">🇬🇧</span><span class="cc-title">영어 코스</span>' +
+          '<span class="cc-time">약 45~50분</span><span class="cc-count" aria-label="4단계 중 ' + pe.done + '단계 완료">' + pe.done + '/4</span></div>' +
+        '<div class="cc-flow" role="list" aria-label="영어 코스 단계 흐름">' + courseFlowHTML(enSteps, pe, enLabels) + '</div>' +
+        '<div class="cc-prog"><div class="pbar thin"><div class="pbar-fill teal" style="width:' + pe.pct + '%"></div></div>' +
+          '<span class="cc-status">' + esc(courseStatusText('en')) + '</span></div>' +
+      '</div>' +
+      '<button type="button" class="cc-go" data-act="guide-start-en" aria-label="영어 코스 시작"><span class="cc-go-ico">▶</span><span>시작</span></button>' +
     '</div>' +
     '<div class="course-card math">' +
-      '<div class="cc-top"><span class="cc-emo">📐</span><span class="cc-title">수학 코스</span></div>' +
-      '<p class="cc-time">약 45~50분</p>' +
-      '<ol class="cc-steps"><li>개념 카드</li><li>원리 퀴즈</li><li>마스터 체크</li><li>수학 회고</li></ol>' +
-      '<label class="cc-pick"><span>오늘 단원 자유 선택</span><select id="home-math-pick" aria-label="수학 단원 자유 선택">' + opts + '</select></label>' +
-      '<p class="cc-status">' + esc(courseStatusText('math')) + '</p>' +
-      '<button type="button" class="cc-btn" data-act="guide-start-math">수학 코스 시작 →</button>' +
+      '<div class="cc-body">' +
+        '<div class="cc-head"><span class="cc-emo">📐</span><span class="cc-title">수학 코스</span>' +
+          '<span class="cc-time">약 45~50분</span><span class="cc-count" aria-label="4단계 중 ' + pm.done + '단계 완료">' + pm.done + '/4</span></div>' +
+        '<div class="cc-flow" role="list" aria-label="수학 코스 단계 흐름">' + courseFlowHTML(mSteps, pm) + '</div>' +
+        '<div class="cc-prog"><div class="pbar thin"><div class="pbar-fill accent" style="width:' + pm.pct + '%"></div></div>' +
+          '<label class="cc-pick"><span class="sr-only">오늘 단원 자유 선택</span><select id="home-math-pick" aria-label="수학 단원 자유 선택">' + opts + '</select></label></div>' +
+        '<span class="cc-status">' + esc(courseStatusText('math')) + '</span>' +
+      '</div>' +
+      '<button type="button" class="cc-go" data-act="guide-start-math" aria-label="수학 코스 시작"><span class="cc-go-ico">▶</span><span>시작</span></button>' +
     '</div>' +
   '</section>';
 }
 
-/* ---------- v3 어제 회고 배너 (영어·수학 각각) ---------- */
+/* ---------- 어제 회고 배너 (영어·수학 각각) ---------- */
 function yesterdayReviewHTML() {
   const y = dateStr(-1);
   const r = getReviewRec(y);
@@ -5117,9 +5778,10 @@ function yesterdayReviewHTML() {
     '<span class="yr-go">오늘 코스 이어서 시작 →</span></button>';
 }
 function endReviewRowHTML() {
-  return '<div class="end-row"><span class="end-label">오늘 공부 끝내기 / 회고</span>' +
+  return '<div class="end-row v4"><span class="end-label">오늘 공부 끝내기 / 회고</span>' +
     '<button type="button" class="btn btn-ghost btn-end" data-act="guide-review-en">🇬🇧 영어 회고</button>' +
-    '<button type="button" class="btn btn-ghost btn-end" data-act="guide-review-math">📐 수학 회고</button></div>';
+    '<button type="button" class="btn btn-ghost btn-end" data-act="guide-review-math">📐 수학 회고</button>' +
+    '<button type="button" class="btn btn-ghost btn-end" data-act="rest">☕ 잠깐 쉴게요</button></div>';
 }
 
 function renderHomeHTML() {
@@ -5134,22 +5796,23 @@ function renderHomeHTML() {
   const dd = ddayTo(2027, 3, 2);
   const ddayTxt = dd > 0 ? ('D-' + dd) : (dd === 0 ? 'D-DAY' : ('D+' + (-dd)));
   const st = streakInfo();
-  const pr = getPromise();
-  const subLines = pr ? ['약속 시간에 돌아왔지? 천천히 시작해도 좋아!', '돌아온 지연이 환영해! 한 줄만 봐도 오늘은 이긴 거야.'] :
-    ['오늘 10분만 해도 연속 학습 불이 켜져요.', '어제의 나를 이기러 왔구나! 오늘도 천천히 가자.', '지연이 속도대로! 선생님이 옆에 있을게.', '시작이 반이야. 오늘도 과외방 문 열었어!'];
-  const heroSub = pickFrom(subLines, Math.floor(todayUtc() / 86400000) + state.teacherSeed);
-  const teacherText = chooseTeacher(stats, state.teacherSeed);
   const ht = state.homeTab || 'today';
+  const greetText = (typeof GREET_MANIFEST !== 'undefined' && GREET_MANIFEST && GREET_MANIFEST.text)
+    ? GREET_MANIFEST.text : '어서 와, 지연아. 선생님이 기다렸어. 오늘도 내 속도로 가자.';
 
-  const hero = '<section class="board hero v3hero">' +
-      '<div class="hero-top"><div><p class="hero-date">' + esc(dateLabel) + ' · ' + esc(vacationInfo()) + '</p>' +
-      '<h1>' + esc(greeting) + '</h1></div>' +
-      '<button class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></div>' +
-      '<div class="hero-badges">' +
-        '<div class="dday-badge" aria-label="중2 개학까지 ' + esc(ddayTxt) + ' · 함께 준비하자!"><span class="dd-label">중2 개학까지</span><span class="dd-num">' + ddayTxt + '</span><small class="dd-sub">함께 준비하자!</small></div>' +
-        '<div class="streak-badge" aria-label="연속 학습 ' + st.count + '일"><span class="sb-num">' + flameSVG() + st.count + '일</span><span class="sb-label">' + (st.count > 0 ? '연속 학습 불꽃 유지 중!' : '오늘 첫 불 켜기') + '</span></div>' +
+  /* v4 히어로: 3열 한 줄 슬림 배너 — [선생님 인사말 + 🔊 듣기] | [D-64] | [🔥 연속] */
+  const hero = '<section class="board hero v4hero" aria-label="오늘의 과외방">' +
+      '<div class="hv-teacher">' +
+        '<div class="hv-t-top">' +
+          '<span class="hv-tag">과외 선생님 한마디</span>' +
+          '<span class="hv-date">' + esc(dateLabel) + ' · ' + esc(greeting) + '</span>' +
+          '<button type="button" class="greet-btn listen-btn" data-act="say-greet" data-key="greet" aria-pressed="false" aria-label="선생님 한마디 인사 듣기">' +
+            spkSVG() + '<span class="listen-lbl">🔊 듣기</span></button>' +
+        '</div>' +
+        '<p class="hv-teacher-text" id="teacher-line">' + esc(greetText) + '</p>' +
       '</div>' +
-      '<p class="hero-sub">' + esc(heroSub) + '</p>' +
+      '<div class="dday-badge" aria-label="중2 개학까지 ' + esc(ddayTxt) + ' · 함께 준비하자!"><span class="dd-label">중2 개학까지</span><span class="dd-num">' + ddayTxt + '</span><small class="dd-sub">함께 준비하자!</small></div>' +
+      '<div class="streak-badge" aria-label="연속 학습 ' + st.count + '일"><span class="sb-num">' + flameSVG() + st.count + '일</span><span class="sb-label">' + (st.count > 0 ? '연속 학습 🔥' : '오늘 첫 불 켜기') + '</span></div>' +
     '</section>';
 
   const tabsHTML = '<div class="vtabs htabs" role="tablist" aria-label="홈 탭">' +
@@ -5157,16 +5820,14 @@ function renderHomeHTML() {
       '<button type="button" role="tab" class="' + (ht === t[0] ? 'active' : '') + '" data-act="home-tab" data-htab="' + t[0] + '" aria-selected="' + (ht === t[0]) + '">' + t[1] + '</button>').join('') +
     '</div>';
 
-  const todayPanel = '<div class="htab-panel" data-htab-panel="today"' + (ht === 'today' ? '' : ' hidden') + '>' +
+  const todayPanel = '<div class="htab-panel htab-today" data-htab-panel="today"' + (ht === 'today' ? '' : ' hidden') + '>' +
     yesterdayReviewHTML() +
     promiseCardHTML() +
-    resumeCardHTML() +
-    '<div class="teacher-note"><span class="tn-label">과외 선생님 한마디</span><p class="tn-text" id="teacher-line">' + esc(teacherText) + '</p></div>' +
-    missionsHTML(getMissions()) +
+    resumeTilesHTML() +
     endReviewRowHTML() +
     '</div>';
 
-  const roadPanel = '<div class="htab-panel" data-htab-panel="road"' + (ht === 'road' ? '' : ' hidden') + '>' +
+  const roadPanel = '<div class="htab-panel htab-sub" data-htab-panel="road"' + (ht === 'road' ? '' : ' hidden') + '>' +
     recordCardHTML(stats) +
     '<div class="sec-head"><h2 class="sec-title">1~2월 8주 겨울방학 로드맵</h2><span class="sec-sub">' + stats.road + ' / ' + stats.roadTotal + ' 체크</span></div>' +
     '<div class="card" style="display:grid;gap:8px">' +
@@ -5175,14 +5836,15 @@ function renderHomeHTML() {
     '</div>' +
     '</div>';
 
-  const recordPanel = '<div class="htab-panel" data-htab-panel="record"' + (ht === 'record' ? '' : ' hidden') + '>' +
+  const recordPanel = '<div class="htab-panel htab-sub" data-htab-panel="record"' + (ht === 'record' ? '' : ' hidden') + '>' +
     '<div class="sec-head"><h2 class="sec-title">공부 잔디</h2><span class="sec-sub">최근 4주 · 오늘까지</span></div>' +
     calendarHTML() +
     badgesHTML(stats) +
     '</div>';
 
-  const html = '<div class="viewpane">' +
+  const html = '<div class="viewpane home-v4">' +
     hero +
+    missionsHTML(getMissions()) +
     courseStartHTML() +
     tabsHTML +
     todayPanel + roadPanel + recordPanel +
@@ -5192,6 +5854,7 @@ function renderHomeHTML() {
 
 /* 이어서 공부하기 클릭 */
 function resumeKind(kind) {
+  if (state.tab !== kind && (kind === 'vocab' || kind === 'grammar' || kind === 'math')) pushNav('홈으로 돌아가기');
   if (kind === 'vocab') {
     const lv = getLast('vocab');
     state.tab = 'vocab';
@@ -5212,6 +5875,7 @@ function resumeKind(kind) {
     state.tab = 'math';
     state.math.open = (lm && MATH.some(c => c.id === lm.id)) ? lm.id : null;
   }
+  if (state.tab === 'grammar') state.guide = null;
   ssSet('jt_tab', state.tab);
   render();
   window.scrollTo(0, 0);
@@ -5381,7 +6045,45 @@ const Speech = (function () {
       } catch (e) { stop(); }
     }, 28);
   }
-  return {toggle: toggle, stop: stop, isPlaying: function () { return !!cur; }};
+  /* v4: 선생님 한마디 인사 음성(a_greet.mp3) — 단어 발음·응원 보이스와 상호 정지 + 집중 음악 덕킹 */
+  function toggleGreet() {
+    const m = (typeof GREET_MANIFEST !== 'undefined' && GREET_MANIFEST) ? GREET_MANIFEST : null;
+    if (!m || !m.file) { toast('인사 음성 파일을 찾지 못했어요.', 1800); return; }
+    const key = 'greet';
+    if (cur && cur.key === key) { stop(); return; }
+    stop();
+    try { if (typeof Cheer !== 'undefined' && Cheer.stop) Cheer.stop(); } catch (e) {}
+    const el = getEl(m.file);
+    if (!el) { toast('인사 음성을 불러오지 못했어요.', 1800); return; }
+    try { el.pause(); } catch (e) {}
+    try { el.currentTime = m.start || 0; } catch (e) {}
+    try { el.playbackRate = 1; setPitch(el); } catch (e) {}
+    cur = {key: key, el: el, end: m.end || m.duration || 5, start: m.start || 0, kind: 'greet', rate: 1, timer: null};
+    const token = cur;
+    duck(true);
+    setUI();
+    el.addEventListener('loadedmetadata', function () {
+      if (cur === token && Math.abs(el.currentTime - (m.start || 0)) > 0.35) {
+        try { el.currentTime = m.start || 0; } catch (e) {}
+      }
+    }, {once: true});
+    let p = null;
+    try { p = el.play(); } catch (e) { p = null; }
+    if (p && p.catch) {
+      p.catch(function () {
+        if (cur === token) { stop(); toast('인사 음성을 시작하지 못했어요. 버튼을 한 번 더 눌러 줘!', 2200); }
+      });
+    }
+    if (token.timer) clearInterval(token.timer);
+    token.timer = setInterval(function () {
+      if (cur !== token) return;
+      try {
+        if (el.paused) { stop(); return; }
+        if (el.currentTime >= token.end - 0.02) { stop(); return; }
+      } catch (e) { stop(); }
+    }, 28);
+  }
+  return {toggle: toggle, toggleGreet: toggleGreet, stop: stop, isPlaying: function () { return !!cur; }};
 })();
 function listenRowHTML(item, withEx) {
   const id = esc(item.id);
@@ -5445,8 +6147,10 @@ function flipCardHTML(item, idx, total) {
         '<div class="face-top"><span class="pill teal">' + esc(catLabel(item.cat)) + '</span><span class="pill">' + esc(item.pos) + '</span></div>' +
         '<div class="face-meta mbadges">' + vocabMetaBadges(item.id) + '</div>' +
         '<div class="face-center">' +
-          '<div class="word-big">' + esc(item.en) + '</div>' +
-          '<div class="word-pron" aria-label="한글 발음: ' + esc(item.pron) + '">' + esc(item.pron) + '</div>' +
+          '<div class="word-head">' +
+            '<div class="word-big">' + esc(item.en) + '</div>' +
+            pron2HTML(item, 'word-pron') +
+          '</div>' +
           listenRowHTML(item, true) +
           '<div class="ex-box"><p class="ex-full">' + exMarkHTML(item) + '</p><p class="ex-ko">' + koHlHTML(item) + '</p></div>' +
           '<div class="tip-box"><b>잘 외우는 꿀팁 💡</b>' + esc(item.tip) + '</div>' +
@@ -5457,7 +6161,7 @@ function flipCardHTML(item, idx, total) {
         '<div class="face-top"><span class="pill teal">' + esc(catLabel(item.cat)) + '</span><span class="pill">' + esc(item.pos) + '</span></div>' +
         '<div class="back-body">' +
           '<div class="ko-big">' + esc(item.ko) + '</div>' +
-          '<div class="pron-line"><span class="syll">' + syllHTML(item.syll) + '</span><span class="pron-ko">' + esc(item.pron) + '</span></div>' +
+          '<div class="pron-line"><span class="syll">' + syllHTML(item.syll) + '</span><span class="pron-ko">' + esc(item.pron) + '</span>' + ipaHTML(item) + '</div>' +
           '<div class="pair-box"><b>짝꿍 팁</b> · ' + esc(item.pair) + '</div>' +
           '<div class="ex-box"><p class="ex-full">' + exMarkHTML(item) + '</p><p class="ex-ko">' + koHlHTML(item) + '</p></div>' +
           '<span class="flip-hint">다시 누르면 앞면으로 돌아가요</span>' +
@@ -5593,10 +6297,17 @@ function makeQuestion(pool, avoidId, opts) {
 function makeQuizRound(cat, qmode) {
   const qm = qmode || state.vocab.quizMode || 'mix';
   const pool = quizPool(cat, qm);
-  const cur = makeQuestion(pool, null, {mode: qm});
+  const qs = [];
+  let last = null;
+  for (let i = 0; i < 10; i++) {
+    const q = makeQuestion(pool, last, {mode: qm});
+    q.picked = null;
+    qs.push(q);
+    last = q.itemId;
+  }
   const prevNo = state.vocab.quiz ? state.vocab.quiz.roundNo || 0 : 0;
   return {
-    cat: cat, qmode: qm, pkey: quizPoolKey(), poolIds: pool.map(v => v.id), cur: cur, lastQid: cur.itemId,
+    cat: cat, qmode: qm, pkey: quizPoolKey(), poolIds: pool.map(v => v.id), qs: qs, idx: 0, cur: qs[0], lastQid: qs[0].itemId,
     qNo: 1, correct: 0, combo: 0, maxCombo: 0, roundNo: prevNo + 1,
     roundOver: false, lastRound: null, wrongIds: [], celebratedCombo: 0
   };
@@ -5617,6 +6328,16 @@ function examTipHTML(item, cur) {
   return '<p class="exam-tip"><span class="et-badge">시험에선 이렇게 나와요!</span> ' + esc(tip) + '</p>';
 }
 
+function quizAllAnswered(q) { return !!(q && Array.isArray(q.qs) && q.qs.length && q.qs.every(function (x) { return x.picked !== null; })); }
+function quizDotsHTML(q) {
+  let h = '<div class="qdots" role="group" aria-label="문제 번호 — 누르면 바로 그 문제로 이동">';
+  (q.qs || []).forEach(function (x, i) {
+    const st = x.picked === null ? 'none' : (x.picked === x.ans ? 'ok' : 'no');
+    h += '<button type="button" class="qdot ' + st + (i === q.idx ? ' cur' : '') + '" data-act="quiz-jump" data-i="' + i + '" aria-label="' + (i + 1) + '번 문제 ' + (st === 'ok' ? '정답' : st === 'no' ? '오답' : '미풀이') + '"' + (i === q.idx ? ' aria-current="true"' : '') + '>' + (i + 1) + '</button>';
+  });
+  return h + '</div>';
+}
+
 function quizHTML(q) {
   if (q.roundOver) return quizResultHTML(q);
   const item = quizItem(q);
@@ -5625,11 +6346,15 @@ function quizHTML(q) {
   const ok = answered && cur.picked === cur.ans;
   const bestScore = num(LS.get('jt_quiz_best_score'), 0);
   const bestCombo = num(LS.get('jt_quiz_best_combo'), 0);
-  const answeredCount = (q.qNo - 1) + (answered ? 1 : 0);
+  const total = q.qs ? q.qs.length : 10;
+  const allDone = quizAllAnswered(q);
+  const answeredCount = q.qs ? q.qs.filter(function (x) { return x.picked !== null; }).length : ((q.qNo - 1) + (answered ? 1 : 0));
+  const atLast = q.idx >= total - 1;
 
   let html = '<div class="quiz-wrap">';
+  html += quizDotsHTML(q);
   html += '<div class="quiz-stats">' +
-    '<div class="qs"><span class="qs-l">문제</span><span class="qs-v">' + q.qNo + ' / 10</span></div>' +
+    '<div class="qs"><span class="qs-l">문제</span><span class="qs-v">' + q.qNo + ' / ' + total + '</span></div>' +
     '<div class="qs"><span class="qs-l">점수</span><span class="qs-v">' + q.correct * 10 + '</span></div>' +
     '<div class="qs"><span class="qs-l">콤보</span><span class="qs-v">' + q.combo + '</span></div>' +
     '<div class="qs"><span class="qs-l">이번 판 최고</span><span class="qs-v">' + q.maxCombo + '</span></div>' +
@@ -5686,14 +6411,25 @@ function quizHTML(q) {
       listenRowHTML(item, true) +
       (ok ? '' : '<p class="flip-hint" style="margin:0">이 단어는 자동으로 <b>헷갈려요</b>에 저장했어! 노트 탭에서 모아 볼 수 있어.</p>') +
       '</div>';
-    html += '<button type="button" class="btn btn-primary btn-big" data-act="quiz-next">' + (q.qNo >= 10 ? '한 판 결과 보기 →' : '다음 문제 →') + '</button>';
-  } else {
-    html += '<button type="button" class="btn btn-big" data-act="quiz-skip" style="display:none">다음</button>';
+    if (allDone) {
+      html += '<button type="button" class="btn btn-primary btn-big" data-act="quiz-next">한 판 결과 보기 →</button>';
+    } else if (!atLast) {
+      html += '<button type="button" class="btn btn-primary btn-big" data-act="quiz-next">다음 문제 →</button>';
+    }
   }
   html += '</div>';
+  html += '<div class="qnav" role="group" aria-label="문제 이동">' +
+    '<button type="button" class="btn" data-act="quiz-prev"' + (q.idx <= 0 ? ' disabled' : '') + '>◀ 이전 문제</button>' +
+    '<span class="qnav-pos">' + q.qNo + ' / ' + total + ' · 푼 문제 ' + answeredCount + '</span>' +
+    '<button type="button" class="btn" data-act="quiz-next"' + (atLast && allDone ? '' : (atLast && !quizNextTargetsLeft(q) ? ' disabled' : '')) + '>' + (atLast ? (allDone ? '결과 보기 ▶' : '안 푼 문제로 ▶') : '다음 문제 ▶') + '</button></div>';
   html += '<p class="quiz-best">어제의 나 이기기 — <b>최고 ' + bestScore + '점 · 최고 콤보 ' + bestCombo + '</b>' + (bestScore > 0 ? ' · 이번 판 ' + q.correct * 10 + '점' : '') + '</p>';
   html += '</div>';
   return html;
+}
+function quizNextTargetsLeft(q) {
+  if (!q || !q.qs) return false;
+  if (q.idx < q.qs.length - 1) return true;
+  return q.qs.some(function (x) { return x.picked === null; });
 }
 
 function quizResultHTML(q) {
@@ -5728,6 +6464,38 @@ function quizResultHTML(q) {
 }
 
 /* ---------- 탭 렌더 ---------- */
+function vocabFiltersHTML() {
+  const mode = state.vocab.mode;
+  const ywN = VOCAB.filter(v => !!vMeta(v.id).textbook).length;
+  const starN = VOCAB.filter(v => vMeta(v.id).importance === 3).length;
+  const gCount = {m1: 0, m2: 0, m3: 0};
+  VOCAB.forEach(v => { const g = vMeta(v.id).grade; gCount[g] = (gCount[g] || 0) + 1; });
+  const catN = {};
+  CATS.forEach(c => { catN[c.key] = c.key === 'all' ? VOCAB.length : VOCAB.filter(v => v.cat === c.key).length; });
+  let h = '<div class="filter-bar" role="group" aria-label="단어 필터">';
+  h += '<label class="fsel"><span>주제</span><select id="vocab-cat-sel" aria-label="주제별 분류">' +
+    CATS.map(c => '<option value="' + c.key + '"' + (state.vocab.cat === c.key ? ' selected' : '') + '>' + esc(c.label) + ' (' + catN[c.key] + ')</option>').join('') + '</select></label>';
+  h += '<label class="fsel"><span>내신</span><select id="vocab-pri-sel" aria-label="내신 우선 필터">' +
+    '<option value="all"' + (state.vocab.pri === 'all' ? ' selected' : '') + '>전체</option>' +
+    '<option value="yw"' + (state.vocab.pri === 'yw' ? ' selected' : '') + '>📌 윤정미 중2 우선 (' + ywN + ')</option>' +
+    '<option value="star"' + (state.vocab.pri === 'star' ? ' selected' : '') + '>★★★ 단골만 (' + starN + ')</option></select></label>';
+  h += '<label class="fsel"><span>학년</span><select id="vocab-grade-sel" aria-label="학년별 필터">' +
+    '<option value="all"' + (state.vocab.grade === 'all' ? ' selected' : '') + '>전체</option>' +
+    ['m1', 'm2', 'm3'].map(g => '<option value="' + g + '"' + (state.vocab.grade === g ? ' selected' : '') + '>' + esc(gradeLabel(g)) + ' (' + (gCount[g] || 0) + ')</option>').join('') + '</select></label>';
+  if (mode === 'card') {
+    const baseList = VOCAB.filter(v => vocabPriMatch(v) && vocabGradeMatch(v));
+    const bCounts = {new: 0, confused: 0, good: 0};
+    baseList.forEach(v => { bCounts[getVocabRec(v.id).s]++; });
+    h += '<label class="fsel"><span>기억</span><select id="vocab-st-sel" aria-label="기억 상태별 필터">' +
+      '<option value="all"' + (state.vocab.st === 'all' ? ' selected' : '') + '>전체 (' + baseList.length + ')</option>' +
+      '<option value="new"' + (state.vocab.st === 'new' ? ' selected' : '') + '>처음 봐요 (' + bCounts.new + ')</option>' +
+      '<option value="confused"' + (state.vocab.st === 'confused' ? ' selected' : '') + '>헷갈려요 (' + bCounts.confused + ')</option>' +
+      '<option value="good"' + (state.vocab.st === 'good' ? ' selected' : '') + '>완벽해요 (' + bCounts.good + ')</option></select></label>';
+  }
+  h += '</div>';
+  return h;
+}
+
 function renderVocabHTML() {
   const counts = vocabCounts();
   const stats = computeStats();
@@ -5744,53 +6512,31 @@ function renderVocabHTML() {
   const idiomN = VOCAB.length - wordsN;
   const pace = stats.pace;
   let html = '<div class="viewpane">';
-  html += '<header class="board strip"><div class="strip-main"><h1>영단어·숙어</h1>' +
+  html += '<header class="board strip v4strip"><div class="strip-main"><p class="crumb">🏠 과외방 › 단어</p><h1>영단어·숙어</h1>' +
     '<p>핵심 영단어 ' + wordsN + '개 + 필수 숙어 ' + idiomN + '개 = ' + VOCAB.length + '개 · 완벽해요 ' + stats.vGood + '개</p></div>' +
     '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
 
-  html += '<div class="card vocab-top">';
-  html += '<div class="seg" role="group" aria-label="학습 모드">' +
+  html += '<div class="card vocab-top v4">';
+  html += '<div class="vocab-top-row">' +
+    '<div class="seg" role="group" aria-label="학습 모드">' +
     '<button type="button" data-act="vocab-mode" data-mode="card" aria-pressed="' + (mode === 'card') + '">뒤집기 카드</button>' +
-    '<button type="button" data-act="vocab-mode" data-mode="quiz" aria-pressed="' + (mode === 'quiz') + '">스피드 퀴즈</button></div>';
-  html += '<div class="chiprow" role="group" aria-label="주제별 분류">';
-  CATS.forEach(c => {
-    const n = c.key === 'all' ? VOCAB.length : VOCAB.filter(v => v.cat === c.key).length;
-    html += '<button type="button" class="chip" data-act="vocab-cat" data-cat="' + c.key + '" aria-pressed="' + (state.vocab.cat === c.key) + '">' + c.label + '<span class="cnt">' + n + '</span></button>';
-  });
-  html += '</div>';
-  // v2: 윤정미 중2 우선 · ★★★ 단골만 · 학년별 필터
-  const ywN = VOCAB.filter(v => !!vMeta(v.id).textbook).length;
-  const starN = VOCAB.filter(v => vMeta(v.id).importance === 3).length;
-  const gCount = {m1: 0, m2: 0, m3: 0};
-  VOCAB.forEach(v => { const g = vMeta(v.id).grade; gCount[g] = (gCount[g] || 0) + 1; });
-  html += '<div class="chiprow filt-row" role="group" aria-label="내신 우선 필터"><span class="chip-lead">내신</span>' +
-    '<button type="button" class="chip" data-act="vocab-pri" data-pri="all" aria-pressed="' + (state.vocab.pri === 'all') + '">전체</button>' +
-    '<button type="button" class="chip" data-act="vocab-pri" data-pri="yw" aria-pressed="' + (state.vocab.pri === 'yw') + '">📌 윤정미 중2 우선<span class="cnt">' + ywN + '</span></button>' +
-    '<button type="button" class="chip" data-act="vocab-pri" data-pri="star" aria-pressed="' + (state.vocab.pri === 'star') + '">★★★ 단골만<span class="cnt">' + starN + '</span></button></div>';
-  html += '<div class="chiprow filt-row grade-row" role="group" aria-label="학년별 필터"><span class="chip-lead">학년</span>' +
-    '<button type="button" class="chip" data-act="vocab-grade" data-grade="all" aria-pressed="' + (state.vocab.grade === 'all') + '">전체</button>' +
-    ['m1', 'm2', 'm3'].map(g => '<button type="button" class="chip" data-act="vocab-grade" data-grade="' + g + '" aria-pressed="' + (state.vocab.grade === g) + '">' + esc(gradeLabel(g)) + '<span class="cnt">' + (gCount[g] || 0) + '</span></button>').join('') + '</div>';
+    '<button type="button" data-act="vocab-mode" data-mode="quiz" aria-pressed="' + (mode === 'quiz') + '">스피드 퀴즈</button></div>' +
+    (mode === 'quiz'
+      ? '<div class="seg three qmode-seg" role="group" aria-label="퀴즈 모드">' +
+        '<button type="button" data-act="quiz-mode" data-qm="mix" aria-pressed="' + (state.vocab.quizMode === 'mix') + '">전체 섞어서</button>' +
+        '<button type="button" data-act="quiz-mode" data-qm="exam" aria-pressed="' + (state.vocab.quizMode === 'exam') + '">🔥 시험 빈출·윤정미</button>' +
+        '<button type="button" data-act="quiz-mode" data-qm="quick" aria-pressed="' + (state.vocab.quizMode === 'quick') + '">단어 뜻 빠르게</button></div>'
+      : '') +
+  '</div>';
+  // v4 필터 바: 2단(폰)·4열 인라인(넓은 화면) 컴팩트 셀렉트 그리드 — 세로 칩 나열 폐지
+  html += vocabFiltersHTML();
+  if (mode === 'quiz') {
+    html += '<p class="flip-hint" style="margin:0">10문제 한 판! ① 영어→뜻 ② 뜻→영어 ③ 예문 빈칸 + <b>④ 문맥상 빈칸 추론 · ⑤ 숙어 전치사 함정 · ⑥ 시험 꿀팁 해설</b>까지!! 틀린 단어는 자동으로 <b>헷갈려요</b>에 저장!</p>';
+  }
   html += '<details class="study-tips"><summary>💡 외우기 싫을 때 꿀팁 3가지</summary>' +
     '<ol><li><b>소리 내어 3번 따라 읽기</b> — 🔊 단어 듣기 → 🐢 천천히 → 🔊 단어 듣기 순서로 입으로 따라 해 봐.</li>' +
     '<li><b>예문 속 형광펜 단어 먼저 보기</b> — 예문을 🔊 예문 듣기로 들으며 노란 형광펜 단어가 어디에 쓰였는지 찾아봐.</li>' +
     '<li><b>헷갈린 것만 자기 전 3분 보기</b> — 카드에서 ‘헷갈려요’를 누르면 노트 탭에 모여. 자기 전 딱 3분만 보고 자!</li></ol></details>';
-  if (mode === 'card') {
-    const baseList = VOCAB.filter(v => vocabPriMatch(v) && vocabGradeMatch(v));
-    const bCounts = {new: 0, confused: 0, good: 0};
-    baseList.forEach(v => { bCounts[getVocabRec(v.id).s]++; });
-    html += '<div class="chiprow" role="group" aria-label="기억 상태별 필터">' +
-      '<button type="button" class="chip" data-act="vocab-st" data-st="all" aria-pressed="' + (state.vocab.st === 'all') + '">전체<span class="cnt">' + baseList.length + '</span></button>' +
-      '<button type="button" class="chip" data-act="vocab-st" data-st="new" aria-pressed="' + (state.vocab.st === 'new') + '">처음 봐요<span class="cnt">' + bCounts.new + '</span></button>' +
-      '<button type="button" class="chip" data-act="vocab-st" data-st="confused" aria-pressed="' + (state.vocab.st === 'confused') + '">헷갈려요<span class="cnt">' + bCounts.confused + '</span></button>' +
-      '<button type="button" class="chip" data-act="vocab-st" data-st="good" aria-pressed="' + (state.vocab.st === 'good') + '">완벽해요<span class="cnt">' + bCounts.good + '</span></button>' +
-      '</div>';
-  } else {
-    html += '<div class="seg three qmode-seg" role="group" aria-label="퀴즈 모드">' +
-      '<button type="button" data-act="quiz-mode" data-qm="mix" aria-pressed="' + (state.vocab.quizMode === 'mix') + '">전체 섞어서</button>' +
-      '<button type="button" data-act="quiz-mode" data-qm="exam" aria-pressed="' + (state.vocab.quizMode === 'exam') + '">🔥 시험 빈출·윤정미</button>' +
-      '<button type="button" data-act="quiz-mode" data-qm="quick" aria-pressed="' + (state.vocab.quizMode === 'quick') + '">단어 뜻 빠르게</button></div>' +
-      '<p class="flip-hint" style="margin:0">10문제 한 판! ① 영어→뜻 ② 뜻→영어 ③ 예문 빈칸 + <b>④ 문맥상 빈칸 추론 · ⑤ 숙어 전치사 함정 · ⑥ 시험 꿀팁 해설</b>까지!! 틀린 단어는 자동으로 <b>헷갈려요</b>에 저장!</p>';
-  }
   // 페이스 깃발 진행 막대
   const vPct = Math.round(stats.vGood / stats.vTotal * 100);
   const fLabel = flagLabelFor('vocab', pace) + (pace.started ? '' : ' (1/1~)');
@@ -5946,6 +6692,7 @@ function openGuide(step, subject, mid) {
   subject = subject === 'math' ? 'math' : 'en';
   const g = loadOrCreateGuide(subject, mid);
   if (step) g.step = step;
+  clearNav();
   state.guide = g;
   state.guideSubject = subject;
   ssSet('jt_guide_subject', subject);
@@ -5965,6 +6712,7 @@ function openGuide(step, subject, mid) {
 function exitGuide() {
   if (state.guide) saveGuideRec(state.guide);
   state.guide = null;
+  clearNav();
   state.tab = 'home';
   ssSet('jt_tab', 'home');
   render();
@@ -5999,15 +6747,21 @@ function guideWordMark(id, s) {
   if (s === 'good' || s === 'confused') setVocabStatus(id, s);
   else recordStudy();
   g.wordMarks[id] = s || 'confused';
+  const total = g.words.length;
   const idx = g.words.indexOf(id);
-  if (idx >= 0 && idx >= g.wordIdx) g.wordIdx = idx + 1;
+  let next = -1;
+  for (let k = 1; k <= total; k++) {
+    const j = ((idx >= 0 ? idx + k : k - 1) % total + total) % total;
+    if (!g.wordMarks[g.words[j]]) { next = j; break; }
+  }
+  if (next < 0) g.wordIdx = total; else g.wordIdx = next;
   state.guide = g;
   state.guideWordFlipped = false;
   saveGuideRec(g);
-  if (g.wordIdx >= g.words.length) {
-    try { cheerToast('오늘 새 단어 ' + g.words.length + '개 확인 완료!! 이제 문법으로 가자~ 💪'); } catch (e) {}
+  if (next < 0) {
+    try { cheerToast('오늘 새 단어 ' + total + '개 확인 완료!! 이제 문법으로 가자~ 💪'); } catch (e) {}
     try { Cheer.play('perfect'); } catch (e) {}
-  } else if (g.wordIdx === 4) {
+  } else if (g.words.filter(function (w) { return g.wordMarks[w]; }).length === 4) {
     try { Cheer.play('mid'); } catch (e) {}
   }
   render();
@@ -6015,12 +6769,46 @@ function guideWordMark(id, s) {
 }
 function guideWordSkip() {
   const g = state.guide || loadOrCreateGuide('en');
-  if (g.wordIdx < g.words.length) g.wordIdx++;
+  const total = g.words.length;
+  if (g.wordIdx < total - 1) g.wordIdx++;
   state.guide = g;
   state.guideWordFlipped = false;
   saveGuideRec(g);
   render();
   window.scrollTo(0, 0);
+}
+/* v4: 단어 자유 이동 — ◀ 이전 단어 / 다음 단어 ▶ / 신호등 클릭 점프 */
+function guideWordGo(dir) {
+  const g = state.guide || loadOrCreateGuide('en');
+  const total = g.words.length; if (!total) return;
+  let cur = g.wordIdx >= total ? total - 1 : g.wordIdx;
+  const ni = clamp(cur + dir, 0, total - 1);
+  g.wordIdx = ni;
+  state.guide = g;
+  state.guideWordFlipped = false;
+  saveGuideRec(g);
+  render();
+  window.scrollTo(0, 0);
+}
+function guideWordJump(i) {
+  const g = state.guide || loadOrCreateGuide('en');
+  const total = g.words.length; if (!total) return;
+  g.wordIdx = clamp(num(i, 0), 0, total - 1);
+  state.guide = g;
+  state.guideWordFlipped = false;
+  saveGuideRec(g);
+  render();
+  window.scrollTo(0, 0);
+}
+function guideWordDotsHTML(g) {
+  const total = g.words.length;
+  let h = '<div class="wtraffic" role="group" aria-label="단어 신호등 — 초록 외웠어요, 주황 헷갈려요, 회색 미확인 · 누르면 바로 이동">';
+  g.words.forEach(function (id, i) {
+    const s = getVocabRec(id).s;
+    const st = s === 'good' ? 'good' : (s === 'confused' ? 'confused' : 'none');
+    h += '<button type="button" class="wdot ' + st + (i === g.wordIdx ? ' cur' : '') + '" data-act="guide-word-jump" data-i="' + i + '" aria-label="' + (i + 1) + '번째 단어 — ' + (st === 'good' ? '외웠어요' : st === 'confused' ? '헷갈려요' : '미확인') + '"' + (i === g.wordIdx ? ' aria-current="true"' : '') + '></button>';
+  });
+  return h + '</div>';
 }
 function guideWarmMark(id, s) {
   const g = state.guide || loadOrCreateGuide('en');
@@ -6103,7 +6891,7 @@ function guideSaveReview() {
 /* ---------- 가이드 렌더 ---------- */
 function guideStepsHTML(g) {
   const course = GUIDE_COURSES[g.subject === 'math' ? 'math' : 'en'];
-  let html = '<div class="gsteps slim" role="group" aria-label="' + esc(course.label) + ' Step 1~4">';
+  let html = '<div class="gsteps v4" role="group" aria-label="' + esc(course.label) + ' Step 1~4">';
   course.steps.forEach(s => {
     const cls = 'gstep' + (g.step === s.n ? ' active' : '') + (g.step > s.n ? ' done' : '');
     html += '<button type="button" class="' + cls + '" data-act="guide-step" data-step="' + s.n + '"' + (g.step === s.n ? ' aria-current="step"' : '') + ' aria-label="Step ' + s.n + ' ' + esc(s.label) + '" title="' + esc(s.label) + '">' +
@@ -6121,61 +6909,69 @@ function guideStepTitleHTML(g, n) {
 function guideWordCardHTML(g, item, idx) {
   const rec = getVocabRec(item.id);
   const flipped = !!state.guideWordFlipped;
-  let html = '<div class="gw-card">';
-  html += '<div class="gw-top"><span class="gw-count">' + (idx + 1) + ' / ' + g.words.length + '</span>' +
-    '<div class="mbadges">' + vocabMetaBadges(item.id) + '</div></div>';
-  html += '<div class="gw-word">' + esc(item.en) + '</div>';
-  html += '<div class="gw-pron">' + esc(item.pron) + '</div>';
+  let html = '<div class="gw-card v4">';
+  // v4: 표제어 + 오른쪽 2줄 발음(IPA · 한글 발음)
+  html += '<div class="gw-head">' +
+    '<div class="gw-word">' + esc(item.en) + '</div>' +
+    pron2HTML(item, 'gw-pron') +
+    '</div>';
+  html += '<div class="gw-metarow"><div class="mbadges">' + vocabMetaBadges(item.id) + '</div>' +
+    '<button type="button" class="btn-link gw-peek" data-act="guide-word-flip">' + (flipped ? '뜻 숨기기 ▲' : '뜻 확인 👀') + '</button></div>';
   html += listenRowHTML(item, true);
-  html += '<div class="ex-box"><p class="ex-full">' + exMarkHTML(item) + '</p><p class="ex-ko">' + koHlHTML(item) + '</p></div>';
-  html += '<div class="tip-box"><b>잘 외우는 꿀팁 💡</b>' + esc(item.tip) + '</div>';
-  html += '<button type="button" class="btn btn-teal btn-sm gw-flip-btn" data-act="guide-word-flip">' + (flipped ? '뜻 숨기기 ▲' : '뜻 확인 👀') + '</button>';
   if (flipped) {
     html += '<div class="gw-back">' +
       '<div class="gw-ko">' + esc(item.ko) + '</div>' +
       '<div class="pair-box"><b>짝꿍 팁 · 시험에선 이렇게 나와요!</b> · ' + esc(item.pair) + '</div>' +
       '</div>';
   }
-  html += '<div class="gw-actions">' +
-    '<button type="button" class="btn gw-no" data-act="guide-word-mark" data-id="' + esc(item.id) + '" data-s="confused">🤔 헷갈려요</button>' +
-    '<button type="button" class="btn gw-yes" data-act="guide-word-mark" data-id="' + esc(item.id) + '" data-s="good">✅ 외웠어요!</button>' +
+  html += '<div class="ex-box"><p class="ex-full">' + exMarkHTML(item) + '</p><p class="ex-ko">' + koHlHTML(item) + '</p></div>';
+  html += '<div class="tip-box"><b>잘 외우는 꿀팁 💡</b>' + esc(item.tip) + '</div>';
+  // v4: 슬림 3버튼 한 줄 — 🤔 헷갈려요 | ✅ 외웠어요! | 건너뛸게요
+  html += '<div class="gw-actions v4" role="group" aria-label="이 단어 기억 상태">' +
+    '<button type="button" class="btn gw-no" data-act="guide-word-mark" data-id="' + esc(item.id) + '" data-s="confused"' + (rec.s === 'confused' ? ' aria-pressed="true"' : '') + '>🤔 헷갈려요</button>' +
+    '<button type="button" class="btn gw-yes" data-act="guide-word-mark" data-id="' + esc(item.id) + '" data-s="good"' + (rec.s === 'good' ? ' aria-pressed="true"' : '') + '>✅ 외웠어요!</button>' +
+    '<button type="button" class="btn gw-skip" data-act="guide-word-skip">건너뛸게요</button>' +
     '</div>';
-  html += '<div class="gw-subrow"><button type="button" class="btn-link" data-act="guide-word-skip">이 단어는 건너뛸래요 →</button>' +
-    (rec.s !== 'new' ? '<span class="gw-saved">저장됨: ' + esc((STATUS[rec.s] || STATUS.new).label) + '</span>' : '') + '</div>';
   return html + '</div>';
+}
+function guideWarmupHTML(g) {
+  if (!g.warmup.length) {
+    return '<p class="gwarm-empty slim">어제 헷갈려 둔 단어가 없어서 바로 오늘 단어로 출발! 🚀</p>';
+  }
+  let html = '<div class="gwarm v4"><h3>어제 헷갈렸던 단어 워밍업 <span>' + g.warmup.length + '개</span></h3><div class="gwarm-list">';
+  g.warmup.forEach(id => {
+    const it = VOCAB.find(v => v.id === id);
+    if (!it) return;
+    const done = g.warmupDone[id];
+    html += '<div class="gwarm-item' + (done ? ' done' : '') + '">' +
+      '<div class="gwi-main"><b>' + esc(it.en) + '</b><span>' + esc(it.ko) + '</span><small>' + esc(it.pron) + '</small></div>' +
+      (done ? '<span class="pill ' + (done === 'good' ? 'good' : 'warn') + '">' + (done === 'good' ? '이제 알겠어요 ✓' : '다시 헷갈려요') + '</span>' :
+        '<div class="gwi-btns"><button type="button" class="btn btn-sm" data-act="guide-warm-mark" data-id="' + esc(id) + '" data-s="confused">아직 헷갈려요</button>' +
+        '<button type="button" class="btn btn-sm btn-good" data-act="guide-warm-mark" data-id="' + esc(id) + '" data-s="good">이제 알겠어요</button></div>') +
+      '</div>';
+  });
+  html += '</div></div>';
+  return html;
 }
 function guideStep1HTML(g) {
   const total = g.words.length;
   const markN = g.words.filter(id => g.wordMarks && g.wordMarks[id]).length;
-  let html = '<section class="card g-card g-step1">';
-  html += guideStepTitleHTML(g, 1);
-  html += '<p class="g-sub">어제 헷갈린 단어 1~3개 + 오늘 새 단어·숙어 ' + total + '개! 카드 앞면에 발음·예문·꿀팁이 바로 보여.</p>';
-  if (g.warmup.length) {
-    html += '<div class="gwarm"><h3>어제 헷갈렸던 단어 워밍업 <span>' + g.warmup.length + '개</span></h3><div class="gwarm-list">';
-    g.warmup.forEach(id => {
-      const it = VOCAB.find(v => v.id === id);
-      if (!it) return;
-      const done = g.warmupDone[id];
-      html += '<div class="gwarm-item' + (done ? ' done' : '') + '">' +
-        '<div class="gwi-main"><b>' + esc(it.en) + '</b><span>' + esc(it.ko) + '</span><small>' + esc(it.pron) + '</small></div>' +
-        (done ? '<span class="pill ' + (done === 'good' ? 'good' : 'warn') + '">' + (done === 'good' ? '이제 알겠어요 ✓' : '다시 헷갈려요') + '</span>' :
-          '<div class="gwi-btns"><button type="button" class="btn btn-sm" data-act="guide-warm-mark" data-id="' + esc(id) + '" data-s="confused">아직 헷갈려요</button>' +
-          '<button type="button" class="btn btn-sm btn-good" data-act="guide-warm-mark" data-id="' + esc(id) + '" data-s="good">이제 알겠어요</button></div>') +
-        '</div>';
-    });
-    html += '</div></div>';
-  } else {
-    html += '<div class="gwarm-empty">어제 헷갈려 둔 단어가 없어서 바로 오늘 단어로 출발! 🚀</div>';
-  }
+  let html = '<section class="g-step1 v4">';
+  html += guideWarmupHTML(g);
   html += '<div class="gwords-head"><h3>오늘의 새 단어·숙어 <span>확인 ' + markN + ' / ' + total + '</span></h3>' +
     '<div class="pbar thin"><div class="pbar-fill teal" style="width:' + (total ? Math.round(markN / total * 100) : 0) + '%"></div></div></div>';
   if (g.wordIdx < total) {
     const it = VOCAB.find(v => v.id === g.words[g.wordIdx]);
     if (it) html += guideWordCardHTML(g, it, g.wordIdx);
     else html += '<p class="flip-hint">단어를 불러오지 못했어요.</p>';
+    html += '<div class="gw-nav" role="group" aria-label="단어 이동">' +
+      '<button type="button" class="btn gwn-prev" data-act="guide-word-prev"' + (g.wordIdx <= 0 ? ' disabled' : '') + '>◀ 이전 단어</button>' +
+      guideWordDotsHTML(g) +
+      '<button type="button" class="btn gwn-next" data-act="guide-word-next"' + (g.wordIdx >= total - 1 ? ' disabled' : '') + '>다음 단어 ▶</button></div>';
   } else {
     html += '<div class="gdone-box"><span class="gdone-emo">🎉</span><b>오늘의 새 단어 ' + total + '개 모두 확인!</b>' +
-      '<p>이제 윤정미 문법 1챕터로 넘어가 볼까? 아래 <b>다음 단계로 →</b>를 눌러!</p></div>';
+      '<p>상단 <b>Step 2 문법</b>을 누르면 바로 넘어가! 다시 보고 싶은 단어는 아래 신호등을 눌러.</p>' +
+      '<div class="gw-nav">' + guideWordDotsHTML(g) + '</div></div>';
   }
   html += '</section>';
   return html;
@@ -6195,6 +6991,19 @@ function guideStep3HTML(g, stats) {
     '<p class="g-sub">10문제 한 판! 시험 빈출·윤정미 실전 퀴즈 — 틀린 단어는 자동으로 헷갈려요에 저장돼.</p></div>' +
     quizHTML(state.vocab.quiz) + '</div>';
 }
+function moodRowHTML(mood) {
+  let h = '<div class="mood-row" role="group" aria-label="오늘 기분 선택">';
+  MOODS.forEach(mo => {
+    h += '<button type="button" class="mood-btn' + (mood === mo.k ? ' on' : '') + '" data-act="guide-mood" data-mood="' + mo.k + '" aria-pressed="' + (mood === mo.k) + '">' +
+      '<span class="mood-e">' + mo.e + '</span><span class="mood-l">' + esc(mo.label) + '</span></button>';
+  });
+  return h + '</div>';
+}
+function confusedChipsHTML(confList) {
+  if (!confList.length) return '<p class="g-empty">오늘은 헷갈려 둔 단어가 없어! 완벽한 하루 🎯</p>';
+  return '<div class="conf-chips">' + confList.map(v => '<button type="button" class="conf-chip" data-act="confused-open" data-id="' + v.id + '">' + esc(v.en) + ' <small>' + esc(String(v.ko).split(',')[0]) + '</small></button>').join('') + '</div>';
+}
+/* v4 회고(Step 4): 넓은 화면 2단 그리드 — 한 화면 콤팩트 압축 */
 function guideStep4EnHTML(g, stats) {
   const rev = getSubjectReview(null, 'en') || getReviewRec();
   const q = qdayInfo();
@@ -6207,27 +7016,14 @@ function guideStep4EnHTML(g, stats) {
   });
   const nextG = GRAMMAR.find(c => !getDone('g', c.id).done);
   const newLeft = VOCAB.filter(v => getVocabRec(v.id).s === 'new').length;
-  let html = '<section class="card g-card g-step4">';
-  html += guideStepTitleHTML(g, 4);
-  html += '<p class="g-sub">오늘 영어로 해낸 걸 한눈에! 마음에 남는 한 줄도 적어 둬.</p>';
-  html += '<div class="stat-grid report-grid">' +
-    '<div class="stat"><span class="st-label">오늘 공부한 단어</span><span class="st-value">' + stats.vToday + '개</span></div>' +
-    '<div class="stat"><span class="st-label">영어 문법 진도</span><span class="st-value">' + stats.gDone + ' / ' + stats.gTotal + '장' + (stats.gToday ? ' <em class="plus">오늘 +' + stats.gToday + '</em>' : '') + '</span></div>' +
-    '<div class="stat"><span class="st-label">오늘 퀴즈 정답률</span><span class="st-value">' + (q.t ? (q.rate + '% (' + q.c + '/' + q.t + ')') : '아직 퀴즈 없음') + '</span></div>' +
-    '<div class="stat"><span class="st-label">남은 새 단어</span><span class="st-value">' + newLeft + '개</span></div>' +
-    '</div>';
-  html += '<div class="g-confused"><h3>오늘 헷갈린 단어 <span>' + confList.length + '개</span></h3>' +
-    (confList.length ? '<div class="conf-chips">' + confList.map(v => '<button type="button" class="conf-chip" data-act="confused-open" data-id="' + v.id + '">' + esc(v.en) + ' <small>' + esc(String(v.ko).split(',')[0]) + '</small></button>').join('') + '</div>'
-      : '<p class="g-empty">오늘은 헷갈려 둔 단어가 없어! 완벽한 하루 🎯</p>') + '</div>';
-  html += '<div class="g-mood"><h3>오늘 기분은 어땠어?</h3><div class="mood-row" role="group" aria-label="오늘 기분 선택">';
-  MOODS.forEach(mo => {
-    html += '<button type="button" class="mood-btn' + (mood === mo.k ? ' on' : '') + '" data-act="guide-mood" data-mood="' + mo.k + '" aria-pressed="' + (mood === mo.k) + '">' +
-      '<span class="mood-e">' + mo.e + '</span><span class="mood-l">' + esc(mo.label) + '</span></button>';
-  });
-  html += '</div></div>';
-  html += '<div class="form-row g-memo"><label for="guide-memo">오늘 제일 헷갈렸던 것 한 줄 메모</label>' +
+  let html = '<section class="g-step4 v4">';
+  html += '<div class="rv-head">' + guideStepTitleHTML(g, 4) + '</div>';
+  html += '<div class="rv-grid">';
+  html += '<div class="rv-col rv-left">';
+  html += '<div class="rv-block rv-mood"><h3>오늘 기분은 어땠어?</h3>' + moodRowHTML(mood) + '</div>';
+  html += '<div class="rv-block form-row g-memo"><label for="guide-memo">오늘 제일 헷갈렸던 것 한 줄 메모</label>' +
     '<textarea class="field" id="guide-memo" data-guide-memo="1" rows="2" placeholder="예: 간접의문문에서 does를 빼는 게 아직 헷갈려!">' + esc(memo) + '</textarea></div>';
-  html += '<button type="button" class="btn ' + (saved ? 'btn-good' : 'btn-primary') + ' btn-giant" data-act="guide-save">' +
+  html += '<button type="button" class="btn ' + (saved ? 'btn-good' : 'btn-primary') + ' btn-giant rv-save" data-act="guide-save">' +
     (saved ? '✓ 영어 회고 저장됨 · 다시 저장하기' : '🌙 영어 회고 저장하고 마무리!') + '</button>';
   html += '<div class="next-preview"><span class="np-label">📅 내일 이어할 영어 위치</span>' +
     '<p class="np-line">' + (nextG ? ('영어 문법 ' + nextG.num + '장 ' + esc(nextG.title)) : '영어 문법 10챕터 완료! 복습 추천') + ' → 새 단어 9개(남은 새 단어 ' + newLeft + '개)</p></div>';
@@ -6235,35 +7031,34 @@ function guideStep4EnHTML(g, stats) {
     html += '<div class="saved-box"><b>영어 회고가 저장됐어!</b><p>' + esc(rev && rev.memo ? rev.memo : (memo || '오늘도 과외방 문을 연 것만으로 반은 성공이야!')) + '</p>' +
       '<button type="button" class="btn btn-teal btn-block" data-act="guide-exit">홈으로 가기 →</button></div>';
   }
-  html += '</section>';
+  html += '</div>';
+  html += '<div class="rv-col rv-right">';
+  html += '<div class="rv-block"><h3 class="rv-h">오늘 성적 요약</h3><div class="stat-grid report-grid rv-stats">' +
+    '<div class="stat"><span class="st-label">오늘 공부한 단어</span><span class="st-value">' + stats.vToday + '개</span></div>' +
+    '<div class="stat"><span class="st-label">영어 문법 진도</span><span class="st-value">' + stats.gDone + ' / ' + stats.gTotal + '장' + (stats.gToday ? ' <em class="plus">오늘 +' + stats.gToday + '</em>' : '') + '</span></div>' +
+    '<div class="stat"><span class="st-label">오늘 퀴즈 정답률</span><span class="st-value">' + (q.t ? (q.rate + '% (' + q.c + '/' + q.t + ')') : '아직 퀴즈 없음') + '</span></div>' +
+    '<div class="stat"><span class="st-label">남은 새 단어</span><span class="st-value">' + newLeft + '개</span></div>' +
+    '</div></div>';
+  html += '<div class="rv-block g-confused"><h3>오늘 헷갈린 단어 <span>' + confList.length + '개</span></h3>' + confusedChipsHTML(confList) + '</div>';
+  html += '</div>';
+  html += '</div></section>';
   return html;
 }
 function guideStep4MathHTML(g, stats) {
   const rev = getSubjectReview(null, 'math');
-  const q = qdayInfo();
   const saved = !!rev || !!g.saved;
   const mood = g.mood || (rev && rev.mood) || '';
   const memo = (g.memo !== '' && g.memo != null) ? g.memo : ((rev && rev.memo) || '');
   const ch = MATH.find(c => c.id === g.mid) || nextMathChapter();
   const nextM = MATH.find(c => !getDone('m', c.id).done);
-  let html = '<section class="card g-card g-step4">';
-  html += guideStepTitleHTML(g, 4);
-  html += '<p class="g-sub">오늘 수학으로 해낸 걸 한눈에! 오늘의 한 줄도 남겨 둬.</p>';
-  html += '<div class="stat-grid report-grid">' +
-    '<div class="stat"><span class="st-label">오늘 마스터한 단원</span><span class="st-value">수학 ' + ch.num + '장 ' + esc(ch.title) + '</span></div>' +
-    '<div class="stat"><span class="st-label">수학 원리 진도</span><span class="st-value">' + stats.mDone + ' / ' + stats.mTotal + '장' + (stats.mToday ? ' <em class="plus">오늘 +' + stats.mToday + '</em>' : '') + '</span></div>' +
-    '<div class="stat"><span class="st-label">수학 원리 퀴즈 정답률</span><span class="st-value">' + (stats.mqTotal ? (stats.mqRate + '% (' + stats.mqCorrect + '/' + stats.mqTotal + ')') : '아직 퀴즈 없음') + '</span></div>' +
-    '<div class="stat"><span class="st-label">오늘 개념 체크</span><span class="st-value">' + mchkCount(ch.id) + ' / ' + mchkTotal(ch.id) + '개</span></div>' +
-    '</div>';
-  html += '<div class="g-mood"><h3>오늘 기분은 어땠어?</h3><div class="mood-row" role="group" aria-label="오늘 기분 선택">';
-  MOODS.forEach(mo => {
-    html += '<button type="button" class="mood-btn' + (mood === mo.k ? ' on' : '') + '" data-act="guide-mood" data-mood="' + mo.k + '" aria-pressed="' + (mood === mo.k) + '">' +
-      '<span class="mood-e">' + mo.e + '</span><span class="mood-l">' + esc(mo.label) + '</span></button>';
-  });
-  html += '</div></div>';
-  html += '<div class="form-row g-memo"><label for="guide-memo">오늘 제일 헷갈렸던 수학 개념 한 줄 메모</label>' +
+  let html = '<section class="g-step4 v4">';
+  html += '<div class="rv-head">' + guideStepTitleHTML(g, 4) + '</div>';
+  html += '<div class="rv-grid">';
+  html += '<div class="rv-col rv-left">';
+  html += '<div class="rv-block rv-mood"><h3>오늘 기분은 어땠어?</h3>' + moodRowHTML(mood) + '</div>';
+  html += '<div class="rv-block form-row g-memo"><label for="guide-memo">오늘 제일 헷갈렸던 수학 개념 한 줄 메모</label>' +
     '<textarea class="field" id="guide-memo" data-guide-memo="1" rows="2" placeholder="예: 음수로 나누면 부등호가 뒤집히는 이유">' + esc(memo) + '</textarea></div>';
-  html += '<button type="button" class="btn ' + (saved ? 'btn-good' : 'btn-primary') + ' btn-giant" data-act="guide-save">' +
+  html += '<button type="button" class="btn ' + (saved ? 'btn-good' : 'btn-primary') + ' btn-giant rv-save" data-act="guide-save">' +
     (saved ? '✓ 수학 회고 저장됨 · 다시 저장하기' : '🌙 수학 회고 저장하고 마무리!') + '</button>';
   html += '<div class="next-preview"><span class="np-label">📅 내일 이어할 수학 위치</span>' +
     '<p class="np-line">' + (nextM ? ('수학 ' + nextM.num + '장 ' + esc(nextM.title)) : '수학 8챕터 마스터! 복습 추천') + '</p></div>';
@@ -6271,7 +7066,17 @@ function guideStep4MathHTML(g, stats) {
     html += '<div class="saved-box"><b>수학 회고가 저장됐어!</b><p>' + esc(rev && rev.memo ? rev.memo : (memo || '오늘도 수학 개념 하나를 내 것으로!')) + '</p>' +
       '<button type="button" class="btn btn-teal btn-block" data-act="guide-exit">홈으로 가기 →</button></div>';
   }
-  html += '</section>';
+  html += '</div>';
+  html += '<div class="rv-col rv-right">';
+  html += '<div class="rv-block"><h3 class="rv-h">오늘 성적 요약</h3><div class="stat-grid report-grid rv-stats">' +
+    '<div class="stat"><span class="st-label">오늘 마스터한 단원</span><span class="st-value">수학 ' + ch.num + '장 ' + esc(ch.title) + '</span></div>' +
+    '<div class="stat"><span class="st-label">수학 원리 진도</span><span class="st-value">' + stats.mDone + ' / ' + stats.mTotal + '장' + (stats.mToday ? ' <em class="plus">오늘 +' + stats.mToday + '</em>' : '') + '</span></div>' +
+    '<div class="stat"><span class="st-label">수학 원리 퀴즈 정답률</span><span class="st-value">' + (stats.mqTotal ? (stats.mqRate + '% (' + stats.mqCorrect + '/' + stats.mqTotal + ')') : '아직 퀴즈 없음') + '</span></div>' +
+    '<div class="stat"><span class="st-label">오늘 개념 체크</span><span class="st-value">' + mchkCount(ch.id) + ' / ' + mchkTotal(ch.id) + '개</span></div>' +
+    '</div></div>';
+  html += '<div class="rv-block g-confused"><h3>오늘 헷갈린 단어 <span>' + stats.vConf + '개</span></h3>' + confusedChipsHTML(VOCAB.filter(v => { const r = getVocabRec(v.id); return r.s === 'confused' && r.d === todayStr(); })) + '</div>';
+  html += '</div>';
+  html += '</div></section>';
   return html;
 }
 function guideMathPickHTML(g) {
@@ -6288,16 +7093,13 @@ function guideMathStepHTML(g, stats, tabKey) {
     '<div class="card g-headcard">' + guideStepTitleHTML(g, g.step) + guideMathPickHTML(g) + '</div>' +
     mathChapterHTML(ch, stats, true, tabKey) + '</div>';
 }
-function guideFooterHTML(g) {
-  if (g.step === 4) return '';
-  const isMath = g.subject === 'math';
-  let hint;
-  if (isMath) hint = g.step === 1 ? '카드를 한 장씩 넘기며 개념을 눈에 익혀!'
-    : (g.step === 2 ? '원리 퀴즈 3문제로 오늘 배운 걸 확인!' : '체크리스트를 다 채우고 개념 마스터 도장을 쾅!');
-  else hint = g.step === 1 ? '새 단어를 다 확인 안 해도 넘어갈 수 있어. 남은 건 내일 또 만나!'
-    : (g.step === 2 ? '문법 챕터 완료 도장을 찍으면 진도에 쌓여!' : '10문제를 다 풀면 한 판 결과가 나와! 다음 단계로 넘어가도 돼.');
-  return '<div class="guide-foot"><button type="button" class="btn btn-primary btn-giant" data-act="guide-next">다음 단계로 →</button>' +
-    '<p class="guide-foot-hint">' + hint + '</p></div>';
+/* v4: 거대한 '다음 단계로' 푸터 제거 — 상단 스테퍼(Step 1~4)로 언제든 이동 */
+function guideFooterHTML(g) { return ''; }
+function updateGuideTimer() {
+  const el = document.getElementById('guideTimerVal');
+  if (el && state.tab === 'guide' && state.guide) el.textContent = fmtStudyTime(guideElapsedSec(state.guide));
+  const el2 = document.getElementById('chapTimerVal');
+  if (el2 && state.chapTimer) el2.textContent = fmtStudyTime(chapElapsedSec());
 }
 function renderGuideHTML() {
   const subject = state.guideSubject === 'math' ? 'math' : 'en';
@@ -6307,13 +7109,13 @@ function renderGuideHTML() {
   state.guideSubject = subject;
   if (subject === 'en' && g.step === 3) ensureGuideQuiz(false);
   const stats = computeStats();
-  const course = GUIDE_COURSES[subject];
-  const now = new Date();
-  const dateLabel = (now.getMonth() + 1) + '월 ' + now.getDate() + '일';
-  let html = '<div class="viewpane guide-pane v3guide">';
-  html += '<div class="guide-top"><button type="button" class="btn btn-sm guide-exit" data-act="guide-exit">← 홈으로</button>' +
-    '<div class="guide-title"><b>' + course.emo + ' ' + course.label + '</b><span>' + dateLabel + ' · ' + course.time + '</span></div></div>';
-  html += guideStepsHTML(g);
+  let html = '<div class="viewpane guide-pane v4guide">';
+  // v4: 한 줄 슬림 헤더 — [← 홈으로] + [Step 1 단어 | Step 2 문법 | Step 3 퀴즈 | Step 4 회고] + [⏱ 00:00]
+  html += '<div class="gbar" role="navigation" aria-label="코스 상단 바">' +
+    '<button type="button" class="btn btn-sm guide-exit" data-act="guide-exit">← 홈으로</button>' +
+    guideStepsHTML(g) +
+    '<span class="gtimer" id="guideTimer" title="오늘 코스 시작 이후 공부 시간">⏱ <b id="guideTimerVal">' + fmtStudyTime(guideElapsedSec(g)) + '</b></span>' +
+    '</div>';
   if (subject === 'en') {
     if (g.step === 1) html += guideStep1HTML(g);
     else if (g.step === 2) html += guideStep2HTML(g, stats);
@@ -6409,6 +7211,28 @@ function stepsHTML(steps, withNo) {
 function diagramHTML(ch) {
   return '<div class="diagram">' + ch.diagram + '<p class="diagram-cap">도식을 손가락으로 짚으며 한 번 더 설명해 보면 완전 내 것이 돼요!</p></div>';
 }
+/* ---------- v4: 1줄 슬림 챕터 헤더 + 실시간 공부 타이머 ---------- */
+function chapElapsedSec() {
+  const st = state.chapTimer && state.chapTimer.start ? state.chapTimer.start : Date.now();
+  return Math.max(0, Math.floor((Date.now() - st) / 1000));
+}
+function chapTimerHTML() {
+  return '<span class="gtimer" title="이 단원 공부 시간">⏱ <b id="chapTimerVal">' + fmtStudyTime(chapElapsedSec()) + '</b></span>';
+}
+function chapBarHTML(kind, ch, idx, total) {
+  const backAct = kind === 'g' ? 'g-back' : 'm-back';
+  const prevAct = kind === 'g' ? 'g-prev' : 'm-prev';
+  const nextAct = kind === 'g' ? 'g-next' : 'm-next';
+  const crumb = kind === 'g' ? '문법' : '수학';
+  return '<div class="chapbar" role="navigation" aria-label="' + crumb + ' ' + ch.num + '장 상단 바">' +
+    '<button type="button" class="btn btn-sm cb-back" data-act="' + backAct + '" aria-label="' + crumb + ' 목차로 돌아가기">← 이전 화면</button>' +
+    '<span class="cb-title"><span class="cb-crumb">' + crumb + '</span><b>' + ch.num + '장 ' + esc(ch.title) + '</b></span>' +
+    '<span class="cb-nav"><button type="button" class="btn btn-sm" data-act="' + prevAct + '"' + (idx <= 0 ? ' disabled' : '') + ' aria-label="이전 ' + crumb + ' 챕터">◀</button>' +
+    '<button type="button" class="btn btn-sm" data-act="' + nextAct + '"' + (idx >= total - 1 ? ' disabled' : '') + ' aria-label="다음 ' + crumb + ' 챕터">▶</button></span>' +
+    chapTimerHTML() +
+    '</div>';
+}
+
 function chapNavHTML(kind, idx, total, bottom) {
   const backAct = kind === 'g' ? 'g-back' : 'm-back';
   const prevAct = kind === 'g' ? 'g-prev' : 'm-prev';
@@ -6478,7 +7302,7 @@ function renderGrammarHTML() {
   const pct = Math.round(stats.gDone / GRAMMAR.length * 100);
   const fLabel = flagLabelFor('grammar', pace) + (pace.started ? '' : ' (1/1~)');
   let html = '<div class="viewpane">';
-  html += '<header class="board strip"><div class="strip-main"><h1>영어 문법</h1>' +
+  html += '<header class="board strip v4strip"><div class="strip-main"><p class="crumb">🏠 과외방 › 문법</p><h1>영어 문법</h1>' +
     '<p>원리로 끝내는 중2 기초 10챕터 · 완료 ' + stats.gDone + ' / ' + GRAMMAR.length + '</p></div>' +
     '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
   html += lessonMapHTML();
@@ -6505,19 +7329,23 @@ function grammarTabsHTML(ch, ctab) {
   return '<div class="vtabs ctabs" role="tablist" aria-label="문법 학습 탭">' + tabs.map(t =>
     '<button type="button" role="tab" class="' + (ctab === t[0] ? 'active' : '') + '" data-act="g-ctab" data-id="' + ch.id + '" data-v="' + t[0] + '" aria-selected="' + (ctab === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
 }
+/* v4: 넓은 화면 2단 — 좌: SVG 도식 | 우: 컬러 예문·공식·한 줄 함정 */
 function grammarCoreHTML(ch) {
   const v3 = (typeof GRAMMAR_V3 !== 'undefined' && GRAMMAR_V3[ch.id]) || null;
-  let h = grammarLegendHTML();
-  h += '<div class="teacher-core v3"><span class="tc-label">과외 선생님 한 줄 핵심</span><p>' + esc(ch.core) + '</p></div>';
+  let right = grammarLegendHTML();
+  right += '<div class="teacher-core v3"><span class="tc-label">과외 선생님 한 줄 핵심</span><p>' + esc(ch.core) + '</p></div>';
   if (v3) {
-    h += '<div class="gformula-wrap"><span class="gformula">' + esc(v3.formula) + '</span>' +
+    right += '<div class="gformula-wrap"><span class="gformula">' + esc(v3.formula) + '</span>' +
       '<div class="gchips">' + (v3.formulas || []).map(f => '<span class="gchip">' + esc(f) + '</span>').join('') + '</div></div>';
-    h += '<div class="gex-list">' + v3.examples.map(e =>
+    right += '<div class="gex-list">' + v3.examples.map(e =>
       '<p class="gex">' + e.en + '<span class="gex-ko">' + esc(e.ko) + '</span></p>').join('') + '</div>';
-    h += '<p class="gtrap"><b>한 줄 함정</b> · ' + esc(v3.trap) + '</p>';
+    right += '<p class="gtrap"><b>한 줄 함정</b> · ' + esc(v3.trap) + '</p>';
   }
-  h += '<div class="diagram">' + ch.diagram + '</div>';
-  return h;
+  return '<div class="gcore-v4">' +
+    '<div class="gcore-left"><div class="diagram">' + ch.diagram +
+      '<p class="diagram-cap">도식을 손가락으로 짚으며 한 번 더 설명해 보면 완전 내 것이 돼요!</p></div></div>' +
+    '<div class="gcore-right">' + right + '</div>' +
+    '</div>';
 }
 function grammarQuizPanelHTML(ch, picks, done) {
   let h = '<section class="card">' + chapterQuizHTML('g', ch, picks) + '</section>';
@@ -6538,12 +7366,16 @@ function grammarChapterHTML(ch, stats, guide) {
   let ctab = state.grammar.ctab[ch.id] || 'core';
   if (['core', 'lp', 'quiz'].indexOf(ctab) < 0) ctab = 'core';
   let html = '<div class="chapter">';
-  if (!guide) html += chapNavHTML('g', idx, GRAMMAR.length, false);
+  if (!guide) html += chapBarHTML('g', ch, idx, GRAMMAR.length);
   html += '<div class="chapter-rest"><span class="flip-hint">집중이 안 되면 잠깐 쉬어도 괜찮아!</span><button type="button" class="rest-btn" data-act="rest">잠깐 쉴게요 ☕</button></div>';
-  html += '<section class="card chap-hero compact"><div class="hero-seal">' + (done ? '<span class="seal sm">완료</span>' : '') + '</div>' +
-    '<div class="chap-hero-main"><span class="ch-num">문법 ' + ch.num + '장</span>' +
-    '<h1>' + esc(ch.title) + '</h1><p class="ch-sub">' + esc(ch.sub) + '</p>' +
-    '<div class="chap-badges mbadges">' + grammarMetaBadges(ch.id) + (ltags.length ? '<span class="mbadge tb">📌 윤정미 중2 ' + esc(ltags.join('·')) + ' 연결</span>' : '') + '</div></div></section>';
+  html += '<section class="card chap-hero compact v4"><div class="hero-seal">' + (done ? '<span class="seal sm">완료</span>' : '') + '</div>' +
+    '<div class="chap-hero-main"><div class="ch-topline"><span class="ch-num">문법 ' + ch.num + '장</span>' +
+    '<span class="lesson-chips" aria-label="윤정미 중2 연계 과">' +
+      (ltags.length ? ltags.map(t => '<span class="lchip tb">📌 윤정미 ' + esc(t) + '</span>').join('') : '') +
+      (gMeta(ch.id).importance === 3 ? '<span class="lchip imp3 hot">🔥 초특급 단골!</span>' : '<span class="lchip">★★ 필수</span>') +
+      '<span class="lchip">' + esc(gradeLabel(gMeta(ch.id).grade)) + '</span>' +
+    '</span></div>' +
+    '<h1>' + esc(ch.title) + '</h1><p class="ch-sub">' + esc(ch.sub) + '</p></div></section>';
   html += grammarTabsHTML(ch, ctab);
   html += '<div class="gtab-panel" data-gtab="core"' + (ctab === 'core' ? '' : ' hidden') + '>' + grammarCoreHTML(ch) + '</div>';
   html += '<div class="gtab-panel" data-gtab="lp"' + (ctab === 'lp' ? '' : ' hidden') + '>' + lessonPointsHTML(ch.id) + '</div>';
@@ -6565,7 +7397,7 @@ function renderMathHTML() {
   const pct = Math.round(stats.mDone / MATH.length * 100);
   const fLabel = flagLabelFor('math', pace) + (pace.started ? '' : ' (1/1~)');
   let html = '<div class="viewpane">';
-  html += '<header class="board strip"><div class="strip-main"><h1>수학 원리</h1>' +
+  html += '<header class="board strip v4strip"><div class="strip-main"><p class="crumb">🏠 과외방 › 수학</p><h1>수학 원리</h1>' +
     '<p>1타 강사 개념 카드 · 중2 핵심 8챕터 · 마스터 ' + stats.mDone + ' / ' + MATH.length + '</p></div>' +
     '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
   html += '<div class="card">' +
@@ -6640,18 +7472,20 @@ function mathTabsHTML(ch, tab) {
     '<button type="button" role="tab" class="' + (tab === t[0] ? 'active' : '') + '" data-act="m-tab" data-id="' + ch.id + '" data-v="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
 }
 
+/* v4: 수학 개념 카드 2단 — 좌: SVG 도식·핵심 카드 | 우: 카드 목록·학원 진도 체크(동기화 독립 스크롤) */
+function mCardLabel(card, i) { return i === 0 ? '오늘의 미션' : ('개념 ' + i); }
 function mCardsPanelHTML(ch, list, ci) {
-  let h = '';
+  let stage = '';
   list.forEach((card, i) => {
     const hid = i === ci ? '' : ' hidden';
     if (card.type === 'mission') {
-      h += '<article class="mcard mission" data-mcard="' + i + '"' + hid + '>' +
+      stage += '<article class="mcard mission" data-mcard="' + i + '"' + hid + '>' +
         '<span class="mc-kicker">오늘의 미션 · 핵심 3가지 식별</span>' +
         '<p class="mc-mission-line">' + (card.mission || '') + '</p>' +
         '<div class="mc-check"><b>학원 진도 핵심 체크</b>' + esc(card.check || '') + '</div>' +
         '<p class="mc-ko" style="color:var(--chalk-dim)">‘다음 카드 ▶’를 누르며 개념을 한 장씩 넘겨 봐!</p></article>';
     } else {
-      h += '<article class="mcard' + (card.big ? ' big' : '') + '" data-mcard="' + i + '"' + hid + '>' +
+      stage += '<article class="mcard' + (card.big ? ' big' : '') + '" data-mcard="' + i + '"' + hid + '>' +
         '<span class="mc-kicker">' + (card.big ? '🔥 잠깐! 이게 왜 그럴까?' : ('개념 카드 ' + i + ' / ' + (list.length - 1))) + '</span>' +
         '<h2 class="mc-title">' + esc(card.t) + '</h2>' +
         '<p class="mc-line">' + (card.line || '') + '</p>' +
@@ -6661,13 +7495,32 @@ function mCardsPanelHTML(ch, list, ci) {
         '</article>';
     }
   });
-  h += '<div class="mcard-nav">' +
-    '<button type="button" class="btn" data-act="m-card-prev" data-id="' + ch.id + '"' + (ci <= 0 ? ' disabled' : '') + '>◀ 이전</button>' +
-    '<div class="mdots-wrap"><div class="mdots" aria-hidden="true">' + list.map((_, i) => '<i class="' + (i === ci ? 'on' : (i < ci ? 'seen' : '')) + '"></i>').join('') + '</div>' +
+  // v4: 신호등 점 네비게이션 — 각 점은 클릭해서 바로 그 카드로 점프
+  const dots = list.map((card, i) => '<button type="button" class="mdot' + (i === ci ? ' on' : (i < ci ? ' seen' : '')) + '" data-act="m-card-jump" data-id="' + ch.id + '" data-i="' + i + '" aria-label="' + (i + 1) + '번째 ' + esc(mCardLabel(card, i)) + '"' + (i === ci ? ' aria-current="true"' : '') + '></button>').join('');
+  stage += '<div class="mcard-nav">' +
+    '<button type="button" class="btn" data-act="m-card-prev" data-id="' + ch.id + '"' + (ci <= 0 ? ' disabled' : '') + '>◀ 이전 카드</button>' +
+    '<div class="mdots-wrap"><div class="mdots" role="group" aria-label="개념 카드 신호등 — 누르면 바로 이동">' + dots + '</div>' +
     '<span class="mcard-count">' + (ci + 1) + ' / ' + list.length + '</span></div>' +
     '<button type="button" class="btn mnext" data-act="m-card-next" data-id="' + ch.id + '"' + (ci >= list.length - 1 ? ' disabled' : '') + '>다음 카드 ▶</button>' +
     '</div>';
-  return h;
+  const aside = '<aside class="mcard-aside" aria-label="개념 카드 목록과 핵심 체크">' +
+    '<div class="maside-block"><h3 class="maside-h">개념 카드 목록 <span>' + list.length + '장</span></h3>' +
+    '<div class="maside-list">' + list.map((card, i) =>
+      '<button type="button" class="mcard-item' + (i === ci ? ' cur' : '') + (i < ci ? ' seen' : '') + '" data-act="m-card-jump" data-id="' + ch.id + '" data-i="' + i + '">' +
+      '<i></i><b>' + esc(mCardLabel(card, i)) + '</b><span>' + esc(card.t || card.mission || '') + '</span></button>').join('') + '</div></div>' +
+    '<div class="maside-block"><h3 class="maside-h">학원 진도 핵심 체크</h3>' +
+    '<p class="maside-check">' + esc(list[0].check || '') + '</p></div>' +
+    '</aside>';
+  return '<div class="mlayout"><div class="mcard-stage">' + stage + '</div>' + aside + '</div>';
+}
+function mCardJump(id, i) {
+  const ch = MATH.find(c => c.id === id); if (!ch) return;
+  const list = mCardsList(ch);
+  const ni = clamp(num(i, 0), 0, Math.max(0, list.length - 1));
+  state.math.card[id] = ni;
+  LS.set('jt_mcard_' + id, String(ni));
+  render();
+  try { window.scrollTo(0, 0); } catch (e) {}
 }
 
 function mathQuizPanelHTML(ch, picks) {
@@ -6713,7 +7566,8 @@ function mathCheckPanelHTML(ch, done) {
   const items = v.checklist || [];
   const cnt = mchkCount(ch.id);
   const tot = items.length;
-  let h = '';
+  let h = '<div class="mcheck-grid">';
+  h += '<div class="mcheck-left">';
   h += '<div class="card" style="display:grid;gap:8px">' +
     '<h2 class="block-h">오늘의 핵심 개념 체크리스트</h2><div class="mchk">';
   items.forEach((it, i) => {
@@ -6727,9 +7581,11 @@ function mathCheckPanelHTML(ch, done) {
     (done ? '개념 마스터! ✓ (누르면 취소)' : '개념 마스터! 도장 쾅!') + '</button>' +
     (done ? '' : '<p class="flip-hint" style="text-align:center;margin:0">' + cnt + ' / ' + tot + ' 체크! 개념을 이해했으면 ‘개념 마스터’ 도장을 쾅!</p>') +
     '</div>';
+  h += '</div>';
   h += '<section class="card memo-area"><label for="memo-' + ch.id + '">나만의 한 줄 개념 정리</label>' +
     '<textarea class="field" id="memo-' + ch.id + '" data-memo="' + ch.id + '" placeholder="오늘 배운 걸 내 말로 한 줄로 적어 보자!">' + esc(LS.get('jt_memo_' + ch.id) || '') + '</textarea>' +
     '<span class="memo-saved" id="memo-saved-' + ch.id + '">' + (LS.get('jt_memo_' + ch.id) ? '저장됨 ✓' : '적는 순간 자동으로 저장돼요') + '</span></section>';
+  h += '</div>';
   return h;
 }
 
@@ -6749,7 +7605,7 @@ function mathChapterHTML(ch, stats, guide, forcedTab) {
   else { pct = chkT ? Math.round(chk / chkT * 100) : 0; pLabel = '마스터 체크 ' + chk + ' / ' + chkT; }
 
   let html = '<div class="chapter">';
-  if (!guide) html += chapNavHTML('m', idx, MATH.length, false);
+  if (!guide) html += chapBarHTML('m', ch, idx, MATH.length);
   html += '<div class="chapter-rest"><span class="flip-hint">집중이 안 되면 잠깐 쉬어도 괜찮아!</span><button type="button" class="rest-btn" data-act="rest">잠깐 쉴게요 ☕</button></div>';
   html += '<section class="card chap-hero compact"><div class="hero-seal">' + (done ? '<span class="seal sm">통과</span>' : '') + '</div>' +
     '<div class="chap-hero-main"><span class="ch-num">수학 ' + ch.num + '장</span>' +
@@ -6778,6 +7634,7 @@ function openChapter(kind, id) {
     saveLast('math', {id: id});
     if (id === 'm5') syncMathAB();
   }
+  state.chapTimer = {kind: kind, id: id, start: Date.now()};
   render();
   window.scrollTo(0, 0);
 }
@@ -6972,12 +7829,13 @@ function renderNotesHTML() {
   });
   const confused = VOCAB.filter(v => getVocabRec(v.id).s === 'confused');
 
-  let html = '<div class="viewpane">';
-  html += '<header class="board strip"><div class="strip-main"><h1>질문·오답 노트</h1>' +
+  let html = '<div class="viewpane notes-v4">';
+  html += '<header class="board strip v4strip"><div class="strip-main"><p class="crumb">🏠 과외방 › 복습·기록</p><h1>질문·오답 노트</h1>' +
     '<p>헷갈린 것은 적어 두면 내 것이 돼요 · 노트 ' + notes.length + '개 · 헷갈려요 단어 ' + confused.length + '개</p></div>' +
     '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
 
-  html += '<div class="notes-layout">';
+  // v4: 3단 대시보드(폰에서는 1열) — 새 노트 | 노트 목록(독립 스크롤) | 헷갈려요 단어(독립 스크롤)
+  html += '<div class="notes-grid">';
   // 입력 폼
   html += '<section class="card note-form"><h2>새 질문·오답 적기</h2>' +
     '<div class="form-row"><label for="note-subj">과목</label><select id="note-subj" class="field">' +
@@ -6992,12 +7850,12 @@ function renderNotesHTML() {
     '</section>';
 
   // 목록
-  html += '<div style="display:grid;gap:10px;min-width:0">';
-  html += '<div class="chiprow" role="group" aria-label="노트 과목 필터">' +
+  html += '<div class="notes-listcol">';
+  html += '<div class="chiprow notes-filter" role="group" aria-label="노트 과목 필터">' +
     '<button type="button" class="chip" data-act="note-filter-subj" data-v="all" aria-pressed="' + (fs === 'all') + '">전체<span class="cnt">' + notes.length + '</span></button>' +
     NOTE_SUBJS.map(s => '<button type="button" class="chip" data-act="note-filter-subj" data-v="' + s.key + '" aria-pressed="' + (fs === s.key) + '">' + s.label + '<span class="cnt">' + notes.filter(n => n.subj === s.key).length + '</span></button>').join('') +
     '</div>';
-  html += '<div class="chiprow" role="group" aria-label="노트 해결 상태 필터">' +
+  html += '<div class="chiprow notes-filter" role="group" aria-label="노트 해결 상태 필터">' +
     '<button type="button" class="chip" data-act="note-filter-st" data-v="all" aria-pressed="' + (ft === 'all') + '">전체</button>' +
     '<button type="button" class="chip" data-act="note-filter-st" data-v="open" aria-pressed="' + (ft === 'open') + '">미해결<span class="cnt">' + notes.filter(n => !n.done).length + '</span></button>' +
     '<button type="button" class="chip" data-act="note-filter-st" data-v="done" aria-pressed="' + (ft === 'done') + '">해결됨<span class="cnt">' + notes.filter(n => n.done).length + '</span></button>' +
@@ -7025,18 +7883,18 @@ function renderNotesHTML() {
       html += '</div>';
     });
   }
-  html += '</div></div></div>';
+  html += '</div></div>';
 
   // 헷갈려요 단어 연동 섹션
-  html += '<div class="sec-head"><h2 class="sec-title">헷갈려요 단어 모아 보기</h2><span class="sec-sub">' + confused.length + '개 · 퀴즈에서 틀리면 자동 저장!</span></div>';
+  html += '<aside class="notes-confusedcol card"><div class="ncc-head"><h2 class="sec-title sm">헷갈려요 단어 모아 보기</h2><span class="sec-sub">' + confused.length + '개 · 퀴즈에서 틀리면 자동 저장!</span></div>';
   if (!confused.length) {
-    html += '<div class="card empty-card"><p style="margin:0;font-weight:700">아직 헷갈려요로 표시된 단어가 없어요. 단어 카드에서 ‘헷갈려요’를 누르거나 퀴즈에서 틀리면 여기에 모여요!</p>' +
+    html += '<div class="empty-card"><p style="margin:0;font-weight:700">아직 헷갈려요로 표시된 단어가 없어요. 단어 카드에서 ‘헷갈려요’를 누르거나 퀴즈에서 틀리면 여기에 모여요!</p>' +
       '<button type="button" class="btn btn-teal" data-act="go-vocab">단어 카드 보러 가기</button></div>';
   } else {
     html += '<div class="confused-list">';
     confused.forEach(v => {
       html += '<div class="confused-item">' +
-        '<div class="ci-top"><span class="ci-en">' + esc(v.en) + '</span><span class="syll">' + syllHTML(v.syll) + '</span><span class="ci-ko">' + esc(v.ko) + ' · ' + esc(v.pron) + '</span></div>' +
+        '<div class="ci-top"><span class="ci-en">' + esc(v.en) + '</span>' + ipaHTML(v) + '<span class="syll">' + syllHTML(v.syll) + '</span><span class="ci-ko">' + esc(v.ko) + ' · ' + esc(v.pron) + '</span></div>' +
         '<p class="ci-tip">' + esc(v.tip) + '</p>' +
         '<div class="ci-actions">' +
         '<button type="button" class="btn btn-sm btn-good" data-act="confused-good" data-id="' + v.id + '">이제 알겠어! (완벽해요)</button>' +
@@ -7045,7 +7903,8 @@ function renderNotesHTML() {
     });
     html += '</div>';
   }
-  html += '</div>';
+  html += '</aside>';
+  html += '</div></div>';
   return html;
 }
 
@@ -7468,6 +8327,11 @@ function render() {
   else if (state.tab === 'math') html = renderMathHTML();
   else if (state.tab === 'guide') html = renderGuideHTML();
   else html = renderNotesHTML();
+  // v4: 전역 내비게이션 스택 — 점프해 온 화면에는 상단에 '← 이전 화면(회고·홈…) 돌아가기' 버튼을 보여 준다
+  if (state.navStack && state.navStack.length) {
+    const top = state.navStack[state.navStack.length - 1];
+    html = '<div class="navbar-row"><button type="button" class="btn btn-sm nav-back" data-act="nav-back">← ' + esc(top.label) + '</button></div>' + html;
+  }
   view.innerHTML = html;
   document.querySelectorAll('.tabbtn').forEach(b => {
     if (b.dataset.tab === state.tab) b.setAttribute('aria-current', 'page');
@@ -7479,11 +8343,45 @@ function render() {
   }
   // m5 그래프가 숨어 있는 패널에 있어도 값은 항상 최신으로 맞춰 둔다
   try { updateGraph5(); } catch (e) {}
+  // v4: 넓은 화면 2단 — 단어 탭 오른쪽 목록 높이를 왼쪽 카드 높이에 동기화
+  try { syncWideLayout(); } catch (e) {}
+}
+
+function syncWideLayout() {
+  try {
+    if (typeof document === 'undefined' || !document.querySelector) return;
+    const wide = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth >= 768 : true;
+    const wrap = document.querySelector('.vocab-layout');
+    if (wrap) {
+      const left = wrap.querySelector('.card-area');
+      const panel = wrap.querySelector('.word-list-panel');
+      const scroll = wrap.querySelector('.word-list-panel .wl-scroll');
+      if (left && scroll) {
+        const h = left.offsetHeight || 0;
+        const head = (panel && panel.querySelector('.wl-head')) ? (panel.querySelector('.wl-head').offsetHeight || 0) : 40;
+        if (h > 0 && wide) {
+          scroll.style.maxHeight = Math.max(180, h - head - 22) + 'px';
+          if (panel) panel.style.height = h + 'px';
+        }
+      }
+    }
+    const ml = document.querySelector('.mlayout');
+    if (ml) {
+      const stage = ml.querySelector('.mcard-stage');
+      const aside = ml.querySelector('.mcard-aside');
+      if (stage && aside) {
+        const h2 = stage.offsetHeight || 0;
+        if (h2 > 0 && wide) aside.style.height = h2 + 'px';
+        else aside.style.height = '';
+      }
+    }
+  } catch (e) {}
 }
 
 function switchTab(tab) {
   if (['home', 'vocab', 'grammar', 'math', 'notes'].indexOf(tab) < 0) return;
   hideNudge();
+  clearNav();
   state.guide = null;
   state.tab = tab;
   ssSet('jt_tab', tab);
@@ -7601,15 +8499,26 @@ function finishQuizRound() {
 }
 function quizNext() {
   const q = state.vocab.quiz; if (!q || q.roundOver) return;
-  if (q.cur.picked === null) return;
-  if (q.qNo >= 10) { finishQuizRound(); return; }
-  const pool = quizPool(q.cat, q.qmode);
-  q.cur = makeQuestion(pool, q.lastQid, {mode: q.qmode});
-  q.lastQid = q.cur.itemId;
-  q.qNo++;
-  render();
-  window.scrollTo(0, 0);
+  if (!Array.isArray(q.qs)) return;
+  if (q.idx < q.qs.length - 1) { quizGo(q.idx + 1); return; }
+  if (q.qs.every(function (x) { return x.picked !== null; })) { finishQuizRound(); return; }
+  const un = q.qs.findIndex(function (x) { return x.picked === null; });
+  if (un >= 0) quizGo(un);
 }
+/* v4: 문제 자유 이동 — ◀ 이전 문제 / 다음 문제 ▶ / 문제 번호 신호등 점프 (안 푼 문제로도 가능) */
+function quizGo(i) {
+  const q = state.vocab.quiz; if (!q || q.roundOver || !Array.isArray(q.qs)) return;
+  const n = q.qs.length;
+  if (i < 0 || i >= n) return;
+  q.idx = i; q.qNo = i + 1; q.cur = q.qs[i];
+  render();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function quizPrev() {
+  const q = state.vocab.quiz; if (!q || q.roundOver || !Array.isArray(q.qs)) return;
+  if (q.idx > 0) quizGo(q.idx - 1);
+}
+function quizJump(i) { quizGo(num(i, 0)); }
 
 /* ---------- 휴식 시트 (인라인 모달, alert/confirm 금지) ---------- */
 function openRestModal() {
@@ -7704,6 +8613,13 @@ function onDocClick(e) {
     case 'guide-word-flip': guideWordFlip(); break;
     case 'guide-word-mark': guideWordMark(el.dataset.id, el.dataset.s); break;
     case 'guide-word-skip': guideWordSkip(); break;
+    case 'guide-word-prev': guideWordGo(-1); break;
+    case 'guide-word-next': guideWordGo(1); break;
+    case 'guide-word-jump': guideWordJump(el.dataset.i); break;
+    case 'say-greet': Speech.toggleGreet(); break;
+    case 'nav-back': navBack(); break;
+    case 'quiz-prev': quizPrev(); break;
+    case 'quiz-jump': quizJump(el.dataset.i); break;
     case 'guide-warm-mark': guideWarmMark(el.dataset.id, el.dataset.s); break;
     case 'guide-mood': guideSetMood(el.dataset.mood); break;
     case 'guide-save': guideSaveReview(); break;
@@ -7727,6 +8643,7 @@ function onDocClick(e) {
     case 'mission': {
       const m = getMissions()[parseInt(el.dataset.i, 10)];
       if (!m) break;
+      if (state.tab !== 'guide') pushNav('홈으로 돌아가기');
       if (m.tab === 'vocab') {
         state.tab = 'vocab'; state.vocab.mode = 'card'; state.vocab.flipped = false;
         saveLast('vocab', {mode: 'card', cat: state.vocab.cat, id: state.vocab.id});
@@ -7857,6 +8774,7 @@ function onDocClick(e) {
     case 'm-tab': mTabSet(el.dataset.id, el.dataset.v); break;
     case 'm-card-prev': mCardGo(el.dataset.id, -1); break;
     case 'm-card-next': mCardGo(el.dataset.id, 1); break;
+    case 'm-card-jump': mCardJump(el.dataset.id, parseInt(el.dataset.i, 10)); break;
     case 'm-quiz-next': mQuizNext(el.dataset.id); break;
     case 'm-quiz-reset': chapterQuizReset('m', el.dataset.id); break;
     case 'chap-quiz-pick': chapterQuizPick(el.dataset.kind, el.dataset.id, parseInt(el.dataset.q, 10), parseInt(el.dataset.i, 10)); break;
@@ -7878,6 +8796,7 @@ function onDocClick(e) {
       break;
     }
     case 'confused-open': {
+      if (state.tab !== 'vocab') pushNav(state.tab === 'guide' ? '회고로 돌아가기' : (state.tab === 'notes' ? '노트로 돌아가기' : '이전 화면'));
       state.tab = 'vocab'; state.vocab.mode = 'card'; state.vocab.cat = 'all'; state.vocab.st = 'all';
       state.vocab.id = el.dataset.id; state.vocab.flipped = false;
       ssSet('jt_tab', 'vocab');
@@ -7885,7 +8804,11 @@ function onDocClick(e) {
       render(); window.scrollTo(0, 0);
       break;
     }
-    case 'go-vocab': switchTab('vocab'); break;
+    case 'go-vocab':
+      pushNav('노트로 돌아가기');
+      state.tab = 'vocab'; state.vocab.mode = 'card'; state.vocab.cat = 'all'; state.vocab.st = 'all';
+      state.guide = null; ssSet('jt_tab', 'vocab'); hideNudge(); render(); window.scrollTo(0, 0);
+      break;
     case 'music-toggle': Music.toggle(); break;
     case 'music-expand': {
       const p = document.getElementById('musicPanel');
@@ -7945,6 +8868,39 @@ function onInput(e) {
 }
 function onChange(e) {
   const t = e.target; if (!t) return;
+  if (t.id === 'vocab-cat-sel') {
+    const cat = t.value;
+    if (CATS.some(c => c.key === cat)) {
+      state.vocab.cat = cat; state.vocab.flipped = false;
+      if (state.vocab.mode === 'quiz') state.vocab.quiz = makeQuizRound(cat);
+      else { const list = getVocabList(); state.vocab.id = list.length ? list[0].id : null; }
+      saveLast('vocab', {mode: state.vocab.mode, cat: cat, id: state.vocab.id});
+      render();
+    }
+    noteActivity(); return;
+  }
+  if (t.id === 'vocab-pri-sel') {
+    state.vocab.pri = (t.value === 'yw' || t.value === 'star') ? t.value : 'all';
+    state.vocab.flipped = false;
+    if (state.vocab.mode === 'quiz') state.vocab.quiz = makeQuizRound(state.vocab.cat);
+    else { const list = getVocabList(); if (!list.some(v => v.id === state.vocab.id)) state.vocab.id = list.length ? list[0].id : null; }
+    render(); noteActivity(); return;
+  }
+  if (t.id === 'vocab-grade-sel') {
+    state.vocab.grade = ['m1', 'm2', 'm3'].indexOf(t.value) >= 0 ? t.value : 'all';
+    state.vocab.flipped = false;
+    if (state.vocab.mode === 'quiz') state.vocab.quiz = makeQuizRound(state.vocab.cat);
+    else { const list = getVocabList(); if (!list.some(v => v.id === state.vocab.id)) state.vocab.id = list.length ? list[0].id : null; }
+    render(); noteActivity(); return;
+  }
+  if (t.id === 'vocab-st-sel') {
+    state.vocab.st = ['all', 'new', 'confused', 'good'].indexOf(t.value) >= 0 ? t.value : 'all';
+    state.vocab.flipped = false;
+    const list = getVocabList();
+    if (!list.some(v => v.id === state.vocab.id)) state.vocab.id = list.length ? list[0].id : null;
+    saveLast('vocab', {mode: 'card', cat: state.vocab.cat, id: state.vocab.id});
+    render(); noteActivity(); return;
+  }
   if (t.id === 'home-math-pick') { state.homeMathPick = t.value; ssSet('jt_math_pick', t.value); noteActivity(); return; }
   if (t.id === 'guide-math-pick') {
     const g = state.guide || loadOrCreateGuide('math');
@@ -8015,16 +8971,9 @@ function boot() {
   checkBadges();
   state.lastActivity = Date.now();
   setInterval(checkIdle, 8000);
-  setInterval(function () {
-    if (state.tab === 'home' && !document.hidden) {
-      state.teacherSeed++;
-      const el = document.getElementById('teacher-line');
-      if (el) {
-        el.textContent = chooseTeacher(computeStats(), state.teacherSeed);
-        el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
-      }
-    }
-  }, 26000);
+  // v4: 가이드 실시간 공부 타이머(⏱ 00:00) — 코스에 들어와 있는 동안 매초 갱신
+  setInterval(updateGuideTimer, 1000);
+  window.addEventListener('resize', function () { try { syncWideLayout(); } catch (e) {} });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
