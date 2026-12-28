@@ -2484,6 +2484,480 @@ body { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 8px); }
   .rv-save { min-height: 42px; }
   .g-step4 .g-memo textarea { min-height: 46px; }
 }
+
+/* ==========================================================================
+   v4.1 — 쿨슬레이트 + 인디고 리프레시 팔레트 · 단어 카드 2단(청킹/뜻 기본노출)
+          · 문법 Top-Middle-Bottom(1:1 행 매칭 + 인터리니어 성분 분석 + 함정 통합)
+          · Step 1~4 진행률 그라데이션 게이지 · 챕터 완료 도장 바
+   ※ 이 파일은 마지막에 로드되어 :root 변수와 주요 컴포넌트 색을 일관되게 덮어쓴다.
+   ========================================================================== */
+
+/* ---------- 0. 전면 팔레트 리프레시 (Toss · Linear · Duolingo 감성) ---------- */
+:root {
+  --wall: #F6F8FC;
+  --wall-2: #EEF2F8;
+  --sun: rgba(79, 70, 229, 0.05);
+  --desk: #FFFFFF;
+  --desk-edge: #E2E8F0;
+  --tab-ink: #475569;
+  --paper: #FFFFFF;
+  --paper-2: #F1F5F9;
+  --ink: #0F172A;
+  --ink-2: #475569;
+  --line: #E2E8F0;
+  --board: #4F46E5;
+  --board-2: #4338CA;
+  --chalk: #FFFFFF;
+  --chalk-dim: #C7D2FE;
+  --accent: #4F46E5;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #EEF2FF;
+  --teal: #0EA5E9;
+  --teal-ink: #FFFFFF;
+  --teal-soft: #E0F2FE;
+  --good: #10B981;
+  --good-ink: #FFFFFF;
+  --good-soft: #ECFDF5;
+  --warn: #B45309;
+  --warn-soft: #FEF3C7;
+  --high: #F59E0B;
+  --high-ink: #0F172A;
+  --high-soft: #FEF3C7;
+  --c-verb: #4F46E5;
+  --c-obj: #E11D48;
+  --c-gold: #FDE68A;
+  --v4-amber: #F59E0B;
+
+  /* v4.1 추가 토큰 */
+  --rose: #F43F5E;
+  --rose-soft: #FFF1F2;
+  --rose-ink: #BE123C;
+  --indigo: #4F46E5;
+  --indigo-2: #4338CA;
+  --indigo-soft: #EEF2FF;
+  --sky: #0EA5E9;
+  --sky-soft: #E0F2FE;
+  --sky-ink: #0369A1;
+  --emerald: #10B981;
+  --emerald-soft: #ECFDF5;
+  --emerald-ink: #065F46;
+  --amber-strong: #F59E0B;
+
+  --shadow: 0 2px 0 rgba(15, 23, 42, 0.04), 0 12px 28px rgba(15, 23, 42, 0.08);
+  --shadow-sm: 0 2px 12px rgba(15, 23, 42, 0.06);
+  --v4-surf: #FFFFFF;
+  --v4-tint: #F8FAFC;
+  --v4-tint-2: #F1F5F9;
+  --v4-hair: #E2E8F0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wall: #0B1220;
+    --wall-2: #0F172A;
+    --sun: rgba(99, 102, 241, 0.12);
+    --desk: #0F172A;
+    --desk-edge: #1E293B;
+    --tab-ink: #94A3B8;
+    --paper: #131C2E;
+    --paper-2: #1B273D;
+    --ink: #F8FAFC;
+    --ink-2: #94A3B8;
+    --line: #24324A;
+    --board: #6366F1;
+    --board-2: #4F46E5;
+    --chalk: #FFFFFF;
+    --chalk-dim: #C7D2FE;
+    --accent: #818CF8;
+    --accent-ink: #0B1220;
+    --accent-soft: #1E1B4B;
+    --teal: #38BDF8;
+    --teal-ink: #082F49;
+    --teal-soft: #0C2B40;
+    --good: #34D399;
+    --good-ink: #052E1E;
+    --good-soft: #0B3B2B;
+    --warn: #FBBF24;
+    --warn-soft: #3A2E10;
+    --high: #FBBF24;
+    --high-ink: #1C1400;
+    --high-soft: #3A2E10;
+    --c-verb: #818CF8;
+    --c-obj: #FB7185;
+    --c-gold: #FBBF24;
+    --v4-amber: #FBBF24;
+    --rose: #FB7185;
+    --rose-soft: #3B1722;
+    --rose-ink: #FDA4AF;
+    --indigo: #818CF8;
+    --indigo-2: #6366F1;
+    --indigo-soft: #1E1B4B;
+    --sky: #38BDF8;
+    --sky-soft: #0C2B40;
+    --sky-ink: #7DD3FC;
+    --emerald: #34D399;
+    --emerald-soft: #0B3B2B;
+    --emerald-ink: #6EE7B7;
+    --amber-strong: #FBBF24;
+    --shadow: 0 2px 0 rgba(0, 0, 0, 0.25), 0 12px 28px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+    --v4-surf: #131C2E;
+    --v4-tint: #16213A;
+    --v4-tint-2: #1B273D;
+    --v4-hair: #24324A;
+  }
+}
+
+/* ---------- 0b. 주요 컴포넌트 색 일괄 보정 ---------- */
+body { background-color: var(--wall); }
+.card { background: var(--paper); box-shadow: var(--shadow-sm); }
+.board {
+  background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%);
+  box-shadow: 0 6px 0 #3730A3, 0 18px 30px rgba(79, 70, 229, 0.22);
+}
+@media (prefers-color-scheme: dark) {
+  .board { background: linear-gradient(135deg, #3730A3 0%, #4338CA 100%); box-shadow: 0 6px 0 #1E1B4B, 0 18px 30px rgba(0, 0, 0, 0.4); }
+}
+.topbar { background: color-mix(in srgb, var(--wall) 88%, transparent); }
+.tabbar { background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06); }
+.tabbtn[aria-current="page"] { background: var(--indigo-soft); color: var(--indigo); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--indigo) 30%, transparent); }
+.tabbtn[aria-current="page"] svg { stroke: var(--indigo); }
+.seg button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--indigo); border-color: var(--indigo); color: #fff; box-shadow: var(--shadow-sm); }
+.btn-primary { background: var(--indigo); color: #fff; }
+.btn-teal { background: var(--sky); color: #fff; }
+.btn-good { background: var(--good); color: var(--good-ink); }
+.choice.correct { border-color: var(--good); background: var(--good-soft); box-shadow: inset 0 0 0 1.5px var(--good); }
+.choice.wrong { border-color: var(--rose); background: var(--rose-soft); box-shadow: inset 0 0 0 1.5px var(--rose); }
+.q-fb.no, .q-status.no { color: var(--rose); }
+.ox.x .ox-badge { background: var(--rose); color: #fff; }
+.pill.accent { background: var(--indigo-soft); color: var(--indigo); }
+.pill.teal { background: var(--sky-soft); color: var(--sky-ink); }
+.mbadge.tb.hot-tb { background: var(--high-soft); color: var(--warn); }
+.mbadge.imp3.hot, .lchip.imp3.hot {
+  background: linear-gradient(100deg, #F43F5E, #FB7185 35%, #FDE68A 55%, #FB7185 65%, #F43F5E);
+  background-size: 220% 100%;
+  color: #2A0D06; font-weight: 900;
+  box-shadow: 0 0 0 1px rgba(190, 18, 60, 0.3), 0 0 10px rgba(244, 63, 94, 0.45);
+}
+.lchip.tb { background: var(--high-soft); color: var(--warn); }
+.lp-ex, .lesson-points { border-color: color-mix(in srgb, var(--sky) 40%, var(--line)); }
+.pbar-fill { background: var(--teal); }
+.pbar-fill.en, .pbar-fill.teal { background: linear-gradient(90deg, #4F46E5, #818CF8); }
+.pbar-fill.math, .pbar-fill.accent { background: linear-gradient(90deg, #0EA5E9, #38BDF8); }
+.pbar-fill.good { background: linear-gradient(90deg, #10B981, #34D399); }
+.course-card.en .cc-count { color: var(--indigo); background: var(--indigo-soft); }
+.course-card.en .cc-status { color: var(--indigo); }
+.course-card.math .cc-count { color: var(--sky-ink); background: var(--sky-soft); }
+.course-card.math .cc-status { color: var(--sky-ink); }
+.cc-go { background: var(--indigo); color: #fff; box-shadow: 0 3px 0 var(--indigo-2), 0 6px 12px rgba(79, 70, 229, 0.28); }
+.course-card.math .cc-go { background: var(--sky); color: #fff; box-shadow: 0 3px 0 #0284C7, 0 6px 12px rgba(14, 165, 233, 0.28); }
+.v4hero .dday-badge { background: #FFFFFF; color: #3730A3; box-shadow: 0 3px 0 rgba(49, 46, 129, 0.35), 0 6px 14px rgba(15, 23, 42, 0.18); }
+.v4hero .streak-badge { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+.v4hero .streak-badge .sb-label { color: var(--chalk-dim); }
+.hv-tag { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+.greet-btn { background: var(--high); color: var(--high-ink); }
+.greet-btn.playing { background: #FFFFFF; color: var(--indigo); }
+.btn.bg-ai, .gformula { background: var(--indigo); color: #fff; }
+.gw-actions.v4 .gw-yes { background: var(--emerald); }
+.stat-btn[data-s="good"] { background: var(--emerald); color: #fff; }
+.stat-btn[data-s="confused"] { background: var(--warn-soft); color: var(--warn); }
+.vtabs button.active, .ctabs button.active, .mtabs button.active { background: var(--indigo); color: #fff; }
+
+/* ---------- 1. 단어 카드 v4.1 — 뜻 기본 노출 + 시각적 암기 쪼개기 + 초대형 표제어 ---------- */
+.wcard.v41, .gw-card.v41 {
+  position: relative;
+  background: var(--paper);
+  border: 0; border-radius: 20px;
+  padding: 13px 15px 14px;
+  display: grid; gap: 10px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.07);
+}
+.gw-card.v41 { padding: 12px 14px 12px; }
+.wc-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.wc-top .mbadges { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.gw-card.v41 .gw-metarow { justify-content: flex-start; gap: 4px; flex-wrap: wrap; }
+
+.wc-grid { display: grid; gap: 10px; min-width: 0; }
+.wc-left { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.wc-right { display: grid; gap: 8px; align-content: start; min-width: 0; }
+@media (min-width: 640px) {
+  .wc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; align-items: stretch; }
+  .wc-left { padding-right: 16px; border-right: 1px dashed color-mix(in srgb, var(--line) 95%, transparent); align-content: start; }
+  .wc-right { padding-left: 16px; }
+}
+
+/* 초대형 표제어 + 작고 또렷한 발음 대비 */
+.wc-word, .gw-word.wc-word {
+  font-family: var(--f-body);
+  font-size: clamp(40px, 5.2vw, 66px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.wc-right .pron2, .gw-card.v41 .pron2 { align-items: flex-start; padding-bottom: 0; gap: 1px; }
+.wc-right .pron2-ipa, .gw-card.v41 .pron2-ipa { font-size: 15px; font-weight: 700; color: var(--ink-2); letter-spacing: 0.01em; line-height: 1.3; }
+.wc-right .pron2-ko, .gw-card.v41 .pron2-ko { font-size: 13.5px; font-weight: 800; color: var(--sky-ink); line-height: 1.3; }
+
+/* 시각적 암기 청킹 / 어원·음절 쪼개기 (ㄷ자 거꾸로 브래킷 + 강세 포인트) */
+.chunk-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 2px; margin: 2px 0 0; }
+.chunk {
+  position: relative;
+  display: inline-flex; flex-direction: column; align-items: center;
+  padding: 2px 8px 12px; border-radius: 9px; min-width: 0;
+}
+.chunk-main { display: inline-flex; align-items: baseline; gap: 1px; white-space: nowrap; }
+.chunk-txt {
+  font-size: clamp(18px, 1.9vw, 24px); font-weight: 800; letter-spacing: 0.005em;
+  line-height: 1.25; color: var(--ink);
+}
+.chunk-gloss { font-size: 12.5px; font-weight: 800; color: var(--ink-2); margin-left: 2px; }
+.chunk-br {
+  position: absolute; left: 5px; right: 5px; bottom: 3px; height: 9px;
+  border: 2.5px solid color-mix(in srgb, var(--indigo) 42%, var(--line));
+  border-top: 0; border-radius: 0 0 7px 7px;
+}
+.chunk-sep { align-self: center; padding-top: 2px; font-size: 16px; font-weight: 900; color: color-mix(in srgb, var(--ink-2) 70%, transparent); }
+.chunk-sep.plus { color: var(--indigo); font-size: 18px; padding-top: 0; }
+.chunk.stress {
+  background: linear-gradient(180deg, transparent 52%, color-mix(in srgb, var(--high) 48%, transparent) 52%, color-mix(in srgb, var(--high) 48%, transparent) 94%, transparent 94%);
+}
+.chunk.stress .chunk-txt { color: #B45309; }
+@media (prefers-color-scheme: dark) { .chunk.stress .chunk-txt { color: #FBBF24; } }
+.chunk.stress .chunk-br { border-color: var(--amber-strong); }
+.gw-card.v41 .chunk-bar { margin-top: 2px; }
+
+/* 왼쪽 열 발음 버튼 3개 1줄 슬림 */
+.wc-left .listen-row, .gw-card.v41 .listen-row {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+  flex-wrap: nowrap; width: 100%;
+}
+.wc-left .listen-btn, .gw-card.v41 .listen-btn {
+  min-height: 36px; padding: 4px 6px; font-size: 12.5px; border-radius: 10px;
+  justify-content: center; gap: 4px; flex: initial;
+}
+.wc-left .listen-btn svg, .gw-card.v41 .listen-btn svg { width: 14px; height: 14px; }
+
+/* 오른쪽 열: 큰 진한 뜻(기본 노출) + [🙈 뜻 가리기] 토글 + 꿀팁 */
+.wc-meaning-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.meaning-box { position: relative; flex: 1 1 auto; min-width: 0; }
+.meaning-box .ko-big {
+  font-family: var(--f-body);
+  font-size: clamp(22px, 2.6vw, 30px); font-weight: 900; line-height: 1.3;
+  letter-spacing: -0.01em; color: var(--ink); word-break: keep-all;
+}
+.meaning-box.masked .ko-big { filter: blur(9px); opacity: 0.28; user-select: none; -webkit-user-select: none; }
+.meaning-mask {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  font-size: 12px; font-weight: 800; color: var(--ink-2);
+}
+.meaning-toggle {
+  flex: 0 0 auto; min-height: 34px; padding: 3px 9px; margin: 0;
+  border-radius: 999px; background: var(--paper-2); color: var(--ink-2);
+  font-size: 11.5px; font-weight: 800; text-decoration: none; white-space: nowrap;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.meaning-toggle[aria-pressed="true"] { background: var(--indigo-soft); color: var(--indigo); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--indigo) 35%, transparent); }
+.wc-right .tip-box, .gw-card.v41 .tip-box { padding: 8px 10px; font-size: 13px; line-height: 1.55; border-radius: 12px; background: var(--high-soft); }
+.wc-right .tip-box b, .gw-card.v41 .tip-box b { font-size: 11.5px; margin-bottom: 2px; color: var(--warn); }
+.wc-right .pair-box, .gw-card.v41 .pair-box { padding: 7px 10px; font-size: 12.5px; line-height: 1.5; border-radius: 12px; background: var(--sky-soft); }
+.wc-right .pair-box b, .gw-card.v41 .pair-box b { font-size: 11.5px; color: var(--sky-ink); }
+
+/* 하단 전폭 1줄: 형광펜 예문 + 한글 해석(밑줄 강조) */
+.wc-bottom { width: 100%; }
+.wc-bottom .ex-box {
+  width: 100%; padding: 9px 12px; gap: 2px; border-radius: 13px;
+  border: 0 !important; background: var(--paper-2); text-align: left;
+}
+.wc-bottom .ex-full { font-size: 15.5px; line-height: 1.5; }
+.wc-bottom .ex-ko { font-size: 13.5px; line-height: 1.45; }
+.wc-bottom .ko-hl { text-decoration-color: var(--amber-strong); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.wc-bottom mark.hl { background: color-mix(in srgb, var(--high) 55%, transparent); color: var(--ink); border-radius: 4px; padding: 0 2px; }
+.chunk-bar + .listen-row { margin-top: 2px; }
+
+/* ---------- 2. 가이드 Step 1~4 진행률 그라데이션 게이지 + 현재 위치 구분 ---------- */
+.gsteps.v4 .gstep {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: var(--paper); color: var(--ink-2);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  transition: box-shadow 0.2s, color 0.2s, transform 0.08s;
+}
+.gsteps.v4 .gstep .gs-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 0%);
+  z-index: -1; border-radius: 0 8px 8px 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--indigo) 14%, transparent), color-mix(in srgb, var(--indigo) 32%, transparent));
+  transition: width 0.35s ease;
+}
+.gsteps.v4 .gstep .gs-badge, .gsteps.v4 .gstep .gs-lbl { position: relative; z-index: 1; }
+.gsteps.v4 .gstep .gs-badge { color: var(--indigo); }
+.gsteps.v4 .gstep .gs-lbl { color: var(--ink); }
+.gsteps.v4 .gstep.prog .gs-fill { background: linear-gradient(90deg, color-mix(in srgb, var(--indigo) 16%, transparent), color-mix(in srgb, var(--indigo) 36%, transparent)); }
+.gsteps.v4 .gstep.full { color: #052E1E; box-shadow: inset 0 0 0 1.5px transparent; }
+.gsteps.v4 .gstep.full .gs-fill { width: 100% !important; border-radius: 0; background: linear-gradient(90deg, #34D399, #10B981); }
+.gsteps.v4 .gstep.full .gs-badge, .gsteps.v4 .gstep.full .gs-lbl { color: #052E1E; }
+.gsteps.v4 .gstep.full .gs-badge { font-weight: 900; }
+.gsteps.v4 .gstep.active {
+  background: var(--paper); color: var(--ink);
+  box-shadow: inset 0 0 0 2.5px var(--indigo), 0 0 0 3px color-mix(in srgb, var(--indigo) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--indigo) 24%, transparent);
+  transform: translateY(-1px);
+}
+.gsteps.v4 .gstep.active .gs-badge, .gsteps.v4 .gstep.active .gs-lbl { font-weight: 900; }
+.gsteps.v4 .gstep.active.full {
+  box-shadow: inset 0 0 0 2.5px var(--paper), 0 0 0 3px color-mix(in srgb, #10B981 60%, transparent), 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+@media (prefers-reduced-motion: reduce) { .gsteps.v4 .gstep .gs-fill { transition: none; } }
+
+/* 홈 코스 카드 플로우 스테퍼에도 같은 진행률 시각 언어 */
+.cc-step { position: relative; overflow: hidden; isolation: isolate; background: var(--paper-2); color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line); }
+.cc-step::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 0%); z-index: -1;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--indigo) 13%, transparent), color-mix(in srgb, var(--indigo) 30%, transparent));
+}
+.cc-step > * { position: relative; z-index: 1; }
+.cc-step.cur, .course-card.math .cc-step.cur {
+  background: var(--paper-2); color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--indigo), 0 2px 8px color-mix(in srgb, var(--indigo) 24%, transparent);
+}
+.cc-step.cur i, .course-card.math .cc-step.cur i { background: var(--indigo); color: #fff; }
+.cc-step.cur b { font-weight: 900; }
+.cc-step.full, .cc-step.cur.full, .course-card.math .cc-step.full, .course-card.math .cc-step.cur.full {
+  background: linear-gradient(90deg, #34D399, #10B981); color: #052E1E; box-shadow: none;
+}
+.cc-step.full::before, .cc-step.cur.full::before { display: none; }
+.cc-step.full i, .cc-step.cur.full i, .course-card.math .cc-step.full i { background: rgba(5, 46, 30, 0.16); color: #052E1E; }
+
+/* ---------- 3. 문법 v4.1 — Top(전폭 한 줄 핵심) → Middle(2단 1:1 매칭/도식+체크) → Bottom(인터리니어) ---------- */
+.gcore-v41 { display: grid; gap: 10px; min-width: 0; }
+.gcore-top { width: 100%; }
+.teacher-core.v3.v41 {
+  margin: 0; padding: 9px 13px 10px; border-radius: 14px; border: 0;
+  background: linear-gradient(120deg, var(--indigo-soft), color-mix(in srgb, var(--indigo-soft) 45%, var(--paper)));
+  box-shadow: inset 4px 0 0 var(--indigo);
+  display: grid; gap: 2px;
+}
+.teacher-core.v3.v41 .tc-label { margin: 0; font-size: 11px; font-weight: 900; color: var(--indigo); letter-spacing: 0.01em; }
+.teacher-core.v3.v41 p { font-size: 14.5px; line-height: 1.5; font-weight: 800; color: var(--ink); }
+
+.gcore-mid { display: grid; gap: 10px; min-width: 0; }
+.gcore-mid.rows { grid-template-columns: minmax(0, 1fr); }
+.gcore-left { min-width: 0; }
+.gcore-left .diagram { margin: 0; padding: 8px; border-radius: 16px; background: var(--paper-2); }
+.gcore-left .diagram svg { max-width: 100%; height: auto; }
+.gcore-right { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.gformula { background: var(--indigo); color: #fff; font-weight: 900; }
+.gcheck { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.gcheck li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; align-items: start;
+  background: var(--paper-2); border-radius: 11px; padding: 6px 9px;
+  font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--ink);
+}
+.gcheck li i {
+  font-style: normal; display: inline-flex; align-items: center; justify-content: center;
+  width: 17px; height: 17px; border-radius: 50%; margin-top: 1px;
+  background: var(--emerald-soft); color: var(--emerald-ink); font-size: 10px; font-weight: 900;
+}
+
+/* Middle 1:1 행 매칭 (g1 문장 5형식) */
+.gpair-mid { display: grid; gap: 5px; width: 100%; }
+.gpair-head, .gpair-row { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 0; }
+.gpair-head { padding: 0 4px 1px; font-size: 11px; font-weight: 900; color: var(--ink-2); }
+.gpair-row { border-radius: 13px; overflow: hidden; background: var(--paper-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent); }
+.gpair-l {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding: 7px 9px;
+  background: color-mix(in srgb, var(--indigo-soft) 78%, var(--paper));
+}
+.gpair-r {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; padding: 7px 10px;
+  background: var(--paper); border-left: 2px solid var(--paper-2);
+}
+.gform-no { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #fff; background: var(--indigo); border-radius: 8px; padding: 2px 6px; white-space: nowrap; }
+.gparts { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.gpart { font-size: 11px; font-weight: 900; padding: 2px 5px; border-radius: 7px; white-space: nowrap; line-height: 1.35; }
+.gpart.gp-s { background: var(--paper); color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line); }
+.gpart.gp-v { background: var(--indigo-soft); color: var(--indigo); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--indigo) 38%, transparent); }
+.gpart.gp-o { background: var(--rose-soft); color: var(--rose-ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--rose) 38%, transparent); }
+.gpart.gp-c { background: var(--high-soft); color: var(--warn); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--high) 60%, transparent); }
+.gpair-en { font-size: 15px; font-weight: 900; color: var(--ink); letter-spacing: -0.01em; }
+.gpair-ko { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.gpair-note { font-style: normal; flex-basis: 100%; font-size: 11px; font-weight: 800; color: var(--indigo); }
+@media (min-width: 640px) {
+  .gpair-en { font-size: 17px; }
+  .gpart { font-size: 12px; padding: 2px 7px; }
+  .gpair-note { flex-basis: auto; margin-left: auto; }
+}
+
+/* Bottom: 전폭 인터리니어 성분 분석 + 통합 함정 */
+.gcore-bottom { width: 100%; min-width: 0; }
+.ga-wrap { display: grid; gap: 7px; }
+.ga-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 0 2px; }
+.ga-title { font-family: var(--f-body); font-size: 13.5px; font-weight: 900; color: var(--ink); }
+.ga-card { background: var(--paper-2); border-radius: 16px; padding: 11px 12px 10px; display: grid; gap: 7px; min-width: 0; }
+.ga-toks { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; }
+.ga-tok { display: grid; justify-items: center; gap: 3px; min-width: 0; }
+.ga-w { font-size: clamp(16px, 1.7vw, 19px); font-weight: 800; line-height: 1.35; white-space: nowrap; }
+.ga-w.cv { color: var(--c-verb); }
+.ga-w.co { color: var(--c-obj); }
+.ga-w.cg {
+  background: linear-gradient(transparent 45%, var(--c-gold) 45%, var(--c-gold) 92%, transparent 92%);
+  color: var(--ink); padding: 0 3px; border-radius: 4px;
+}
+.ga-lb { font-size: 10.5px; font-weight: 900; line-height: 1.3; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+.ga-tok.r-s .ga-lb { background: color-mix(in srgb, var(--ink-2) 14%, transparent); color: var(--ink-2); }
+.ga-tok.r-v .ga-lb { background: var(--indigo-soft); color: var(--indigo); }
+.ga-tok.r-o .ga-lb { background: var(--rose-soft); color: var(--rose-ink); }
+.ga-tok.r-c .ga-lb { background: var(--high-soft); color: var(--warn); }
+.ga-tok.r-m .ga-w { color: var(--ink-2); font-weight: 700; font-size: 14.5px; }
+.ga-tok.r-m .ga-lb { background: transparent; color: var(--ink-2); padding-left: 0; padding-right: 0; }
+.ga-ko { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink-2); border-top: 1px dashed color-mix(in srgb, var(--line) 85%, transparent); padding-top: 6px; }
+.ga-trap { margin: 0; background: var(--high-soft); color: var(--ink); border-radius: 10px; padding: 6px 9px; font-size: 12.5px; font-weight: 800; line-height: 1.5; }
+.ga-trap b { color: var(--warn); }
+.gdiag-extra { border-radius: 14px; background: var(--paper-2); padding: 7px 10px; }
+.gdiag-extra summary { font-size: 12px; font-weight: 800; color: var(--ink-2); cursor: pointer; }
+.gdiag-extra .diagram { padding: 4px 2px 2px; background: transparent; }
+.gdiag-extra svg { max-width: 430px; }
+
+@media (min-width: 768px) {
+  .gcore-mid { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); align-items: start; gap: 12px; }
+  .gcore-mid.rows { grid-template-columns: minmax(0, 1fr); }
+  .gcore-left { position: sticky; top: 6px; }
+}
+
+/* ---------- 4. 챕터 완료 도장 바 (항상 보임 + 다음 단계 안내) ---------- */
+.stamp-bar { display: grid; gap: 6px; }
+.stamp-btn {
+  min-height: 50px; border: 0; font-family: var(--f-body); font-weight: 900; font-size: 16.5px;
+  border-radius: 14px; color: #fff;
+  background: linear-gradient(100deg, var(--indigo), #6366F1);
+  box-shadow: 0 4px 0 var(--indigo-2), 0 10px 22px rgba(79, 70, 229, 0.25);
+}
+.stamp-btn:active { transform: translateY(2px) scale(0.99); }
+.stamp-btn.btn-good {
+  min-height: 46px; font-size: 14.5px;
+  background: linear-gradient(100deg, #059669, #10B981);
+  box-shadow: 0 4px 0 #047857;
+}
+.stamp-hint { margin: 0; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.stamp-cta {
+  display: grid; gap: 6px; background: var(--emerald-soft); border-radius: 16px; padding: 10px 12px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--emerald) 45%, transparent);
+}
+.stamp-cta b { font-size: 13.5px; font-weight: 900; color: var(--emerald-ink); }
+.stamp-cta span { font-size: 12.5px; font-weight: 700; color: var(--ink-2); line-height: 1.45; }
+.stamp-next { justify-self: start; min-height: 40px; font-size: 13px; font-weight: 800; }
+
+/* ---------- 5. 작은 화면 보정 ---------- */
+@media (max-width: 560px) {
+  .wcard.v41, .gw-card.v41 { padding: 11px 12px 12px; }
+  .wc-word, .gw-word.wc-word { font-size: clamp(38px, 10.5vw, 52px); }
+  .chunk-txt { font-size: 19px; }
+  .chunk-gloss { font-size: 11.5px; }
+  .ga-w { font-size: 15.5px; }
+  .gpair-en { font-size: 14px; }
+  .gpair-ko { font-size: 11.5px; }
+  .gpair-note { font-size: 10.5px; }
+}
 </style>
 </head>
 <body>
@@ -3222,7 +3696,7 @@ function captureNavSnap() {
     guideSubject: state.guideSubject, guideStep: state.guide ? state.guide.step : null,
     vocab: {
       cat: state.vocab.cat, st: state.vocab.st, pri: state.vocab.pri, grade: state.vocab.grade,
-      mode: state.vocab.mode, id: state.vocab.id, flipped: false
+      mode: state.vocab.mode, id: state.vocab.id, showMeaning: true
     },
     grammarOpen: state.grammar.open, mathOpen: state.math.open,
     notesSubj: state.notes.subj, notesSt: state.notes.st,
@@ -3241,7 +3715,7 @@ function navBack() {
   const s = e.snap;
   state.tab = s.tab; state.homeTab = s.homeTab || 'today';
   Object.assign(state.vocab, s.vocab);
-  state.vocab.flipped = false;
+  state.vocab.showMeaning = true;
   state.grammar.open = s.grammarOpen;
   state.math.open = s.mathOpen;
   state.notes.subj = s.notesSubj || 'all'; state.notes.st = s.notesSt || 'all';
@@ -3486,13 +3960,13 @@ const state = {
   homeTab: ssGet('jt_home_tab') || 'today',
   homeMathPick: ssGet('jt_math_pick') || null,
   teacherSeed: 0,
-  vocab: {cat: 'all', st: 'all', pri: 'all', grade: 'all', mode: 'card', quizMode: 'mix', id: null, flipped: false, quiz: null},
-  grammar: {open: null, quiz: {}, ctab: {}},
+  vocab: {cat: 'all', st: 'all', pri: 'all', grade: 'all', mode: 'card', quizMode: 'mix', id: null, showMeaning: true, quiz: null},
+  grammar: {open: null, quiz: {}, ctab: {}, seen: {}},
   math: {open: null, quiz: {}, a: null, b: null, tab: {}, card: {}, qstep: {}, qshow: {}},
   notes: {subj: 'all', st: 'all', pendingDel: null, draft: {subj: 'word', q: '', a: ''}},
   guide: null,
   guideSubject: ssGet('jt_guide_subject') || 'en',
-  guideWordFlipped: false,
+  guideWordShow: true,
   navStack: [],
   restOpen: false,
   nudgeVisible: false,
@@ -4309,6 +4783,444 @@ const GREET_MANIFEST = {
   start: 0,
   end: 4.55,
   duration: 4.55
+};
+
+/* ==========================================================================
+   v4.1 데이터 — 문법 핵심 개념 인터리니어(성분 라벨) 분석 + 1:1 행 매칭 대표 예문
+   · rows: 2단 좌우 1:1 행 매칭 (g1 문장 5형식) — 왼쪽 형식 블록 / 오른쪽 한 줄 대표 예문
+   · points: 단일 SVG 도식 챕터의 오른쪽 '핵심 포인트·공식 체크리스트'
+   · analysis: 전 10챕터(g1~g10) 대표 예문 단어별 성분 라벨(인터리니어)
+       r: 성분 코드 — S(주어) V(동사·조동사) O(목적어) IO(간접목적어) DO(직접목적어)
+                     C(보어) K(접속사·관계사·의문사 = 핵심 구문) M(수식어·부사구)
+       l: 화면에 보이는 라벨 글자 (예: 'S 주어', 'V 동사', 'O 목적어', 'C 보어')
+       t: 토큰(단어 또는 덩어리) — 토큰을 순서대로 이어 붙이면 full 문장이 된다.
+     trap: 그 예문 카드 안에 통합해서 보여 줄 '한 줄 함정'
+   ========================================================================== */
+const GRAMMAR_V41 = {
+  g1: {
+    rows: [
+      { no: '1형식', parts: ['S 주어', 'V 동사'], en: 'Birds fly', ko: '새가 난다', note: '주어+동사만으로 끝!' },
+      { no: '2형식', parts: ['S 주어', 'V 동사', 'C 보어'], en: 'She is kind', ko: '그녀는 친절하다', note: 'S = C' },
+      { no: '3형식', parts: ['S 주어', 'V 동사', 'O 목적어'], en: 'I like apples', ko: '나는 사과를 좋아한다', note: '동작이 목적어에 닿아요' },
+      { no: '4형식', parts: ['S 주어', 'V 동사', 'O1 사람', 'O2 사물'], en: 'He gave me a gift', ko: '그는 내게 선물을 줬다', note: '사람 먼저, 사물 나중!' },
+      { no: '5형식', parts: ['S 주어', 'V 동사', 'O 목적어', 'O.C 보어'], en: 'The news made me happy', ko: '그 소식이 나를 행복하게 했다', note: '목적어 + 목적격 보어 한 덩어리' }
+    ],
+    analysis: [
+      {
+        full: 'The news made me happy',
+        tokens: [
+          { t: 'The news', r: 'S', l: 'S 주어' },
+          { t: 'made', r: 'V', l: 'V 동사' },
+          { t: 'me', r: 'O', l: 'O 목적어' },
+          { t: 'happy', r: 'C', l: 'C 보어' }
+        ],
+        ko: '그 소식이 나를 행복하게 했다.',
+        trap: 'make 뒤 보어는 부사(happily) 말고 형용사(happy)!'
+      },
+      {
+        full: 'She gave me a gift',
+        tokens: [
+          { t: 'She', r: 'S', l: 'S 주어' },
+          { t: 'gave', r: 'V', l: 'V 동사' },
+          { t: 'me', r: 'IO', l: 'IO 간접목적어' },
+          { t: 'a gift', r: 'DO', l: 'DO 직접목적어' }
+        ],
+        ko: '그녀는 내게 선물을 줬다.'
+      },
+      {
+        full: 'The soup tastes good',
+        tokens: [
+          { t: 'The soup', r: 'S', l: 'S 주어' },
+          { t: 'tastes', r: 'V', l: 'V 동사' },
+          { t: 'good', r: 'C', l: 'C 보어' }
+        ],
+        ko: '그 수프는 맛이 좋다.'
+      }
+    ]
+  },
+  g2: {
+    points: [
+      '현재: -s/-es · be동사 — 습관·사실·진리 (every day, always)',
+      '과거: -ed / 불규칙 — 이미 끝난 일 (yesterday, last week)',
+      '미래: will / be going to + 동사원형 (tomorrow, next week)',
+      '진행: be + -ing — 지금·그 순간 하고 있는 중',
+      '현재완료: have/has + p.p. — 완료·경험·계속'
+    ],
+    analysis: [
+      {
+        full: 'I have just finished it',
+        tokens: [
+          { t: 'I', r: 'S', l: 'S 주어' },
+          { t: 'have', r: 'V', l: 'V 조동사' },
+          { t: 'just', r: 'M', l: 'M 수식어' },
+          { t: 'finished', r: 'V', l: 'V 동사' },
+          { t: 'it', r: 'O', l: 'O 목적어' }
+        ],
+        ko: '방금 그것을 끝냈다. (현재완료)',
+        trap: 'have 뒤엔 꼭 과거분사! have went (X) → have gone (O)'
+      },
+      {
+        full: 'Look! It is raining outside',
+        tokens: [
+          { t: 'Look!', r: 'M', l: 'M 주의' },
+          { t: 'It', r: 'S', l: 'S 주어' },
+          { t: 'is raining', r: 'V', l: 'V 동사' },
+          { t: 'outside', r: 'M', l: 'M 수식어' }
+        ],
+        ko: '봐! 밖에 비가 오고 있어. (현재진행)'
+      },
+      {
+        full: 'I visited Japan last winter',
+        tokens: [
+          { t: 'I', r: 'S', l: 'S 주어' },
+          { t: 'visited', r: 'V', l: 'V 동사' },
+          { t: 'Japan', r: 'O', l: 'O 목적어' },
+          { t: 'last winter', r: 'M', l: 'M 수식어' }
+        ],
+        ko: '지난겨울 일본에 갔다. (과거)'
+      }
+    ]
+  },
+  g3: {
+    points: [
+      'can — ~할 수 있다 · ~해도 된다 (능력·허가)',
+      'may — ~해도 된다 · ~일지도 모른다 (허가·추측)',
+      'should — ~하는 게 좋겠다 (조언·충고)',
+      'must — ~해야 한다 · 틀림없다 (강한 의무·확신)',
+      'must not(금지) ↔ don’t have to(필요 없음)',
+      '조동사 + 동사원형! 조동사 두 개는 나란히 X'
+    ],
+    analysis: [
+      {
+        full: 'You have to wear a helmet',
+        tokens: [
+          { t: 'You', r: 'S', l: 'S 주어' },
+          { t: 'have to', r: 'V', l: 'V 조동사' },
+          { t: 'wear', r: 'V', l: 'V 동사' },
+          { t: 'a helmet', r: 'O', l: 'O 목적어' }
+        ],
+        ko: '헬멧을 꼭 써야 해. (법·규칙)',
+        trap: 'must not(금지) ≠ don’t have to(필요 없음)!'
+      },
+      {
+        full: 'You must not run here',
+        tokens: [
+          { t: 'You', r: 'S', l: 'S 주어' },
+          { t: 'must not', r: 'V', l: 'V 조동사' },
+          { t: 'run', r: 'V', l: 'V 동사' },
+          { t: 'here', r: 'M', l: 'M 수식어' }
+        ],
+        ko: '여기서 뛰면 안 돼. (금지)'
+      },
+      {
+        full: 'It may rain today',
+        tokens: [
+          { t: 'It', r: 'S', l: 'S 주어' },
+          { t: 'may', r: 'V', l: 'V 조동사' },
+          { t: 'rain', r: 'V', l: 'V 동사' },
+          { t: 'today', r: 'M', l: 'M 수식어' }
+        ],
+        ko: '오늘 비가 올지도 몰라. (추측)'
+      }
+    ]
+  },
+  g4: {
+    points: [
+      '① 명사적: 주어·목적어·보어 자리 (To read is fun = It is fun to read)',
+      '② 형용사적: 명사 뒤에서 꾸밈 (a book to read = 읽을 책)',
+      '③ 부사적: 목적·원인·판단 (~하기 위해 / glad to meet you)',
+      'to 뒤에는 언제나 동사원형! want to playing (X)'
+    ],
+    analysis: [
+      {
+        full: 'I want to be a pilot',
+        tokens: [
+          { t: 'I', r: 'S', l: 'S 주어' },
+          { t: 'want', r: 'V', l: 'V 동사' },
+          { t: 'to be', r: 'O', l: 'O 목적어·to부정사' },
+          { t: 'a pilot', r: 'C', l: 'C 보어' }
+        ],
+        ko: '조종사가 되고 싶다. (명사적 용법)',
+        trap: 'to 뒤에는 언제나 동사원형! want to playing (X)'
+      },
+      {
+        full: 'I have homework to do',
+        tokens: [
+          { t: 'I', r: 'S', l: 'S 주어' },
+          { t: 'have', r: 'V', l: 'V 동사' },
+          { t: 'homework', r: 'O', l: 'O 목적어' },
+          { t: 'to do', r: 'M', l: 'M 형용사적 꾸밈' }
+        ],
+        ko: '할 숙제가 있다. (형용사적 용법)'
+      },
+      {
+        full: 'It is fun to read books',
+        tokens: [
+          { t: 'It', r: 'S', l: 'S 가주어' },
+          { t: 'is', r: 'V', l: 'V 동사' },
+          { t: 'fun', r: 'C', l: 'C 보어' },
+          { t: 'to read books', r: 'S', l: 'S 진주어' }
+        ],
+        ko: '책 읽기는 재미있다. (가주어 It)'
+      }
+    ]
+  },
+  g5: {
+    points: [
+      '동명사(-ing): 이미 벌어진 일·경험 — enjoy, finish, stop, mind, avoid, keep, give up',
+      'to부정사: 앞으로 할 일·목표 — want, hope, plan, decide, promise, agree',
+      '전치사 뒤에는 무조건 -ing! (look forward to seeing)',
+      '둘 다 되는 동사(stop, remember, forget, try)는 뜻이 달라져요'
+    ],
+    analysis: [
+      {
+        full: 'I enjoy listening to music',
+        tokens: [
+          { t: 'I', r: 'S', l: 'S 주어' },
+          { t: 'enjoy', r: 'V', l: 'V 동사' },
+          { t: 'listening', r: 'O', l: 'O 목적어·동명사' },
+          { t: 'to music', r: 'M', l: 'M 수식어' }
+        ],
+        ko: '음악 듣는 걸 즐긴다.'
+      },
+      {
+        full: 'She decided to join the club',
+        tokens: [
+          { t: 'She', r: 'S', l: 'S 주어' },
+          { t: 'decided', r: 'V', l: 'V 동사' },
+          { t: 'to join the club', r: 'O', l: 'O 목적어·to부정사' }
+        ],
+        ko: '그녀는 동아리에 가입하기로 했다.'
+      },
+      {
+        full: "I'm looking forward to seeing you",
+        tokens: [
+          { t: "I'm", r: 'S', l: 'S 주어' },
+          { t: 'looking forward to', r: 'V', l: 'V 동사구' },
+          { t: 'seeing you', r: 'O', l: 'O 목적어·동명사' }
+        ],
+        ko: '만나길 기대해.',
+        trap: "look forward to의 to는 전치사 → 뒤에 -ing!"
+      }
+    ]
+  },
+  g6: {
+    points: [
+      '원급: as + 형용사 + as (~만큼 ~한)',
+      '비교급: -er / more + 형용사 + than (~보다 더 ~한)',
+      '최상급: the + -est / the most + 형용사 (가장 ~한)',
+      '강조: much·even·far + 비교급 (very + 비교급 X)',
+      '불규칙: good-better-best / bad-worse-worst'
+    ],
+    analysis: [
+      {
+        full: 'She is much taller than me',
+        tokens: [
+          { t: 'She', r: 'S', l: 'S 주어' },
+          { t: 'is', r: 'V', l: 'V 동사' },
+          { t: 'much', r: 'M', l: 'M 강조 부사' },
+          { t: 'taller', r: 'C', l: 'C 보어·비교급' },
+          { t: 'than me', r: 'M', l: 'M 비교 대상' }
+        ],
+        ko: '그녀는 나보다 훨씬 키가 크다.',
+        trap: 'very + 비교급 (X) → much/even/far + 비교급!'
+      },
+      {
+        full: 'This is the best movie I have ever seen',
+        tokens: [
+          { t: 'This', r: 'S', l: 'S 주어' },
+          { t: 'is', r: 'V', l: 'V 동사' },
+          { t: 'the best movie', r: 'C', l: 'C 보어·최상급' },
+          { t: 'I have ever seen', r: 'M', l: 'M 꾸며 주는 말' }
+        ],
+        ko: '내가 본 최고의 영화다.'
+      },
+      {
+        full: 'I am not as busy as my sister',
+        tokens: [
+          { t: 'I', r: 'S', l: 'S 주어' },
+          { t: 'am', r: 'V', l: 'V 동사' },
+          { t: 'not as busy as my sister', r: 'C', l: 'C 보어·원급 비교' }
+        ],
+        ko: '나는 언니만큼 바쁘지 않다.'
+      }
+    ]
+  },
+  g7: {
+    points: [
+      '공식: be + p.p. (+ by 행위자)',
+      '① 목적어 → 주어 자리 (대명사는 주격으로)',
+      '② 동사 → be + p.p. (시제는 be동사가 결정)',
+      '③ 주어 → by + 목적격 (by Tom)',
+      '행위자가 일반적이면 by people 생략!'
+    ],
+    analysis: [
+      {
+        full: 'The window was broken by Tom',
+        tokens: [
+          { t: 'The window', r: 'S', l: 'S 주어·당한 것' },
+          { t: 'was broken', r: 'V', l: 'V 동사·be+p.p.' },
+          { t: 'by Tom', r: 'M', l: 'M 행위자' }
+        ],
+        ko: '창문이 톰에 의해 깨졌다.',
+        trap: 'write의 p.p.는 written! was wrote (X)'
+      },
+      {
+        full: 'English is spoken in many countries',
+        tokens: [
+          { t: 'English', r: 'S', l: 'S 주어' },
+          { t: 'is spoken', r: 'V', l: 'V 동사·be+p.p.' },
+          { t: 'in many countries', r: 'M', l: 'M 장소' }
+        ],
+        ko: '영어는 많은 나라에서 쓰인다.'
+      },
+      {
+        full: 'The letter is written by her',
+        tokens: [
+          { t: 'The letter', r: 'S', l: 'S 주어' },
+          { t: 'is written', r: 'V', l: 'V 동사·be+p.p.' },
+          { t: 'by her', r: 'M', l: 'M 행위자' }
+        ],
+        ko: '그 편지는 그녀가 쓴다.'
+      }
+    ]
+  },
+  g8: {
+    points: [
+      '등위접속사: and(그리고) · but(그러나) · or(또는) · so(그래서)',
+      '종속접속사: because(왜냐하면) · if(만약) · when(~할 때) · that(~라는 것)',
+      'because + 절 ↔ because of + 명사',
+      'if 절에는 현재형! will (X) → If it rains, we will ~'
+    ],
+    analysis: [
+      {
+        full: 'If it rains tomorrow we will stay home',
+        tokens: [
+          { t: 'If', r: 'K', l: 'K 접속사' },
+          { t: 'it', r: 'S', l: 'S 주어' },
+          { t: 'rains', r: 'V', l: 'V 동사' },
+          { t: 'tomorrow', r: 'M', l: 'M 수식어' },
+          { t: 'we', r: 'S', l: 'S 주어' },
+          { t: 'will stay', r: 'V', l: 'V 동사' },
+          { t: 'home', r: 'M', l: 'M 수식어' }
+        ],
+        ko: '내일 비가 오면 우리는 집에 있을 거다.',
+        trap: 'if 절엔 will (X) → If it rains, we will ~'
+      },
+      {
+        full: 'I was late because it rained',
+        tokens: [
+          { t: 'I', r: 'S', l: 'S 주어' },
+          { t: 'was', r: 'V', l: 'V 동사' },
+          { t: 'late', r: 'C', l: 'C 보어' },
+          { t: 'because', r: 'K', l: 'K 접속사' },
+          { t: 'it', r: 'S', l: 'S 주어' },
+          { t: 'rained', r: 'V', l: 'V 동사' }
+        ],
+        ko: '비가 왔기 때문에 늦었다.'
+      },
+      {
+        full: 'She was late because of the heavy traffic',
+        tokens: [
+          { t: 'She', r: 'S', l: 'S 주어' },
+          { t: 'was', r: 'V', l: 'V 동사' },
+          { t: 'late', r: 'C', l: 'C 보어' },
+          { t: 'because of', r: 'K', l: 'K 이유 전치사' },
+          { t: 'the heavy traffic', r: 'O', l: 'O 명사구' }
+        ],
+        ko: '심한 교통 체증 때문에 늦었다.'
+      }
+    ]
+  },
+  g9: {
+    points: [
+      '사람: who (that) · 사물·동물: which (that) · 둘 다: that',
+      '주격: who + 동사 (who lives)',
+      '목적격: which + 주어 + 동사 (which I bought) — 생략 가능',
+      '관계대명사 뒤엔 주어·목적어가 빠진 불완전 문장!'
+    ],
+    analysis: [
+      {
+        full: 'I have a friend who lives in Busan',
+        tokens: [
+          { t: 'I', r: 'S', l: 'S 주어' },
+          { t: 'have', r: 'V', l: 'V 동사' },
+          { t: 'a friend', r: 'O', l: 'O 목적어·선행사' },
+          { t: 'who', r: 'K', l: 'K 관계대명사' },
+          { t: 'lives', r: 'V', l: 'V 동사' },
+          { t: 'in Busan', r: 'M', l: 'M 수식어' }
+        ],
+        ko: '나는 부산에 사는 친구가 있다.',
+        trap: '관계대명사 뒤엔 주어·목적어가 빠진 불완전 문장!'
+      },
+      {
+        full: 'This is the book which I bought yesterday',
+        tokens: [
+          { t: 'This', r: 'S', l: 'S 주어' },
+          { t: 'is', r: 'V', l: 'V 동사' },
+          { t: 'the book', r: 'C', l: 'C 보어·선행사' },
+          { t: 'which', r: 'K', l: 'K 관계대명사' },
+          { t: 'I', r: 'S', l: 'S 주어' },
+          { t: 'bought', r: 'V', l: 'V 동사' },
+          { t: 'yesterday', r: 'M', l: 'M 수식어' }
+        ],
+        ko: '이것은 내가 어제 산 책이다.'
+      },
+      {
+        full: 'The girl who is singing is my sister',
+        tokens: [
+          { t: 'The girl', r: 'S', l: 'S 주어·선행사' },
+          { t: 'who', r: 'K', l: 'K 관계대명사' },
+          { t: 'is singing', r: 'V', l: 'V 동사' },
+          { t: 'is', r: 'V', l: 'V 동사' },
+          { t: 'my sister', r: 'C', l: 'C 보어' }
+        ],
+        ko: '노래하고 있는 소녀는 내 여동생이다.'
+      }
+    ]
+  },
+  g10: {
+    points: [
+      '현재분사(-ing): 능동·진행 — a sleeping baby',
+      '과거분사(p.p.): 수동·완료 — a broken window',
+      '감정: interested(관심 있는) ↔ interesting(흥미로운)',
+      '간접의문문: 의문사 + 주어 + 동사 (평서문 어순!)',
+      'Do you know where she lives? (where does she live X)'
+    ],
+    analysis: [
+      {
+        full: 'I am interested in science',
+        tokens: [
+          { t: 'I', r: 'S', l: 'S 주어' },
+          { t: 'am interested', r: 'V', l: 'V 동사·감정 분사' },
+          { t: 'in science', r: 'M', l: 'M 수식어' }
+        ],
+        ko: '나는 과학에 관심이 있다.'
+      },
+      {
+        full: 'Do you know where she lives',
+        tokens: [
+          { t: 'Do', r: 'V', l: 'V 조동사' },
+          { t: 'you', r: 'S', l: 'S 주어' },
+          { t: 'know', r: 'V', l: 'V 동사' },
+          { t: 'where', r: 'K', l: 'K 의문사' },
+          { t: 'she', r: 'S', l: 'S 주어' },
+          { t: 'lives', r: 'V', l: 'V 동사' }
+        ],
+        ko: '그녀가 어디 사는지 알아?',
+        trap: '간접의문문은 where she lives! where does she live (X)'
+      },
+      {
+        full: 'The movie is exciting',
+        tokens: [
+          { t: 'The movie', r: 'S', l: 'S 주어' },
+          { t: 'is', r: 'V', l: 'V 동사' },
+          { t: 'exciting', r: 'C', l: 'C 보어·현재분사' }
+        ],
+        ko: '그 영화는 흥미진진하다.'
+      }
+    ]
+  }
 };
 
 /* ===== 영단어·숙어 데이터 : 중2~중3 필수 영단어 300 + 핵심 숙어 100 = 400 ===== */
@@ -5718,21 +6630,24 @@ function courseStatusText(subject) {
 function courseProgress(subject) {
   const r = getSubjectReview(null, subject);
   const g = getGuideRec(null, subject);
-  if (r || (g && g.completed)) return {done: 4, cur: 0, pct: 100, finished: true};
+  if (r || (g && g.completed)) return {done: 4, cur: 0, pct: 100, finished: true, steps: [100, 100, 100, 100]};
   if (g) {
-    const step = clamp(num(g.step, 1), 1, 4);
-    const done = clamp(step - 1, 0, 3);
-    return {done: done, cur: step, pct: Math.round(done / 4 * 100), finished: false};
+    const steps = [1, 2, 3, 4].map(n => guideStepProgress(g, n));
+    const done = steps.filter(p => p >= 100).length;
+    const cur = clamp(num(g.step, 1), 1, 4);
+    const pct = Math.round((steps[0] + steps[1] + steps[2] + steps[3]) / 4);
+    return {done: done, cur: cur, pct: pct, finished: done === 4, steps: steps};
   }
-  return {done: 0, cur: 1, pct: 0, finished: false};
+  return {done: 0, cur: 1, pct: 0, finished: false, steps: [0, 0, 0, 0]};
 }
 function courseFlowHTML(steps, prog, labels) {
   const parts = [];
   steps.forEach(s => {
-    const cls = 'cc-step' + (prog.finished || s.n < prog.cur ? ' done' : '') + (s.n === prog.cur ? ' cur' : '');
-    const no = (prog.finished || s.n < prog.cur) ? '✓' : String(s.n);
+    const p = (prog.steps && prog.steps[s.n - 1]) || 0;
+    const cls = 'cc-step' + (p >= 100 ? ' full' : (p > 0 ? ' prog' : '')) + (s.n === prog.cur ? ' cur' : '');
+    const no = p >= 100 ? '✓' : String(s.n);
     const lbl = (labels && labels[s.n - 1]) || s.label;
-    parts.push('<span class="' + cls + '" aria-label="' + esc(lbl) + '"><i>' + no + '</i><b>' + esc(s.short) + '</b></span>');
+    parts.push('<span class="' + cls + '" style="--p:' + p + '%" aria-label="' + esc(lbl) + ' — 진행률 ' + p + '%"><i>' + no + '</i><b>' + esc(s.short) + '</b></span>');
   });
   return parts.join('<span class="cc-arr" aria-hidden="true">→</span>');
 }
@@ -5755,7 +6670,7 @@ function courseStartHTML() {
         '<div class="cc-head"><span class="cc-emo">🇬🇧</span><span class="cc-title">영어 코스</span>' +
           '<span class="cc-time">약 45~50분</span><span class="cc-count" aria-label="4단계 중 ' + pe.done + '단계 완료">' + pe.done + '/4</span></div>' +
         '<div class="cc-flow" role="list" aria-label="영어 코스 단계 흐름">' + courseFlowHTML(enSteps, pe, enLabels) + '</div>' +
-        '<div class="cc-prog"><div class="pbar thin"><div class="pbar-fill teal" style="width:' + pe.pct + '%"></div></div>' +
+        '<div class="cc-prog"><div class="pbar thin"><div class="pbar-fill en" style="width:' + pe.pct + '%"></div></div>' +
           '<span class="cc-status">' + esc(courseStatusText('en')) + '</span></div>' +
       '</div>' +
       '<button type="button" class="cc-go" data-act="guide-start-en" aria-label="영어 코스 시작"><span class="cc-go-ico">▶</span><span>시작</span></button>' +
@@ -5765,7 +6680,7 @@ function courseStartHTML() {
         '<div class="cc-head"><span class="cc-emo">📐</span><span class="cc-title">수학 코스</span>' +
           '<span class="cc-time">약 45~50분</span><span class="cc-count" aria-label="4단계 중 ' + pm.done + '단계 완료">' + pm.done + '/4</span></div>' +
         '<div class="cc-flow" role="list" aria-label="수학 코스 단계 흐름">' + courseFlowHTML(mSteps, pm) + '</div>' +
-        '<div class="cc-prog"><div class="pbar thin"><div class="pbar-fill accent" style="width:' + pm.pct + '%"></div></div>' +
+        '<div class="cc-prog"><div class="pbar thin"><div class="pbar-fill math" style="width:' + pm.pct + '%"></div></div>' +
           '<label class="cc-pick"><span class="sr-only">오늘 단원 자유 선택</span><select id="home-math-pick" aria-label="수학 단원 자유 선택">' + opts + '</select></label></div>' +
         '<span class="cc-status">' + esc(courseStatusText('math')) + '</span>' +
       '</div>' +
@@ -5876,7 +6791,7 @@ function resumeKind(kind) {
       state.vocab.mode = lv.mode === 'quiz' ? 'quiz' : 'card';
       state.vocab.st = 'all';
       if (lv.id && VOCAB.some(v => v.id === lv.id)) state.vocab.id = lv.id;
-      state.vocab.flipped = false;
+      state.vocab.showMeaning = true;
       if (state.vocab.mode === 'quiz' && (!state.vocab.quiz || state.vocab.quiz.roundOver || state.vocab.quiz.cat !== state.vocab.cat)) state.vocab.quiz = makeQuizRound(state.vocab.cat);
     }
   } else if (kind === 'grammar') {
@@ -6148,42 +7063,118 @@ function koHlHTML(item) {
   return esc(t.slice(0, i)) + '<u class="ko-hl">' + esc(kw) + '</u>' + esc(t.slice(i + kw.length));
 }
 
-/* ---------- 카드 모드 (v3: 앞면에 한글 발음·예문·꿀팁 즉시 노출 + 뜻 확인은 누르면!) ---------- */
+/* ---------- v4.1: 시각적 암기 쪼개기 (어원 블록 / 음절 브래킷) + 뜻 기본 노출 카드 ---------- */
+function stressSylls(item) {
+  const out = [];
+  String((item && item.syll) || '').split(/\s+/).forEach(function (tok) {
+    tok.split('·').forEach(function (p) {
+      if (p && p === p.toUpperCase() && p !== p.toLowerCase()) out.push(p.toLowerCase());
+    });
+  });
+  return out;
+}
+function commonPrefixLen(a, b) {
+  let i = 0;
+  while (i < a.length && i < b.length && a.charAt(i) === b.charAt(i)) i++;
+  return i;
+}
+function stressChunkIndex(chunks, item) {
+  const toks = stressSylls(item);
+  if (!toks.length) return -1;
+  const st = toks[0];
+  let best = -1, bestScore = 0;
+  chunks.forEach(function (c, i) {
+    const w = String(c.word || '').toLowerCase();
+    let sc = 0;
+    if (w === st) sc = 100;
+    else if (st.length >= 2 && (w.indexOf(st) >= 0 || st.indexOf(w) >= 0)) sc = 60 + Math.min(w.length, st.length);
+    else { const cp = commonPrefixLen(w, st); if (cp >= 3) sc = cp * 5; }
+    if (sc > bestScore) { bestScore = sc; best = i; }
+  });
+  return bestScore >= 15 ? best : -1;
+}
+/* 꿀팁 맨 앞의 `A(뜻) + B(뜻)` 형태 → 어원 블록 / 없으면 강세 표기 syll → 음절 브래킷 블록 */
+function wordChunkData(item) {
+  const tip = String((item && item.tip) || '');
+  const head = tip.split('→')[0].trim();
+  if (head.indexOf(' + ') >= 0) {
+    const parts = head.split('+').map(function (s) { return s.trim(); });
+    const out = [];
+    let ok = parts.length >= 2;
+    for (let i = 0; i < parts.length; i++) {
+      const m = /^([A-Za-z][A-Za-z' \-]*?)\s*(?:\((.+)\))?$/.exec(parts[i]);
+      if (!m || !m[1].trim()) { ok = false; break; }
+      out.push({ word: m[1].trim(), gloss: (m[2] || '').trim(), stress: false });
+    }
+    if (ok) {
+      const si = stressChunkIndex(out, item);
+      if (si >= 0) out[si].stress = true;
+      return { type: 'ety', chunks: out };
+    }
+  }
+  const chunks = [];
+  String((item && item.syll) || '').split(/\s+/).forEach(function (tok) {
+    tok.split('·').forEach(function (p) {
+      if (!p) return;
+      const st = p.length > 0 && p === p.toUpperCase() && p !== p.toLowerCase();
+      chunks.push({ word: p.toLowerCase(), gloss: '', stress: st });
+    });
+  });
+  if (!chunks.length) chunks.push({ word: String((item && item.en) || '').toLowerCase(), gloss: '', stress: true });
+  return { type: 'syll', chunks: chunks };
+}
+function chunkBarHTML(item) {
+  const d = wordChunkData(item);
+  const aria = (d.type === 'ety' ? '어원 쪼개기: ' : '음절 쪼개기: ') +
+    d.chunks.map(function (c) { return c.word + (c.gloss ? '(' + c.gloss + ')' : ''); }).join(d.type === 'ety' ? ' + ' : ' · ');
+  let h = '<div class="chunk-bar ' + d.type + '" role="group" aria-label="' + esc(aria) + '">';
+  d.chunks.forEach(function (c, i) {
+    if (i > 0) h += '<span class="chunk-sep' + (d.type === 'ety' ? ' plus' : ' dot') + '" aria-hidden="true">' + (d.type === 'ety' ? '+' : '·') + '</span>';
+    h += '<span class="chunk' + (c.stress ? ' stress' : '') + '">' +
+      '<span class="chunk-main"><b class="chunk-txt">' + esc(c.word) + '</b>' +
+      (c.gloss ? '<span class="chunk-gloss">(' + esc(c.gloss) + ')</span>' : '') + '</span>' +
+      '<i class="chunk-br" aria-hidden="true"></i></span>';
+  });
+  return h + '</div>';
+}
+/* v4.1: 뜻은 기본 노출! [🙈 뜻 가리기] 토글을 누를 때만 가린다 */
+function meaningBoxHTML(item, show, extraCls) {
+  return '<div class="meaning-box' + (show ? '' : ' masked') + '">' +
+    '<div class="ko-big ' + (extraCls || '') + '">' + esc(item.ko) + '</div>' +
+    (show ? '' : '<span class="meaning-mask" aria-hidden="true">🙈 뜻 가림 — 스스로 떠올려 보고 눌러서 확인!</span>') +
+    '</div>';
+}
+function meaningToggleHTML(act, show) {
+  return '<button type="button" class="btn-link meaning-toggle" data-act="' + act + '" aria-pressed="' + (!show) + '">' +
+    (show ? '🙈 뜻 가리기' : '👀 뜻 보기') + '</button>';
+}
+
+/* ---------- 카드 모드 v4.1: 좌(초대형 표제어·청킹·발음) | 우(IPA·뜻·꿀팁) | 하단 전폭 예문 ---------- */
 function flipCardHTML(item, idx, total) {
   const rec = getVocabRec(item.id);
   const st = STATUS[rec.s] || STATUS.new;
   const canNav = total > 1;
+  const show = state.vocab.showMeaning !== false;
   let html = '<div class="card-area">';
   html += '<div class="card-topline"><span>' + (idx + 1) + ' / ' + total + ' · ' + esc(catLabel(item.cat)) + '</span>' +
     '<span class="pill ' + st.cls + '">' + st.label + '</span></div>';
-  html += '<div class="flip' + (state.vocab.flipped ? ' flipped' : '') + '" id="flipCard" data-act="flip" role="button" tabindex="0" aria-label="' + esc(item.en) + ' 카드 — 탭하면 뜻 확인">' +
-    '<div class="flip-inner">' +
-      '<div class="face front">' +
-        '<div class="face-top"><span class="pill teal">' + esc(catLabel(item.cat)) + '</span><span class="pill">' + esc(item.pos) + '</span></div>' +
-        '<div class="face-meta mbadges">' + vocabMetaBadges(item.id) + '</div>' +
-        '<div class="face-center">' +
-          '<div class="word-head">' +
-            '<div class="word-big">' + esc(item.en) + '</div>' +
-            pron2HTML(item, 'word-pron') +
-          '</div>' +
-          listenRowHTML(item, true) +
-          '<div class="ex-box"><p class="ex-full">' + exMarkHTML(item) + '</p><p class="ex-ko">' + koHlHTML(item) + '</p></div>' +
-          '<div class="tip-box"><b>잘 외우는 꿀팁 💡</b>' + esc(item.tip) + '</div>' +
-          '<span class="flip-hint">카드를 누르면 뜻 확인 · 아래에서 외웠는지 체크!</span>' +
-        '</div>' +
+  html += '<section class="wcard v41" id="flipCard" role="group" aria-label="' + esc(item.en) + ' 단어 카드">' +
+    '<div class="wc-top"><span class="pill accent">' + esc(catLabel(item.cat)) + '</span><span class="pill">' + esc(item.pos) + '</span><span class="mbadges">' + vocabMetaBadges(item.id) + '</span></div>' +
+    '<div class="wc-grid">' +
+      '<div class="wc-left">' +
+        '<div class="wc-word word-big">' + esc(item.en) + '</div>' +
+        chunkBarHTML(item) +
+        listenRowHTML(item, true) +
       '</div>' +
-      '<div class="face back">' +
-        '<div class="face-top"><span class="pill teal">' + esc(catLabel(item.cat)) + '</span><span class="pill">' + esc(item.pos) + '</span></div>' +
-        '<div class="back-body">' +
-          '<div class="ko-big">' + esc(item.ko) + '</div>' +
-          '<div class="pron-line"><span class="syll">' + syllHTML(item.syll) + '</span><span class="pron-ko">' + esc(item.pron) + '</span>' + ipaHTML(item) + '</div>' +
-          '<div class="pair-box"><b>짝꿍 팁</b> · ' + esc(item.pair) + '</div>' +
-          '<div class="ex-box"><p class="ex-full">' + exMarkHTML(item) + '</p><p class="ex-ko">' + koHlHTML(item) + '</p></div>' +
-          '<span class="flip-hint">다시 누르면 앞면으로 돌아가요</span>' +
-        '</div>' +
+      '<div class="wc-right">' +
+        pron2HTML(item, 'wc-pron') +
+        '<div class="wc-meaning-row">' + meaningBoxHTML(item, show) + meaningToggleHTML('meaning-toggle', show) + '</div>' +
+        '<div class="tip-box"><b>잘 외우는 꿀팁 💡</b>' + esc(item.tip) + '</div>' +
+        '<div class="pair-box"><b>짝꿍 팁</b> · ' + esc(item.pair) + '</div>' +
       '</div>' +
     '</div>' +
-  '</div>';
+    '<div class="wc-bottom"><div class="ex-box"><p class="ex-full">' + exMarkHTML(item) + '</p><p class="ex-ko">' + koHlHTML(item) + '</p></div></div>' +
+  '</section>';
   html += '<div class="stat-btns v3" role="group" aria-label="이 단어 기억 상태 저장">' +
     '<button type="button" class="stat-btn" data-act="stat-set" data-s="confused" aria-pressed="' + (rec.s === 'confused') + '">🤔 헷갈려요</button>' +
     '<button type="button" class="stat-btn" data-act="stat-set" data-s="good" aria-pressed="' + (rec.s === 'good') + '">✅ 외웠어요!</button>' +
@@ -6516,7 +7507,7 @@ function renderVocabHTML() {
   const stats = computeStats();
   const list = getVocabList();
   let idx = list.findIndex(v => v.id === state.vocab.id);
-  if (idx < 0) { idx = 0; state.vocab.id = list.length ? list[0].id : null; state.vocab.flipped = false; }
+  if (idx < 0) { idx = 0; state.vocab.id = list.length ? list[0].id : null; state.vocab.showMeaning = true; }
   const cur = list[idx] || null;
   const mode = state.vocab.mode;
   const pkey = quizPoolKey();
@@ -6711,8 +7702,9 @@ function openGuide(step, subject, mid) {
   state.guide = g;
   state.guideSubject = subject;
   ssSet('jt_guide_subject', subject);
-  state.guideWordFlipped = false;
+  state.guideWordShow = true;
   if (subject === 'en' && g.step === 3) ensureGuideQuiz(false);
+  if (subject === 'en' && g.step === 2) markGrammarSeen(g.gid, 'core');
   if (subject === 'math' && g.step <= 3) state.math.card[g.mid] = 0;
   saveGuideRec(g);
   state.tab = 'guide';
@@ -6737,7 +7729,8 @@ function guideGoStep(n) {
   const g = state.guide || loadOrCreateGuide(state.guideSubject || 'en');
   g.step = clamp(n, 1, 4);
   state.guide = g;
-  state.guideWordFlipped = false;
+  state.guideWordShow = true;
+  if (g.subject !== 'math' && g.step === 2) markGrammarSeen(g.gid, 'core');
   if (g.subject !== 'math' && g.step === 3) ensureGuideQuiz(!!(state.vocab.quiz && state.vocab.quiz.roundOver));
   if (g.subject !== 'math' && g.step === 2) { try { Cheer.play('grammar'); } catch (e) {} }
   if (g.subject === 'math') {
@@ -6753,7 +7746,7 @@ function guideNext() {
   if (g.step < 4) guideGoStep(g.step + 1);
 }
 function guideWordFlip() {
-  state.guideWordFlipped = !state.guideWordFlipped;
+  state.guideWordShow = state.guideWordShow === false;
   render();
 }
 function guideWordMark(id, s) {
@@ -6771,7 +7764,7 @@ function guideWordMark(id, s) {
   }
   if (next < 0) g.wordIdx = total; else g.wordIdx = next;
   state.guide = g;
-  state.guideWordFlipped = false;
+  state.guideWordShow = true;
   saveGuideRec(g);
   if (next < 0) {
     try { cheerToast('오늘 새 단어 ' + total + '개 확인 완료!! 이제 문법으로 가자~ 💪'); } catch (e) {}
@@ -6787,7 +7780,7 @@ function guideWordSkip() {
   const total = g.words.length;
   if (g.wordIdx < total - 1) g.wordIdx++;
   state.guide = g;
-  state.guideWordFlipped = false;
+  state.guideWordShow = true;
   saveGuideRec(g);
   render();
   window.scrollTo(0, 0);
@@ -6800,7 +7793,7 @@ function guideWordGo(dir) {
   const ni = clamp(cur + dir, 0, total - 1);
   g.wordIdx = ni;
   state.guide = g;
-  state.guideWordFlipped = false;
+  state.guideWordShow = true;
   saveGuideRec(g);
   render();
   window.scrollTo(0, 0);
@@ -6810,7 +7803,7 @@ function guideWordJump(i) {
   const total = g.words.length; if (!total) return;
   g.wordIdx = clamp(num(i, 0), 0, total - 1);
   state.guide = g;
-  state.guideWordFlipped = false;
+  state.guideWordShow = true;
   saveGuideRec(g);
   render();
   window.scrollTo(0, 0);
@@ -6904,13 +7897,83 @@ function guideSaveReview() {
 }
 
 /* ---------- 가이드 렌더 ---------- */
+/* ---------- v4.1: Step 1~4 실제 진행률 계산 (진행률 그라데이션 게이지 + 완료 상태) ---------- */
+function markGrammarSeen(gid, tab) {
+  if (!gid || !tab) return;
+  if (!state.grammar.seen) state.grammar.seen = {};
+  if (!state.grammar.seen[gid]) state.grammar.seen[gid] = {};
+  state.grammar.seen[gid][tab] = true;
+}
+function grammarStudyRatio(gid) {
+  const seen = (state.grammar.seen && state.grammar.seen[gid]) || {};
+  const picks = (state.grammar.quiz && state.grammar.quiz[gid]) || [];
+  const ans = picks.filter(p => p !== null && p !== undefined).length;
+  const parts = [seen.core ? 1 : 0, seen.lp ? 1 : 0, seen.quiz ? 1 : 0, Math.min(1, ans / 3)];
+  const act = parts[0] + parts[1] + parts[2] + parts[3];
+  return {active: act > 0, value: Math.min(1, act / 4)};
+}
+function guideStepProgress(g, n) {
+  if (!g) return 0;
+  const subj = g.subject === 'math' ? 'math' : 'en';
+  if (subj === 'en') {
+    if (n === 1) {
+      const total = (g.words || []).length;
+      if (!total) return 0;
+      const done = (g.words || []).filter(id => g.wordMarks && g.wordMarks[id]).length;
+      return Math.round(done / total * 100);
+    }
+    if (n === 2) {
+      const gid = g.gid;
+      if (!gid) return 0;
+      if (getDone('g', gid).done) return 100;
+      const r = grammarStudyRatio(gid);
+      return r.active ? Math.round(35 + 35 * r.value) : 0;
+    }
+    if (n === 3) {
+      const q = state.vocab.quiz;
+      if (!q || q.qmode !== 'exam' || !Array.isArray(q.qs) || !q.qs.length) return 0;
+      const ans = q.qs.filter(x => x.picked !== null && x.picked !== undefined).length;
+      return ans ? Math.round(ans / q.qs.length * 100) : 0;
+    }
+    if (n === 4) return ((g.saved || !!getSubjectReview(null, 'en')) ? 100 : 0);
+    return 0;
+  }
+  const mid = g.mid;
+  const ch = mid ? MATH.find(c => c.id === mid) : null;
+  if (n === 1) {
+    if (!ch) return 0;
+    if (getDone('m', mid).done) return 100;
+    const total = mCardsList(ch).length;
+    if (!total) return 0;
+    const ci = clamp(mCardIdx(ch), 0, total - 1);
+    return Math.round((ci + 1) / total * 100);
+  }
+  if (n === 2) {
+    if (mid && getDone('m', mid).done) return 100;
+    const picks = (state.math.quiz && state.math.quiz[mid]) || [];
+    const ans = picks.filter(p => p !== null && p !== undefined).length;
+    return ans ? Math.round(35 + 35 * (ans / 3)) : 0;
+  }
+  if (n === 3) {
+    if (!ch) return 0;
+    if (getDone('m', mid).done) return 100;
+    const total = mchkTotal(mid);
+    if (!total) return 0;
+    const c = mchkCount(mid);
+    return c ? Math.round(35 + 35 * (c / total)) : 0;
+  }
+  if (n === 4) return ((g.saved || !!getSubjectReview(null, 'math')) ? 100 : 0);
+  return 0;
+}
 function guideStepsHTML(g) {
   const course = GUIDE_COURSES[g.subject === 'math' ? 'math' : 'en'];
   let html = '<div class="gsteps v4" role="group" aria-label="' + esc(course.label) + ' Step 1~4">';
   course.steps.forEach(s => {
-    const cls = 'gstep' + (g.step === s.n ? ' active' : '') + (g.step > s.n ? ' done' : '');
-    html += '<button type="button" class="' + cls + '" data-act="guide-step" data-step="' + s.n + '"' + (g.step === s.n ? ' aria-current="step"' : '') + ' aria-label="Step ' + s.n + ' ' + esc(s.label) + '" title="' + esc(s.label) + '">' +
-      '<span class="gs-badge">' + (g.step > s.n ? '✓' : ('Step ' + s.n)) + '</span>' +
+    const p = guideStepProgress(g, s.n);
+    const cls = 'gstep' + (p >= 100 ? ' full' : (p > 0 ? ' prog' : '')) + (g.step === s.n ? ' active' : '');
+    html += '<button type="button" class="' + cls + '" data-act="guide-step" data-step="' + s.n + '" data-p="' + p + '" style="--p:' + p + '%"' + (g.step === s.n ? ' aria-current="step"' : '') + ' aria-label="Step ' + s.n + ' ' + esc(s.label) + ' — 진행률 ' + p + '%" title="' + esc(s.label) + ' (' + p + '%)">' +
+      '<span class="gs-fill" aria-hidden="true"></span>' +
+      '<span class="gs-badge">' + (p >= 100 ? '✓' : ('Step ' + s.n)) + '</span>' +
       '<span class="gs-lbl">' + esc(s.short) + '</span></button>';
   });
   html += '</div>';
@@ -6923,24 +7986,24 @@ function guideStepTitleHTML(g, n) {
 }
 function guideWordCardHTML(g, item, idx) {
   const rec = getVocabRec(item.id);
-  const flipped = !!state.guideWordFlipped;
-  let html = '<div class="gw-card v4">';
-  // v4: 표제어 + 오른쪽 2줄 발음(IPA · 한글 발음)
-  html += '<div class="gw-head">' +
-    '<div class="gw-word">' + esc(item.en) + '</div>' +
-    pron2HTML(item, 'gw-pron') +
-    '</div>';
+  const show = state.guideWordShow !== false;
+  let html = '<div class="gw-card v4 v41 wcard" role="group" aria-label="' + esc(item.en) + ' 단어 카드">';
   html += '<div class="gw-metarow"><div class="mbadges">' + vocabMetaBadges(item.id) + '</div>' +
-    '<button type="button" class="btn-link gw-peek" data-act="guide-word-flip">' + (flipped ? '뜻 숨기기 ▲' : '뜻 확인 👀') + '</button></div>';
-  html += listenRowHTML(item, true);
-  if (flipped) {
-    html += '<div class="gw-back">' +
-      '<div class="gw-ko">' + esc(item.ko) + '</div>' +
+    '<span class="pill teal">' + esc(catLabel(item.cat)) + '</span><span class="pill">' + esc(item.pos) + '</span></div>';
+  html += '<div class="wc-grid">' +
+    '<div class="wc-left">' +
+      '<div class="gw-word wc-word word-big">' + esc(item.en) + '</div>' +
+      chunkBarHTML(item) +
+      listenRowHTML(item, true) +
+    '</div>' +
+    '<div class="wc-right">' +
+      pron2HTML(item, 'gw-pron') +
+      '<div class="wc-meaning-row">' + meaningBoxHTML(item, show, 'gw-ko') + meaningToggleHTML('guide-word-flip', show) + '</div>' +
+      '<div class="tip-box"><b>잘 외우는 꿀팁 💡</b>' + esc(item.tip) + '</div>' +
       '<div class="pair-box"><b>짝꿍 팁 · 시험에선 이렇게 나와요!</b> · ' + esc(item.pair) + '</div>' +
-      '</div>';
-  }
-  html += '<div class="ex-box"><p class="ex-full">' + exMarkHTML(item) + '</p><p class="ex-ko">' + koHlHTML(item) + '</p></div>';
-  html += '<div class="tip-box"><b>잘 외우는 꿀팁 💡</b>' + esc(item.tip) + '</div>';
+    '</div>' +
+  '</div>';
+  html += '<div class="wc-bottom"><div class="ex-box"><p class="ex-full">' + exMarkHTML(item) + '</p><p class="ex-ko">' + koHlHTML(item) + '</p></div></div>';
   // v4: 슬림 3버튼 한 줄 — 🤔 헷갈려요 | ✅ 외웠어요! | 건너뛸게요
   html += '<div class="gw-actions v4" role="group" aria-label="이 단어 기억 상태">' +
     '<button type="button" class="btn gw-no" data-act="guide-word-mark" data-id="' + esc(item.id) + '" data-s="confused"' + (rec.s === 'confused' ? ' aria-pressed="true"' : '') + '>🤔 헷갈려요</button>' +
@@ -7337,32 +8400,106 @@ function grammarTabsHTML(ch, ctab) {
   return '<div class="vtabs ctabs" role="tablist" aria-label="문법 학습 탭">' + tabs.map(t =>
     '<button type="button" role="tab" class="' + (ctab === t[0] ? 'active' : '') + '" data-act="g-ctab" data-id="' + ch.id + '" data-v="' + t[0] + '" aria-selected="' + (ctab === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
 }
-/* v4: 넓은 화면 2단 — 좌: SVG 도식 | 우: 컬러 예문·공식·한 줄 함정 */
+/* v4.1: 문법 핵심 개념 — Top(전폭 한 줄 핵심) → Middle(2단 1:1 행 매칭 / 도식+체크리스트) → Bottom(인터리니어 성분 분석 + 통합 함정) */
+function gaClsOf(r) {
+  const k = String(r || '').toUpperCase();
+  if (k === 'V') return 'r-v';
+  if (k === 'O' || k === 'IO' || k === 'DO') return 'r-o';
+  if (k === 'C' || k === 'K') return 'r-c';
+  if (k === 'M') return 'r-m';
+  return 'r-s';
+}
+function gPartCls(p) {
+  const s = String(p || '');
+  if (s.indexOf('S ') === 0 || s === 'S') return 'gp-s';
+  if (s.indexOf('V ') === 0 || s === 'V') return 'gp-v';
+  if (s.indexOf('O.C') === 0) return 'gp-c';
+  if (s.indexOf('O') === 0) return 'gp-o';
+  if (s.indexOf('C ') === 0 || s === 'C') return 'gp-c';
+  return 'gp-m';
+}
+function gramRowsHTML(ch, v41) {
+  let h = '<div class="gpair-mid" role="table" aria-label="문장 5형식 1:1 행 매칭">';
+  h += '<div class="gpair-head" aria-hidden="true"><span>문장 형식</span><span>같은 행 대표 예문</span></div>';
+  v41.rows.forEach(row => {
+    const parts = row.parts.map(p => '<span class="gpart ' + gPartCls(p) + '">' + esc(p) + '</span>').join('');
+    h += '<div class="gpair-row" role="row">' +
+      '<div class="gpair-l" role="cell"><span class="gform-no">' + esc(row.no) + '</span><span class="gparts">' + parts + '</span></div>' +
+      '<div class="gpair-r" role="cell"><b class="gpair-en">' + esc(row.en) + '</b><span class="gpair-ko">' + esc(row.ko) + '</span><em class="gpair-note">' + esc(row.note) + '</em></div>' +
+      '</div>';
+  });
+  return h + '</div>';
+}
+function gPointsHTML(ch, v3, v41) {
+  const pts = (v41 && v41.points) || (v3 && v3.formulas) || [];
+  let h = '<div class="gcore-right">';
+  if (v3) h += '<div class="gformula-wrap"><span class="gformula">' + esc(v3.formula) + '</span></div>';
+  h += '<ul class="gcheck" aria-label="핵심 포인트 공식 체크리스트">' +
+    pts.map(p => '<li><i aria-hidden="true">✓</i><span>' + esc(p) + '</span></li>').join('') + '</ul>';
+  h += '</div>';
+  return h;
+}
+function gAnalysisHTML(ch, v3, v41) {
+  const items = (v41 && v41.analysis) || [];
+  let h = '<div class="ga-wrap"><div class="ga-head"><b class="ga-title">📝 대표 예문 성분 분석</b>' + grammarLegendHTML() + '</div>';
+  items.forEach((ex, i) => {
+    const trap = ex.trap || (i === 0 && v3 ? v3.trap : '');
+    h += '<article class="ga-card" data-ga="' + esc(ch.id) + '-' + i + '">' +
+      '<div class="ga-toks" role="list" aria-label="' + esc(ex.full || '') + ' 문장 성분 분석">';
+    (ex.tokens || []).forEach(tk => {
+      const r = String(tk.r || '').toUpperCase();
+      const cls = (r === 'V') ? ' cv' : ((r === 'O' || r === 'IO' || r === 'DO') ? ' co' : ((r === 'C' || r === 'K') ? ' cg' : ''));
+      h += '<span class="ga-tok ' + gaClsOf(r) + '" role="listitem"><b class="ga-w' + cls + '">' + esc(tk.t) + '</b><span class="ga-lb">' + esc(tk.l) + '</span></span>';
+    });
+    h += '</div><p class="ga-ko">' + esc(ex.ko || '') + '</p>';
+    if (trap) h += '<p class="ga-trap"><b>⚠ 한 줄 함정</b> · ' + esc(trap) + '</p>';
+    h += '</article>';
+  });
+  return h + '</div>';
+}
 function grammarCoreHTML(ch) {
   const v3 = (typeof GRAMMAR_V3 !== 'undefined' && GRAMMAR_V3[ch.id]) || null;
-  let right = grammarLegendHTML();
-  right += '<div class="teacher-core v3"><span class="tc-label">과외 선생님 한 줄 핵심</span><p>' + esc(ch.core) + '</p></div>';
-  if (v3) {
-    right += '<div class="gformula-wrap"><span class="gformula">' + esc(v3.formula) + '</span>' +
-      '<div class="gchips">' + (v3.formulas || []).map(f => '<span class="gchip">' + esc(f) + '</span>').join('') + '</div></div>';
-    right += '<div class="gex-list">' + v3.examples.map(e =>
-      '<p class="gex">' + e.en + '<span class="gex-ko">' + esc(e.ko) + '</span></p>').join('') + '</div>';
-    right += '<p class="gtrap"><b>한 줄 함정</b> · ' + esc(v3.trap) + '</p>';
+  const v41 = (typeof GRAMMAR_V41 !== 'undefined' && GRAMMAR_V41[ch.id]) || null;
+  let html = '<div class="gcore-v41">';
+  // TOP: 전폭 1줄 슬림 바 — 과외 선생님 한 줄 핵심
+  html += '<div class="gcore-top"><div class="teacher-core v3 v41"><span class="tc-label">과외 선생님 한 줄 핵심</span><p>' + esc(ch.core) + '</p></div></div>';
+  // MIDDLE: 2단 — g1은 좌우 1:1 행 매칭 / 나머지는 도식 + 공식 체크리스트
+  if (v41 && v41.rows && v41.rows.length) {
+    html += '<div class="gcore-mid rows">' + gramRowsHTML(ch, v41) + '</div>';
+  } else {
+    html += '<div class="gcore-mid">' +
+      '<div class="gcore-left"><div class="diagram">' + ch.diagram +
+        '<p class="diagram-cap">도식을 손가락으로 짚으며 한 번 더 설명해 보면 완전 내 것이 돼요!</p></div></div>' +
+      gPointsHTML(ch, v3, v41) +
+      '</div>';
   }
-  return '<div class="gcore-v4">' +
-    '<div class="gcore-left"><div class="diagram">' + ch.diagram +
-      '<p class="diagram-cap">도식을 손가락으로 짚으며 한 번 더 설명해 보면 완전 내 것이 돼요!</p></div></div>' +
-    '<div class="gcore-right">' + right + '</div>' +
-    '</div>';
+  // BOTTOM: 전폭 인터리니어 성분 분석 + 한 줄 함정 통합
+  html += '<div class="gcore-bottom">' + gAnalysisHTML(ch, v3, v41) + '</div>';
+  if (v41 && v41.rows) html += '<details class="gdiag-extra"><summary>5형식 조립 도식 한 번 더 보기</summary><div class="diagram">' + ch.diagram + '</div></details>';
+  html += '</div>';
+  return html;
 }
 function grammarQuizPanelHTML(ch, picks, done) {
   let h = '<section class="card">' + chapterQuizHTML('g', ch, picks) + '</section>';
-  h += '<div class="complete-wrap">' +
-    (done ? '<p class="done-cheer">' + esc(ch.cheer) + '</p>' : '') +
-    '<button type="button" class="btn ' + (done ? 'btn-good' : 'btn-primary') + ' btn-big" data-act="chap-complete" data-kind="g" data-id="' + ch.id + '">' +
-    (done ? '챕터 완료! ✓ (누르면 취소)' : '챕터 완료! 도장 쾅!') + '</button>' +
-    (done ? '' : '<p class="flip-hint" style="text-align:center;margin:0">퀴즈를 다 풀었으면 완료 버튼! 완료하면 오늘의 미션 도장도 쾅!</p>') +
-    '</div>';
+  if (done) h += '<p class="done-cheer">' + esc(ch.cheer) + '</p>';
+  return h;
+}
+/* v4.1: 챕터 완료 도장 바 — 어느 탭에서도 항상 눈에 띄게! 누르면 즉시 Step 2(수학 마스터) 100% + 다음 단계 안내 */
+function chapterStampHTML(kind, ch, done, guide) {
+  const isG = kind === 'g';
+  let h = '<div class="stamp-bar' + (done ? ' done' : '') + '">';
+  if (done) {
+    h += '<div class="stamp-cta"><b>🎉 ' + (isG ? '문법 ' + ch.num + '장' : '수학 ' + ch.num + '장') + ' 완료! 진행률 100%</b>' +
+      '<span>' + (isG ? 'Step 2 문법 100% 완료! 이제 Step 3 실전 퀴즈로 이어 가자.' : '수학 마스터 100% 완료! 이제 마스터 체크로 이어 가자.') + '</span>' +
+      (guide
+        ? '<button type="button" class="btn btn-primary btn-sm stamp-next" data-act="guide-step" data-step="3">' + (isG ? '▶ Step 3 실전 퀴즈로 이어 가기' : '▶ Step 3 마스터 체크로 이어 가기') + '</button>'
+        : '<button type="button" class="btn btn-primary btn-sm stamp-next" data-act="' + (isG ? 'g-next' : 'm-next') + '">▶ 다음 챕터로</button>') +
+      '</div>';
+  }
+  h += '<button type="button" class="btn btn-big stamp-btn' + (done ? ' btn-good' : '') + '" data-act="chap-complete" data-kind="' + kind + '" data-id="' + ch.id + '">' +
+    (done ? '✅ 이 챕터 완료 ✓ (누르면 취소)' : '✅ 이 챕터 완료 도장 쾅!') + '</button>';
+  if (!done) h += '<p class="stamp-hint">' + (isG ? '핵심 개념과 퀴즈를 확인했으면 눌러! 누르면 Step 2 문법이 100% 완료되고 다음 단계로 이어져.' : '개념을 이해했으면 눌러! 누르면 수학 마스터가 100% 완료되고 다음 단계로 이어져.') + '</p>';
+  h += '</div>';
   return h;
 }
 
@@ -7384,6 +8521,7 @@ function grammarChapterHTML(ch, stats, guide) {
     '</span></div>' +
     '<h1>' + esc(ch.title) + '</h1><p class="ch-sub">' + esc(ch.sub) + '</p></div></section>';
   html += grammarTabsHTML(ch, ctab);
+  html += chapterStampHTML('g', ch, done, !!guide);
   html += '<div class="gtab-panel" data-gtab="core"' + (ctab === 'core' ? '' : ' hidden') + '>' + grammarCoreHTML(ch) + '</div>';
   html += '<div class="gtab-panel" data-gtab="lp"' + (ctab === 'lp' ? '' : ' hidden') + '>' + lessonPointsHTML(ch.id) + '</div>';
   html += '<div class="gtab-panel" data-gtab="quiz"' + (ctab === 'quiz' ? '' : ' hidden') + '>' + grammarQuizPanelHTML(ch, picks, done) + '</div>';
@@ -7581,12 +8719,8 @@ function mathCheckPanelHTML(ch, done) {
     h += '<label class="mchk-item' + (on ? ' on' : '') + '"><input type="checkbox" data-mchk="' + ch.id + '-' + i + '"' + (on ? ' checked' : '') + '><span>' + esc(it) + '</span></label>';
   });
   h += '</div></div>';
-  h += '<div class="complete-wrap">' +
-    (done ? '<p class="master-praise">🎉 ' + esc(ch.cheer) + '</p>' : '') +
-    '<button type="button" class="btn ' + (done ? 'btn-good' : 'btn-primary') + ' btn-big" data-act="chap-complete" data-kind="m" data-id="' + ch.id + '">' +
-    (done ? '개념 마스터! ✓ (누르면 취소)' : '개념 마스터! 도장 쾅!') + '</button>' +
-    (done ? '' : '<p class="flip-hint" style="text-align:center;margin:0">' + cnt + ' / ' + tot + ' 체크! 개념을 이해했으면 ‘개념 마스터’ 도장을 쾅!</p>') +
-    '</div>';
+  if (done) h += '<p class="master-praise">🎉 ' + esc(ch.cheer) + '</p>';
+  else h += '<p class="flip-hint" style="text-align:center;margin:0">' + cnt + ' / ' + tot + ' 체크! 개념을 이해했으면 ‘이 챕터 완료 도장 쾅!’을 눌러!</p>';
   h += '</div>';
   h += '<section class="card memo-area"><label for="memo-' + ch.id + '">나만의 한 줄 개념 정리</label>' +
     '<textarea class="field" id="memo-' + ch.id + '" data-memo="' + ch.id + '" placeholder="오늘 배운 걸 내 말로 한 줄로 적어 보자!">' + esc(LS.get('jt_memo_' + ch.id) || '') + '</textarea>' +
@@ -7620,6 +8754,7 @@ function mathChapterHTML(ch, stats, guide, forcedTab) {
   html += '<div class="card mprog-card"><div class="mprog"><div class="mprog-top"><b>' + pLabel + '</b><span>' + pct + '%</span></div>' +
     '<div class="pbar thin"><div class="pbar-fill accent" style="width:' + pct + '%"></div></div></div></div>';
   html += '<div class="mtab-panel" data-mtab="cards"' + (tab === 'cards' ? '' : ' hidden') + '>' + mCardsPanelHTML(ch, list, ci) + '</div>';
+  html += chapterStampHTML('m', ch, done, !!guide);
   html += '<div class="mtab-panel" data-mtab="quiz"' + (tab === 'quiz' ? '' : ' hidden') + '>' + mathQuizPanelHTML(ch, picks) + '</div>';
   html += '<div class="mtab-panel" data-mtab="check"' + (tab === 'check' ? '' : ' hidden') + '>' + mathCheckPanelHTML(ch, done) + '</div>';
   html += '</div>';
@@ -7630,6 +8765,7 @@ function mathChapterHTML(ch, stats, guide, forcedTab) {
 function openChapter(kind, id) {
   if (kind === 'g') {
     state.grammar.open = id;
+    markGrammarSeen(id, state.grammar.ctab[id] || 'core');
     saveLast('grammar', {id: id});
   } else {
     state.math.open = id;
@@ -7672,6 +8808,11 @@ function toggleComplete(kind, id) {
   addCelebration(kind === 'g' ? 'grammar' : 'math', {num: ch.num, title: ch.title});
   try { Cheer.play('perfect'); } catch (e) {}
   recordStudy();
+  if (kind === 'g') {
+    cheerToast('✅ 문법 ' + ch.num + '장 완료 도장 쾅! Step 2 문법 100% 완료 — Step 3 실전 퀴즈로 이어 가자!');
+  } else {
+    cheerToast('✅ 수학 ' + ch.num + '장 완료 도장 쾅! 수학 마스터 100% 완료 — 다음 단계로 이어 가자!');
+  }
   render();
 }
 function chapterQuizPick(kind, id, qi, ci) {
@@ -7737,6 +8878,7 @@ function mTabSet(id, v) {
 function gTabSet(id, v) {
   if (['core', 'lp', 'quiz'].indexOf(v) < 0) return;
   state.grammar.ctab[id] = v;
+  markGrammarSeen(id, v);
   render();
 }
 
@@ -8395,13 +9537,13 @@ function switchTab(tab) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- 단어 카드 뒤집기 / 상태 저장 / 이동 ---------- */
+/* ---------- 단어 뜻 가리기 토글 (v4.1: 기본은 뜻 보이기, 누를 때만 가림) / 상태 저장 / 이동 ---------- */
 function toggleFlip() {
   if (state.vocab.mode !== 'card') return;
-  state.vocab.flipped = !state.vocab.flipped;
-  const el = document.getElementById('flipCard');
-  if (el) el.classList.toggle('flipped', state.vocab.flipped);
+  state.vocab.showMeaning = state.vocab.showMeaning === false;
+  render();
 }
+function vocabToggleMeaning() { toggleFlip(); }
 function vocabMove(dir) {
   const list = getVocabList();
   if (list.length < 2) return;
@@ -8409,7 +9551,7 @@ function vocabMove(dir) {
   if (i < 0) i = 0;
   const ni = (i + dir + list.length) % list.length;
   state.vocab.id = list[ni].id;
-  state.vocab.flipped = false;
+  state.vocab.showMeaning = true;
   saveLast('vocab', {mode: 'card', cat: state.vocab.cat, id: state.vocab.id});
   render();
 }
@@ -8435,7 +9577,7 @@ function vocabSetStatus(s) {
   }
   if (nextId !== id) {
     state.vocab.id = nextId;
-    state.vocab.flipped = false;
+    state.vocab.showMeaning = true;
     saveLast('vocab', {mode: 'card', cat: state.vocab.cat, id: nextId});
   }
   render();
@@ -8649,7 +9791,7 @@ function onDocClick(e) {
       if (!m) break;
       if (state.tab !== 'guide') pushNav('홈으로 돌아가기');
       if (m.tab === 'vocab') {
-        state.tab = 'vocab'; state.vocab.mode = 'card'; state.vocab.flipped = false;
+        state.tab = 'vocab'; state.vocab.mode = 'card'; state.vocab.showMeaning = true;
         saveLast('vocab', {mode: 'card', cat: state.vocab.cat, id: state.vocab.id});
       } else if (m.tab === 'grammar') {
         state.tab = 'grammar'; state.grammar.open = m.chapId || 'g1';
@@ -8667,13 +9809,14 @@ function onDocClick(e) {
       break;
     }
     case 'flip': toggleFlip(); break;
+    case 'meaning-toggle': toggleFlip(); break;
     case 'say': Speech.toggle(el.dataset.id || '', el.dataset.kind || 'w', parseFloat(el.dataset.rate) || 1); break;
     case 'speak': speak(el.dataset.text || '', parseFloat(el.dataset.rate) || 1); break;
     case 'stat-set': vocabSetStatus(el.dataset.s); break;
     case 'vocab-prev': vocabMove(-1); break;
     case 'vocab-next': vocabMove(1); break;
     case 'vocab-jump': {
-      state.vocab.id = el.dataset.id; state.vocab.flipped = false;
+      state.vocab.id = el.dataset.id; state.vocab.showMeaning = true;
       saveLast('vocab', {mode: 'card', cat: state.vocab.cat, id: state.vocab.id});
       render();
       break;
@@ -8685,7 +9828,7 @@ function onDocClick(e) {
           state.vocab.quiz = makeQuizRound(state.vocab.cat);
         }
       }
-      state.vocab.mode = mode; state.vocab.flipped = false;
+      state.vocab.mode = mode; state.vocab.showMeaning = true;
       saveLast('vocab', {mode: mode, cat: state.vocab.cat, id: state.vocab.id});
       render();
       break;
@@ -8693,7 +9836,7 @@ function onDocClick(e) {
     case 'vocab-cat': {
       const cat = el.dataset.cat;
       if (!CATS.some(c => c.key === cat)) break;
-      state.vocab.cat = cat; state.vocab.flipped = false;
+      state.vocab.cat = cat; state.vocab.showMeaning = true;
       if (state.vocab.mode === 'quiz') {
         state.vocab.quiz = makeQuizRound(cat);
       } else {
@@ -8705,7 +9848,7 @@ function onDocClick(e) {
       break;
     }
     case 'vocab-st': {
-      state.vocab.st = el.dataset.st || 'all'; state.vocab.flipped = false;
+      state.vocab.st = el.dataset.st || 'all'; state.vocab.showMeaning = true;
       const list = getVocabList();
       if (!list.some(v => v.id === state.vocab.id)) state.vocab.id = list.length ? list[0].id : null;
       saveLast('vocab', {mode: 'card', cat: state.vocab.cat, id: state.vocab.id});
@@ -8713,7 +9856,7 @@ function onDocClick(e) {
       break;
     }
     case 'vocab-pri': {
-      state.vocab.pri = el.dataset.pri || 'all'; state.vocab.flipped = false;
+      state.vocab.pri = el.dataset.pri || 'all'; state.vocab.showMeaning = true;
       if (state.vocab.mode === 'quiz') { state.vocab.quiz = makeQuizRound(state.vocab.cat); }
       else {
         const list = getVocabList();
@@ -8723,7 +9866,7 @@ function onDocClick(e) {
       break;
     }
     case 'vocab-grade': {
-      state.vocab.grade = el.dataset.grade || 'all'; state.vocab.flipped = false;
+      state.vocab.grade = el.dataset.grade || 'all'; state.vocab.showMeaning = true;
       if (state.vocab.mode === 'quiz') { state.vocab.quiz = makeQuizRound(state.vocab.cat); }
       else {
         const list = getVocabList();
@@ -8742,7 +9885,7 @@ function onDocClick(e) {
     }
     case 'vocab-reset-filter': {
       state.vocab.cat = 'all'; state.vocab.st = 'all'; state.vocab.pri = 'all'; state.vocab.grade = 'all';
-      state.vocab.id = null; state.vocab.flipped = false;
+      state.vocab.id = null; state.vocab.showMeaning = true;
       const list = getVocabList(); state.vocab.id = list.length ? list[0].id : null;
       saveLast('vocab', {mode: 'card', cat: 'all', id: state.vocab.id});
       render();
@@ -8761,7 +9904,7 @@ function onDocClick(e) {
       state.vocab.mode = 'card';
       state.vocab.st = 'confused';
       state.vocab.cat = q ? q.cat : state.vocab.cat;
-      state.vocab.flipped = false;
+      state.vocab.showMeaning = true;
       const list = getVocabList();
       state.vocab.id = list.length ? list[0].id : null;
       saveLast('vocab', {mode: 'card', cat: state.vocab.cat, id: state.vocab.id});
@@ -8804,7 +9947,7 @@ function onDocClick(e) {
     case 'confused-open': {
       if (state.tab !== 'vocab') pushNav(state.tab === 'guide' ? '회고로 돌아가기' : (state.tab === 'notes' ? '노트로 돌아가기' : '이전 화면'));
       state.tab = 'vocab'; state.vocab.mode = 'card'; state.vocab.cat = 'all'; state.vocab.st = 'all';
-      state.vocab.id = el.dataset.id; state.vocab.flipped = false;
+      state.vocab.id = el.dataset.id; state.vocab.showMeaning = true;
       ssSet('jt_tab', 'vocab');
       saveLast('vocab', {mode: 'card', cat: 'all', id: state.vocab.id});
       render(); window.scrollTo(0, 0);
@@ -8877,7 +10020,7 @@ function onChange(e) {
   if (t.id === 'vocab-cat-sel') {
     const cat = t.value;
     if (CATS.some(c => c.key === cat)) {
-      state.vocab.cat = cat; state.vocab.flipped = false;
+      state.vocab.cat = cat; state.vocab.showMeaning = true;
       if (state.vocab.mode === 'quiz') state.vocab.quiz = makeQuizRound(cat);
       else { const list = getVocabList(); state.vocab.id = list.length ? list[0].id : null; }
       saveLast('vocab', {mode: state.vocab.mode, cat: cat, id: state.vocab.id});
@@ -8887,21 +10030,21 @@ function onChange(e) {
   }
   if (t.id === 'vocab-pri-sel') {
     state.vocab.pri = (t.value === 'yw' || t.value === 'star') ? t.value : 'all';
-    state.vocab.flipped = false;
+    state.vocab.showMeaning = true;
     if (state.vocab.mode === 'quiz') state.vocab.quiz = makeQuizRound(state.vocab.cat);
     else { const list = getVocabList(); if (!list.some(v => v.id === state.vocab.id)) state.vocab.id = list.length ? list[0].id : null; }
     render(); noteActivity(); return;
   }
   if (t.id === 'vocab-grade-sel') {
     state.vocab.grade = ['m1', 'm2', 'm3'].indexOf(t.value) >= 0 ? t.value : 'all';
-    state.vocab.flipped = false;
+    state.vocab.showMeaning = true;
     if (state.vocab.mode === 'quiz') state.vocab.quiz = makeQuizRound(state.vocab.cat);
     else { const list = getVocabList(); if (!list.some(v => v.id === state.vocab.id)) state.vocab.id = list.length ? list[0].id : null; }
     render(); noteActivity(); return;
   }
   if (t.id === 'vocab-st-sel') {
     state.vocab.st = ['all', 'new', 'confused', 'good'].indexOf(t.value) >= 0 ? t.value : 'all';
-    state.vocab.flipped = false;
+    state.vocab.showMeaning = true;
     const list = getVocabList();
     if (!list.some(v => v.id === state.vocab.id)) state.vocab.id = list.length ? list[0].id : null;
     saveLast('vocab', {mode: 'card', cat: state.vocab.cat, id: state.vocab.id});
@@ -8947,7 +10090,7 @@ function onKeydown(e) {
       return;
     }
   }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.dataset && e.target.dataset.act === 'flip') {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.dataset && (e.target.dataset.act === 'meaning-toggle' || e.target.dataset.act === 'flip')) {
     e.preventDefault(); toggleFlip();
   }
   noteActivity();
