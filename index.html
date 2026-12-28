@@ -6808,7 +6808,7 @@ function resumeKind(kind) {
   if (state.tab === 'grammar') state.guide = null;
   ssSet('jt_tab', state.tab);
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 
 /* ==========================================================================
@@ -7711,7 +7711,7 @@ function openGuide(step, subject, mid) {
   ssSet('jt_tab', 'guide');
   try { hideNudge(); } catch (e) {}
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
   if (!step || g.step === 1) {
     try { Cheer.play(subject === 'math' ? 'math' : 'start'); } catch (e) {}
   }
@@ -7723,7 +7723,7 @@ function exitGuide() {
   state.tab = 'home';
   ssSet('jt_tab', 'home');
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function guideGoStep(n) {
   const g = state.guide || loadOrCreateGuide(state.guideSubject || 'en');
@@ -7739,7 +7739,7 @@ function guideGoStep(n) {
   }
   saveGuideRec(g);
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function guideNext() {
   const g = state.guide || loadOrCreateGuide(state.guideSubject || 'en');
@@ -7773,7 +7773,7 @@ function guideWordMark(id, s) {
     try { Cheer.play('mid'); } catch (e) {}
   }
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function guideWordSkip() {
   const g = state.guide || loadOrCreateGuide('en');
@@ -7783,7 +7783,7 @@ function guideWordSkip() {
   state.guideWordShow = true;
   saveGuideRec(g);
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 /* v4: 단어 자유 이동 — ◀ 이전 단어 / 다음 단어 ▶ / 신호등 클릭 점프 */
 function guideWordGo(dir) {
@@ -7796,7 +7796,7 @@ function guideWordGo(dir) {
   state.guideWordShow = true;
   saveGuideRec(g);
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function guideWordJump(i) {
   const g = state.guide || loadOrCreateGuide('en');
@@ -7806,7 +7806,7 @@ function guideWordJump(i) {
   state.guideWordShow = true;
   saveGuideRec(g);
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function guideWordDotsHTML(g) {
   const total = g.words.length;
@@ -7893,7 +7893,7 @@ function guideSaveReview() {
     toast('오늘 회고를 다시 저장했어! 🌙', 1800);
   }
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 
 /* ---------- 가이드 렌더 ---------- */
@@ -8664,7 +8664,7 @@ function mCardJump(id, i) {
   state.math.card[id] = ni;
   LS.set('jt_mcard_' + id, String(ni));
   render();
-  try { window.scrollTo(0, 0); } catch (e) {}
+  scrollPageTop();
 }
 
 function mathQuizPanelHTML(ch, picks) {
@@ -8776,12 +8776,12 @@ function openChapter(kind, id) {
   }
   state.chapTimer = {kind: kind, id: id, start: Date.now()};
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function closeChapter(kind) {
   if (kind === 'g') state.grammar.open = null; else state.math.open = null;
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function stepChapter(kind, dir) {
   const arr = kind === 'g' ? GRAMMAR : MATH;
@@ -8859,7 +8859,7 @@ function mCardGo(id, dir) {
   state.math.card[id] = ci;
   LS.set('jt_mcard_' + id, String(ci));
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function mQuizNext(id) {
   const ch = MATH.find(c => c.id === id); if (!ch) return;
@@ -8867,13 +8867,13 @@ function mQuizNext(id) {
   const step = mQStep(ch, picks);
   state.math.qstep[id] = Math.min(3, step + 1);
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function mTabSet(id, v) {
   if (['cards', 'quiz', 'check'].indexOf(v) < 0) return;
   state.math.tab[id] = v;
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function gTabSet(id, v) {
   if (['core', 'lp', 'quiz'].indexOf(v) < 0) return;
@@ -9072,7 +9072,7 @@ function addNote() {
   recordStudy();
   toast('노트에 저장했어! 헷갈린 건 적어 둘수록 내 것이 돼.');
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function toggleNoteDone(id) {
   let n = null;
@@ -9462,6 +9462,12 @@ const Cheer = (function () {
    컨트롤러 — 렌더, 이벤트 위임, 휴식 시트, 넛지, 타이머, 부트
    ========================================================================== */
 
+/* v4.1: 화면 전환 시 스크롤 초기화 — 넓은 화면은 .wrap 이 스크롤 컨테이너라 함께 0으로 */
+function scrollPageTop() {
+  try { window.scrollTo(0, 0); } catch (e) {}
+  try { var w = (document.querySelector && document.querySelector('.wrap')); if (w) w.scrollTop = 0; } catch (e) {}
+}
+
 function render() {
   const view = document.getElementById('view');
   if (!view) return;
@@ -9534,7 +9540,7 @@ function switchTab(tab) {
   if (tab === 'grammar') state.grammar.open = null;
   if (tab === 'math') state.math.open = null;
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 
 /* ---------- 단어 뜻 가리기 토글 (v4.1: 기본은 뜻 보이기, 누를 때만 가림) / 상태 저장 / 이동 ---------- */
@@ -9641,7 +9647,7 @@ function finishQuizRound() {
   else if (isRecord) addCelebration('record', {score: score, maxCombo: q.maxCombo, firstRecord: firstRecord});
   checkBadges();
   render();
-  window.scrollTo(0, 0);
+  scrollPageTop();
 }
 function quizNext() {
   const q = state.vocab.quiz; if (!q || q.roundOver) return;
@@ -9658,7 +9664,7 @@ function quizGo(i) {
   if (i < 0 || i >= n) return;
   q.idx = i; q.qNo = i + 1; q.cur = q.qs[i];
   render();
-  try { window.scrollTo(0, 0); } catch (e) {}
+  scrollPageTop();
 }
 function quizPrev() {
   const q = state.vocab.quiz; if (!q || q.roundOver || !Array.isArray(q.qs)) return;
@@ -9782,7 +9788,7 @@ function onDocClick(e) {
     case 'promise-keep': {
       const kept = keepPromise(false);
       recordStudy();
-      if (kept) { render(); window.scrollTo(0, 0); }
+      if (kept) { render(); scrollPageTop(); }
       break;
     }
     case 'resume': resumeKind(el.dataset.kind); break;
@@ -9805,7 +9811,7 @@ function onDocClick(e) {
       }
       ssSet('jt_tab', state.tab);
       hideNudge();
-      render(); window.scrollTo(0, 0);
+      render(); scrollPageTop();
       break;
     }
     case 'flip': toggleFlip(); break;
@@ -9880,7 +9886,7 @@ function onDocClick(e) {
       state.vocab.quizMode = qm;
       state.vocab.mode = 'quiz';
       state.vocab.quiz = makeQuizRound(state.vocab.cat);
-      render(); window.scrollTo(0, 0);
+      render(); scrollPageTop();
       break;
     }
     case 'vocab-reset-filter': {
@@ -9896,7 +9902,7 @@ function onDocClick(e) {
     case 'quiz-again': {
       state.vocab.quiz = makeQuizRound(state.vocab.cat, state.tab === 'guide' ? 'exam' : undefined);
       saveLast('vocab', {mode: 'quiz', cat: state.vocab.cat, id: state.vocab.id});
-      render(); window.scrollTo(0, 0);
+      render(); scrollPageTop();
       break;
     }
     case 'quiz-review': {
@@ -9908,7 +9914,7 @@ function onDocClick(e) {
       const list = getVocabList();
       state.vocab.id = list.length ? list[0].id : null;
       saveLast('vocab', {mode: 'card', cat: state.vocab.cat, id: state.vocab.id});
-      render(); window.scrollTo(0, 0);
+      render(); scrollPageTop();
       break;
     }
     case 'g-open': openChapter('g', el.dataset.id); break;
@@ -9950,13 +9956,13 @@ function onDocClick(e) {
       state.vocab.id = el.dataset.id; state.vocab.showMeaning = true;
       ssSet('jt_tab', 'vocab');
       saveLast('vocab', {mode: 'card', cat: 'all', id: state.vocab.id});
-      render(); window.scrollTo(0, 0);
+      render(); scrollPageTop();
       break;
     }
     case 'go-vocab':
       pushNav('노트로 돌아가기');
       state.tab = 'vocab'; state.vocab.mode = 'card'; state.vocab.cat = 'all'; state.vocab.st = 'all';
-      state.guide = null; ssSet('jt_tab', 'vocab'); hideNudge(); render(); window.scrollTo(0, 0);
+      state.guide = null; ssSet('jt_tab', 'vocab'); hideNudge(); render(); scrollPageTop();
       break;
     case 'music-toggle': Music.toggle(); break;
     case 'music-expand': {
@@ -10055,7 +10061,7 @@ function onChange(e) {
     const g = state.guide || loadOrCreateGuide('math');
     if (MATH.some(c => c.id === t.value)) {
       g.mid = t.value; g.cardIdx = 0; state.guide = g; state.math.card[g.mid] = 0; state.math.qstep[g.mid] = null;
-      saveGuideRec(g); noteActivity(); render(); window.scrollTo(0, 0);
+      saveGuideRec(g); noteActivity(); render(); scrollPageTop();
     }
     return;
   }
