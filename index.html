@@ -7366,7 +7366,6 @@ function grammarChapterHTML(ch, stats, guide) {
   if (['core', 'lp', 'quiz'].indexOf(ctab) < 0) ctab = 'core';
   let html = '<div class="chapter">';
   if (!guide) html += chapBarHTML('g', ch, idx, GRAMMAR.length);
-  if (!guide) html += '<div class="chapter-rest"><span class="flip-hint">집중이 안 되면 잠깐 쉬어도 괜찮아!</span><button type="button" class="rest-btn" data-act="rest">잠깐 쉴게요 ☕</button></div>';
   html += '<section class="card chap-hero compact v4"><div class="hero-seal">' + (done ? '<span class="seal sm">완료</span>' : '') + '</div>' +
     '<div class="chap-hero-main"><div class="ch-topline"><span class="ch-num">문법 ' + ch.num + '장</span>' +
     '<span class="lesson-chips" aria-label="윤정미 중2 연계 과">' +
@@ -7379,7 +7378,6 @@ function grammarChapterHTML(ch, stats, guide) {
   html += '<div class="gtab-panel" data-gtab="core"' + (ctab === 'core' ? '' : ' hidden') + '>' + grammarCoreHTML(ch) + '</div>';
   html += '<div class="gtab-panel" data-gtab="lp"' + (ctab === 'lp' ? '' : ' hidden') + '>' + lessonPointsHTML(ch.id) + '</div>';
   html += '<div class="gtab-panel" data-gtab="quiz"' + (ctab === 'quiz' ? '' : ' hidden') + '>' + grammarQuizPanelHTML(ch, picks, done) + '</div>';
-  if (!guide) html += chapNavHTML('g', idx, GRAMMAR.length, true);
   html += '</div>';
   return html;
 }
@@ -7506,7 +7504,7 @@ function mCardsPanelHTML(ch, list, ci) {
     '<div class="maside-block"><h3 class="maside-h">개념 카드 목록 <span>' + list.length + '장</span></h3>' +
     '<div class="maside-list">' + list.map((card, i) =>
       '<button type="button" class="mcard-item' + (i === ci ? ' cur' : '') + (i < ci ? ' seen' : '') + '" data-act="m-card-jump" data-id="' + ch.id + '" data-i="' + i + '">' +
-      '<i></i><b>' + esc(mCardLabel(card, i)) + '</b><span>' + esc(card.t || card.mission || '') + '</span></button>').join('') + '</div></div>' +
+      '<i></i><b>' + esc(mCardLabel(card, i)) + '</b><span>' + esc(String(card.t || card.mission || '').replace(/<[^>]*>/g, '')) + '</span></button>').join('') + '</div></div>' +
     '<div class="maside-block"><h3 class="maside-h">학원 진도 핵심 체크</h3>' +
     '<p class="maside-check">' + esc(list[0].check || '') + '</p></div>' +
     '</aside>';
@@ -7605,7 +7603,6 @@ function mathChapterHTML(ch, stats, guide, forcedTab) {
 
   let html = '<div class="chapter">';
   if (!guide) html += chapBarHTML('m', ch, idx, MATH.length);
-  if (!guide) html += '<div class="chapter-rest"><span class="flip-hint">집중이 안 되면 잠깐 쉬어도 괜찮아!</span><button type="button" class="rest-btn" data-act="rest">잠깐 쉴게요 ☕</button></div>';
   html += '<section class="card chap-hero compact"><div class="hero-seal">' + (done ? '<span class="seal sm">통과</span>' : '') + '</div>' +
     '<div class="chap-hero-main"><span class="ch-num">수학 ' + ch.num + '장</span>' +
     '<h1>' + esc(ch.title) + '</h1><p class="ch-sub">' + esc(ch.sub) + '</p>' +
@@ -7616,7 +7613,6 @@ function mathChapterHTML(ch, stats, guide, forcedTab) {
   html += '<div class="mtab-panel" data-mtab="cards"' + (tab === 'cards' ? '' : ' hidden') + '>' + mCardsPanelHTML(ch, list, ci) + '</div>';
   html += '<div class="mtab-panel" data-mtab="quiz"' + (tab === 'quiz' ? '' : ' hidden') + '>' + mathQuizPanelHTML(ch, picks) + '</div>';
   html += '<div class="mtab-panel" data-mtab="check"' + (tab === 'check' ? '' : ' hidden') + '>' + mathCheckPanelHTML(ch, done) + '</div>';
-  if (!guide) html += chapNavHTML('m', idx, MATH.length, true);
   html += '</div>';
   return html;
 }
