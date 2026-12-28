@@ -2960,6 +2960,159 @@ body { background-color: var(--wall); }
   .gpair-ko { font-size: 11.5px; }
   .gpair-note { font-size: 10.5px; }
 }
+
+/* ==========================================================================
+   v4.2 — 내신 기출 유형 도전 (영어·수학 · 초급/중급/고급) + 자동 오답노트
+   v4.1 팔레트 토큰만 사용 (화이트·쿨슬레이트·인디고·스카이·에메랄드·앰버·코랄)
+   ========================================================================== */
+
+/* ---------- 0. 홈 '내신 기출 도전' 슬림 진입 스트립 ---------- */
+.exam-entry {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+  padding: 7px 10px; border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 14px rgba(15, 23, 42, 0.05);
+}
+.ee-head { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 200px; }
+.ee-ico { flex: 0 0 auto; font-size: 19px; line-height: 1; }
+.ee-main { display: grid; gap: 1px; min-width: 0; }
+.ee-main b { font-family: var(--f-body); font-size: 14px; font-weight: 900; color: var(--ink); line-height: 1.25; white-space: nowrap; }
+.ee-lv { color: var(--indigo); font-weight: 900; }
+.ee-sub { font-size: 11px; font-weight: 700; color: var(--ink-2); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ee-btns { display: inline-flex; gap: 5px; flex: 0 0 auto; }
+.ee-btn { min-height: 36px; padding: 4px 10px; font-size: 12.5px; font-weight: 800; border-radius: 12px; border: 0; white-space: nowrap; }
+.ee-btn.en { background: var(--indigo-soft); color: var(--indigo); }
+.ee-btn.math { background: var(--sky-soft); color: var(--sky-ink); }
+.ee-btn .cnt { display: inline-block; margin-left: 4px; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--rose); color: #fff; font-size: 10.5px; font-weight: 900; line-height: 1.55; text-align: center; }
+
+/* ---------- 0b. 문법·수학 탭 상단 기출 도전 버튼 ---------- */
+.exam-jump {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  width: 100%; padding: 8px 12px; border: 0; border-radius: 14px; cursor: pointer; text-align: left;
+  background: var(--paper); color: var(--ink);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 5px 12px rgba(15, 23, 42, 0.05);
+}
+.exam-jump.en { box-shadow: inset 4px 0 0 var(--indigo), 0 1px 2px rgba(15, 23, 42, 0.05); }
+.exam-jump.math { box-shadow: inset 4px 0 0 var(--sky), 0 1px 2px rgba(15, 23, 42, 0.05); }
+.ej-ico { font-size: 19px; line-height: 1; }
+.ej-main { display: grid; gap: 1px; min-width: 0; }
+.ej-main b { font-family: var(--f-body); font-size: 14px; font-weight: 900; color: var(--ink); line-height: 1.25; }
+.ej-main span { font-size: 11px; font-weight: 700; color: var(--ink-2); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ej-go { font-size: 12.5px; font-weight: 900; white-space: nowrap; }
+.exam-jump.en .ej-go { color: var(--indigo); }
+.exam-jump.math .ej-go { color: var(--sky-ink); }
+
+/* ---------- 1. 기출 도전 화면 상단 ---------- */
+.exam-v42 { gap: 7px; }
+.ex-h1-sub { font-family: var(--f-body); font-size: 13px; font-weight: 800; color: var(--chalk-dim); letter-spacing: 0; }
+.exam-honest { margin: 0 4px; font-size: 11px; font-weight: 600; color: var(--ink-2); line-height: 1.4; }
+.exam-honest b { color: var(--indigo); font-weight: 900; }
+.exam-top { display: grid; gap: 6px; padding: 9px 10px; }
+.exam-subj { width: 100%; }
+.exam-subj button { min-height: 40px; font-family: var(--f-body); font-size: 13.5px; font-weight: 900; }
+.exam-v42 .exam-lv-row { gap: 5px; padding: 0 0 2px; }
+.exam-v42 .chip.ex-lv-chip { min-height: 38px; padding: 5px 11px; font-size: 12.5px; font-weight: 800; border-width: 1.5px; }
+.exam-v42 .chip.ex-lv-chip.lv1[aria-pressed="true"] { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+.exam-v42 .chip.ex-lv-chip.lv2[aria-pressed="true"] { background: var(--sky); border-color: var(--sky); color: #fff; }
+.exam-v42 .chip.ex-lv-chip.lv3[aria-pressed="true"] { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+.exam-v42 .chip.ex-lv-chip.wrong[aria-pressed="true"] { background: var(--rose); border-color: var(--rose); color: #fff; }
+.exam-v42 .chip.ex-lv-chip.wrong { color: var(--rose-ink); background: var(--rose-soft); border-color: color-mix(in srgb, var(--rose) 35%, var(--line)); }
+.exam-v42 .chip.ex-lv-chip.wrong[aria-pressed="true"] { color: #fff; }
+.exam-unit-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.exam-unit-row .fsel { min-width: 0; }
+.exam-unit-row .fsel select { min-height: 36px; font-size: 12.5px; }
+.exam-shuffle { min-height: 36px; padding: 4px 10px; font-size: 12px; font-weight: 800; border: 0; background: var(--paper-2); color: var(--ink); white-space: nowrap; border-radius: 10px; }
+.exam-ratio-note { margin: 0; font-size: 11px; font-weight: 700; color: var(--ink-2); line-height: 1.4; }
+.exam-ratio-note b { color: var(--indigo); font-weight: 900; }
+
+/* ---------- 2. 문제 풀이 (v4 실전 퀴즈 패턴) ---------- */
+.exam-quiz-wrap { max-width: 780px; }
+.exam-dots { justify-content: flex-start; }
+.exam-v42 .qdot.no { background: var(--rose); color: #fff; }
+.exam-v42 .qdot.ok { background: var(--good); color: var(--good-ink); }
+.exam-v42 .qdot.rev { position: relative; }
+.exam-v42 .qdot.rev::after {
+  content: ''; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--high); box-shadow: 0 0 0 1.5px var(--paper);
+}
+.exam-v42 .qdot.no.rev::after { background: var(--high); }
+.exam-stats { gap: 4px; }
+.exam-stats .qs-v { font-family: var(--f-body); font-size: 16px; font-weight: 900; line-height: 1.3; }
+.exam-card { gap: 8px; padding: 11px; }
+.exam-pills { justify-content: flex-start; gap: 5px; }
+.lv-badge {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 900; line-height: 1.5; white-space: nowrap;
+}
+.lv-badge.lv1 { background: var(--emerald-soft); color: var(--emerald-ink); }
+.lv-badge.lv2 { background: var(--sky-soft); color: var(--sky-ink); }
+.lv-badge.lv3 { background: var(--indigo-soft); color: var(--indigo); }
+.mbadge.ex-rev-badge { background: var(--high-soft); color: var(--warn); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--warn) 42%, transparent); font-weight: 900; }
+.exam-q { font-size: 16px; font-weight: 800; line-height: 1.55; white-space: pre-line; align-items: flex-start; }
+.exam-q .q-no { color: var(--indigo); font-weight: 900; flex: 0 0 auto; }
+.exam-choices .choice { min-height: 46px; font-size: 14.5px; padding: 8px 11px; align-items: flex-start; }
+.exam-choices .choice .ch-txt { line-height: 1.5; min-width: 0; word-break: break-word; }
+.exam-choices .choice.correct { border-color: var(--good); background: var(--good-soft); box-shadow: inset 0 0 0 1.5px var(--good); }
+.exam-choices .choice.wrong { border-color: var(--rose); background: var(--rose-soft); box-shadow: inset 0 0 0 1.5px var(--rose); }
+.exam-exp { gap: 7px; padding: 10px; }
+.exam-exp .q-fb { font-size: 15px; }
+.ex-steps { display: grid; gap: 4px; background: var(--paper); border-radius: 12px; padding: 8px 10px; }
+.ex-steps-h { font-size: 11.5px; font-weight: 900; color: var(--indigo); letter-spacing: 0.01em; }
+.ex-steps ol { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.ex-steps li { font-size: 13px; font-weight: 700; line-height: 1.55; color: var(--ink); }
+.ex-steps li .co { color: var(--indigo); font-weight: 900; background: var(--indigo-soft); border-radius: 4px; padding: 0 2px; }
+.ex-tip {
+  margin: 0; background: var(--high-soft); color: var(--ink); border-radius: 11px; padding: 7px 10px;
+  font-size: 12.5px; font-weight: 800; line-height: 1.5;
+}
+.ex-tip b { color: var(--warn); font-weight: 900; margin-right: 3px; }
+.ex-grad { margin: 0; font-size: 12.5px; font-weight: 900; color: var(--emerald-ink); background: var(--emerald-soft); border-radius: 10px; padding: 6px 9px; line-height: 1.45; }
+.ex-note-hint { text-align: left; }
+.exam-done { display: grid; gap: 6px; padding: 10px 12px; text-align: center; }
+.exam-done b { font-family: var(--f-body); font-size: 15px; font-weight: 900; color: var(--ink); }
+.exam-done .promise-actions { justify-content: center; }
+.exam-empty { gap: 7px; }
+.exam-legend { margin: 0; text-align: center; font-size: 11px; font-weight: 600; color: var(--ink-2); line-height: 1.45; }
+
+/* ---------- 3. 노트 탭: 틀린 기출 문제 (N) ---------- */
+.notes-exam-wrong { padding: 10px 11px; display: grid; gap: 6px; }
+.exw-list { display: grid; gap: 7px; }
+.exw-group { display: grid; gap: 4px; }
+.exw-ghead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 0 2px; }
+.exw-ghead b { font-family: var(--f-body); font-size: 12.5px; font-weight: 900; color: var(--ink); }
+.exw-ghead .cnt { font-size: 11px; font-weight: 800; color: var(--rose-ink); background: var(--rose-soft); border-radius: 999px; padding: 1px 8px; }
+.exw-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px;
+  background: var(--paper-2); border-radius: 12px; padding: 6px 8px;
+}
+.exw-q { display: grid; gap: 3px; min-width: 0; }
+.exw-meta { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.exw-text {
+  margin: 0; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.exw-go { min-height: 34px; padding: 3px 9px; font-size: 11.5px; font-weight: 800; white-space: nowrap; border-radius: 10px; }
+.exw-empty { display: grid; gap: 6px; }
+.exw-empty p { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--ink-2); line-height: 1.5; }
+.exw-empty-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+.exw-empty-btns .btn { min-height: 36px; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 10px; }
+
+@media (min-width: 768px) {
+  .exw-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .exam-top { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr); align-items: center; column-gap: 10px; }
+  .exam-top .exam-subj { grid-column: 1; }
+  .exam-top .exam-lv-row { grid-column: 2; }
+  .exam-top .exam-unit-row { grid-column: 1 / -1; }
+  .exam-top .exam-ratio-note { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .exam-entry { padding: 6px 8px; gap: 5px 8px; }
+  .ee-main b { font-size: 13px; }
+  .ee-sub { font-size: 10.5px; }
+  .ee-btn { min-height: 34px; padding: 4px 8px; font-size: 11.5px; }
+  .exam-v42 .chip.ex-lv-chip { min-height: 36px; padding: 4px 9px; font-size: 11.5px; }
+  .exam-q { font-size: 14.5px; }
+  .exam-choices .choice { font-size: 13.5px; }
+}
 </style>
 </head>
 <body>
@@ -3702,6 +3855,12 @@ function captureNavSnap() {
     },
     grammarOpen: state.grammar.open, mathOpen: state.math.open,
     notesSubj: state.notes.subj, notesSt: state.notes.st,
+    exam: state.exam ? {
+      subject: state.exam.subject, lv: state.exam.lv, unit: state.exam.unit, wrongOnly: state.exam.wrongOnly,
+      idx: state.exam.idx, seed: state.exam.seed, key: state.exam.key,
+      picks: Object.assign({}, state.exam.picks), ids: (state.exam.ids || []).slice(),
+      reviewIds: (state.exam.reviewIds || []).slice(), graduated: Object.assign({}, state.exam.graduated)
+    } : null,
     scrollY: (typeof window !== 'undefined' && window.scrollY) ? window.scrollY : 0
   };
 }
@@ -3721,6 +3880,7 @@ function navBack() {
   state.grammar.open = s.grammarOpen;
   state.math.open = s.mathOpen;
   state.notes.subj = s.notesSubj || 'all'; state.notes.st = s.notesSt || 'all';
+  if (s.exam) Object.assign(state.exam, s.exam);
   if (s.tab === 'guide') {
     state.guideSubject = s.guideSubject === 'math' ? 'math' : 'en';
     const g = loadOrCreateGuide(state.guideSubject);
@@ -3966,6 +4126,7 @@ const state = {
   grammar: {open: null, quiz: {}, ctab: {}, seen: {}},
   math: {open: null, quiz: {}, a: null, b: null, tab: {}, card: {}, qstep: {}, qshow: {}},
   notes: {subj: 'all', st: 'all', pendingDel: null, draft: {subj: 'word', q: '', a: ''}},
+  exam: {subject: 'en', lv: 'all', unit: 'all', wrongOnly: false, idx: 0, picks: {}, ids: [], key: '', seed: 1, reviewIds: [], graduated: {}},
   guide: null,
   guideSubject: ssGet('jt_guide_subject') || 'en',
   guideWordShow: true,
@@ -6464,6 +6625,703 @@ const MATH = [
 ];
 
 
+
+
+/* ===== v4.2 내신 기출 유형 문제은행 (영어 64 + 수학 64) =====
+   정직성 라벨: 실제 비공개 학교 시험지 원본이 아닌, 교과서 문법·단원 연계 '내신 기출 유형' 연습 문제.
+   난이도 구성: 초급 20% · 중급 50% · 고급 30%
+   · 기본 세트 10문제 = 초급 2 + 중급 5 + 고급 3 + 오답노트 +α(최대 3문제)
+   · 영어 64 = 초급 13 · 중급 32 · 고급 19 (동아(윤정미) 중2 L1~L8, 과별 8문항)
+   · 수학 64 = 초급 13 · 중급 32 · 고급 19 (중2 수학 m1~m8, 단원별 8문항) */
+const EXAM_V42 = {
+  meta: {
+    label: "내신 기출 유형",
+    enLink: "동아(윤정미) 중2 L1~L8 연계",
+    mathLink: "중2 수학 8단원 연계",
+    levels: {1: "초급", 2: "중급", 3: "고급"},
+    ratio: {1: 0.2, 2: 0.5, 3: 0.3},
+    ratioLabel: "초급 20% · 중급 50% · 고급 30% + 오답 +α",
+    setSize: 10,
+    alphaMax: 3,
+    note: "실제 학교 시험지 원본이 아닌 교과서 연계 유형 연습 문제"
+  },
+  en: [
+    /* ---------- L1 · The Future Is in Our Hands (to부정사 형용사적 용법 + make 5형식) ---------- */
+    {id: "e01", subject: "en", lv: 1, unit: "L1", badge: "윤정미 L1",
+     q: "빈칸에 알맞은 말은?\nI need something ___ for breakfast.",
+     choices: ["to eat", "eat", "eating", "eats"], ans: 0,
+     exp: ["something처럼 명사 뒤에서 '무엇을 할'이라고 꾸며 주는 to부정사(형용사적 용법)가 와요.", "something to eat = 먹을 것 → to eat이 정답."],
+     tip: "something to eat(먹을 것), something to drink(마실 것) — 명사 뒤 to + 동사원형!"},
+    {id: "e02", subject: "en", lv: 1, unit: "L1", badge: "윤정미 L1",
+     q: "빈칸에 알맞은 말은?\nThe good news made me ___.",
+     choices: ["happy", "happily", "happiness", "to happy"], ans: 0,
+     exp: ["make + 목적어 + 형용사(5형식): '목적어를 ~하게 만들다'.", "me(목적어)를 꾸며 주는 목적격 보어 자리에는 형용사 happy가 와요."],
+     tip: "make + 사람 + 형용사! 부사(happily)나 명사(happiness)를 넣으면 함정!"},
+    {id: "e03", subject: "en", lv: 2, unit: "L1", badge: "윤정미 L1",
+     q: "다음 중 어법상 어색한 것은?",
+     choices: ["I have many things to do today.", "She has no time to watch TV.", "He bought a book to read on the bus.", "This is a good chair to sit."], ans: 3,
+     exp: ["명사 뒤 to부정사가 '~할'처럼 명사를 꾸며요(형용사적 용법).", "sit은 자동사라 'sit on the chair'처럼 전치사 on이 필요해요 → a good chair to sit on이 맞아요."],
+     tip: "a chair to sit(X) → a chair to sit on(O)! 전치사 빠짐은 단골 함정!"},
+    {id: "e04", subject: "en", lv: 2, unit: "L1", badge: "윤정미 L1",
+     q: "다음 우리말을 바르게 영작한 것은?\n그는 기차에서 읽을 책을 샀다.",
+     choices: ["He bought a book to read on the train.", "He bought a book read on the train.", "He bought a book to reading on the train.", "He bought to a book read on the train."], ans: 0,
+     exp: ["'읽을 책' → 명사 a book을 뒤에서 꾸미는 to부정사 to read.", "on the train(기차에서)이 뒤에 붙어 'to read on the train'이 돼요."],
+     tip: "명사 + to + 동사원형 = '~할 명사'! to 뒤에는 언제나 동사원형!"},
+    {id: "e05", subject: "en", lv: 2, unit: "L1", badge: "윤정미 L1",
+     q: "다음 단어들을 바르게 배열한 것은?\n(need / I / to read / a book / on the train)",
+     choices: ["I need a book to read on the train.", "I need a book on the train to read.", "I need to read a book on the train need.", "I a book need to read on the train."], ans: 0,
+     exp: ["'나는 ~가 필요하다' → I need + 명사(a book).", "'기차에서 읽을'처럼 명사를 꾸미는 to부정사구 to read on the train을 명사 뒤에 둬요."],
+     tip: "영어는 '명사 먼저, 꾸미는 말은 뒤에'! I need + a book + to read on the train."},
+    {id: "e06", subject: "en", lv: 2, unit: "L1", badge: "윤정미 L1",
+     q: "다음 중 어법상 알맞은 것은?",
+     choices: ["The news made me happily.", "The news made me happy.", "The news made me happiness.", "The news made me to happy."], ans: 1,
+     exp: ["make + 목적어(me) + 목적격 보어(형용사) 구조예요.", "happily는 부사, happiness는 명사, to happy는 틀린 꼴 → 형용사 happy만 알맞아요."],
+     tip: "make + O + 형용사! 목적격 보어 자리에 부사·명사·to부정사는 오지 않아요."},
+    {id: "e07", subject: "en", lv: 3, unit: "L1", badge: "윤정미 L1",
+     q: "다음 문장의 빈칸에 들어갈 말을 순서대로 바르게 짝지은 것은?\nThe good news made my parents ___ , and I have good news ___ them.",
+     choices: ["happily / to tell", "happy / to tell", "happy / tell", "happily / tell"], ans: 1,
+     exp: ["① make + 목적어(my parents) + 목적격 보어 → 형용사 happy.", "② '그들에게 알릴 좋은 소식' → 명사 news를 뒤에서 꾸미는 to부정사 to tell."],
+     tip: "① make 뒤 보어는 형용사 ② '~할 소식'은 news + to tell로 뒤에서 꾸며요!"},
+    {id: "e08", subject: "en", lv: 3, unit: "L1", badge: "윤정미 L1",
+     q: "다음 문장의 빈칸에 알맞은 말을 순서대로 바르게 짝지은 것은?\nThe teacher's story made us ___ , and we had many questions ___ .",
+     choices: ["exciting / to ask", "excited / to ask", "excited / asking", "exciting / asking"], ans: 1,
+     exp: ["① 사람(us)이 느끼는 감정은 -ed: excited. exciting은 사물·상황이 '흥미로운' 쪽이에요.", "② '물어볼 질문들' → 명사 questions 뒤에 to부정사 to ask."],
+     tip: "사람은 excited(-ed) / 사물·상황은 exciting(-ing)! questions to ask(물어볼 질문들)!"},
+
+    /* ---------- L2 · How Teens Talk Now (간접의문문 + want + O + to부정사) ---------- */
+    {id: "e09", subject: "en", lv: 1, unit: "L2", badge: "윤정미 L2",
+     q: "빈칸에 알맞은 말은?\nDo you know where ___ ?",
+     choices: ["he lives", "does he live", "he live", "is he live"], ans: 0,
+     exp: ["간접의문문은 '의문사 + 주어 + 동사' 순서예요.", "where + he(주어) + lives(동사) → does가 사라져요."],
+     tip: "간접의문문 = 의문사 + 주어 + 동사! do/does를 넣으면 바로 오답!"},
+    {id: "e10", subject: "en", lv: 2, unit: "L2", badge: "윤정미 L2",
+     q: "다음 중 어법상 어색한 것은?",
+     choices: ["Can you tell me how I can get to the station?", "I don't know what time the concert starts.", "She asked me where did I buy the book.", "Do you know who that man is?"], ans: 2,
+     exp: ["간접의문문은 '의문사 + 주어 + 동사' 순서로 씁니다.", "where did I buy → where I bought로 바뀌어야 해요. did가 남으면 오류!"],
+     tip: "asked me where did I buy(X) → where I bought(O)!"},
+    {id: "e11", subject: "en", lv: 2, unit: "L2", badge: "윤정미 L2",
+     q: "대화의 빈칸에 알맞은 말은?\nA: Do you know ___ ?\nB: Yes. He is Mina's cousin.",
+     choices: ["who is he", "who he is", "is who he", "who does he is"], ans: 1,
+     exp: ["간접의문문이므로 '의문사(who) + 주어(he) + 동사(is)' 순서.", "who is he는 직접의문문 순서라서 틀려요."],
+     tip: "Do you know who he is? — 직접의문문 Who is he?와 순서를 비교해 기억!"},
+    {id: "e12", subject: "en", lv: 2, unit: "L2", badge: "윤정미 L2",
+     q: "빈칸에 알맞은 말은?\nMy teacher wants me ___ harder.",
+     choices: ["to study", "study", "studying", "studied"], ans: 0,
+     exp: ["want + 목적어(me) + to부정사(to study) — '내가 ~하기를 원하다'.", "want 뒤에 사람이 오면 그다음은 to + 동사원형이에요."],
+     tip: "want + 사람 + to + 동사원형! want + 사람 + 동사원형(X)!"},
+    {id: "e13", subject: "en", lv: 2, unit: "L2", badge: "윤정미 L2",
+     q: "다음 우리말을 바르게 영작한 것은?\n나는 네가 그 규칙을 기억하기를 바란다.",
+     choices: ["I want you to remember the rule.", "I want you remember the rule.", "I want that you to remember the rule.", "I want to you remember the rule."], ans: 0,
+     exp: ["want + 목적어(you) + to부정사(to remember).", "that절이나 to you 순서는 want의 5형식 구조에 맞지 않아요."],
+     tip: "want는 'want + 목적어 + to부정사'! I want you to remember~"},
+    {id: "e14", subject: "en", lv: 3, unit: "L2", badge: "윤정미 L2",
+     q: "다음 두 문장을 어법상 바르게 합친 것은?\nHow can I get to the museum? Can you tell me?",
+     choices: ["Can you tell me how I can get to the museum?", "Can you tell me how can I get to the museum?", "Can you tell me how can get I to the museum?", "Can you tell me how do I get to the museum?"], ans: 0,
+     exp: ["의문문이 문장 속으로 들어가면 '의문사 + 주어 + 동사' 순서로 바뀌어요.", "how + I(주어) + can get(동사) — can이 주어 뒤로 가고 do도 쓰지 않아요."],
+     tip: "간접의문문에서는 조동사(can)도 주어 뒤로! how I can get(O) / how can I get(X)!"},
+    {id: "e15", subject: "en", lv: 3, unit: "L2", badge: "윤정미 L2",
+     q: "다음 문장의 빈칸에 들어갈 말을 순서대로 바르게 짝지은 것은?\nDo you know ___ ? My mom wants me ___ my room today.",
+     choices: ["where the station is / to clean", "where is the station / to clean", "where the station is / clean", "where is the station / clean"], ans: 0,
+     exp: ["① 간접의문문: where + 주어(the station) + 동사(is).", "② want + 목적어(me) + to부정사(to clean)."],
+     tip: "의문사+주어+동사(간접의문문)와 want + O + to부정사를 한 번에 체크!"},
+    {id: "e16", subject: "en", lv: 3, unit: "L2", badge: "윤정미 L2",
+     q: "다음 중 어법상 어색한 것을 모두 고른 것은?\n① I don't know how long does it take.\n② Can you tell me what this is?\n③ She wants me to try again.\n④ Do you know who is that boy?",
+     choices: ["①, ④", "①, ②", "②, ③", "③, ④"], ans: 0,
+     exp: ["① how long it takes(의문사+주어+동사)여야 해요 — does it take(X).", "④ who that boy is여야 해요 — who is that boy(X). ②(what this is)와 ③(want + me + to try)는 바름."],
+     tip: "의문사 다음에 바로 동사(is/does)가 오면 무조건 함정!"},
+
+    /* ---------- L3 · What a Great Idea (수동태 + have to) ---------- */
+    {id: "e17", subject: "en", lv: 1, unit: "L3", badge: "윤정미 L3",
+     q: "빈칸에 알맞은 말은?\nThe wall ___ painted by the students.",
+     choices: ["was", "is painting", "were", "did"], ans: 0,
+     exp: ["수동태는 be동사 + 과거분사(p.p.) + by.", "The wall은 단수이고 '칠해졌다'는 과거 → was painted."],
+     tip: "수동태 = be + p.p. + by! 주어가 단수면 was, 복수면 were!"},
+    {id: "e18", subject: "en", lv: 1, unit: "L3", badge: "윤정미 L3",
+     q: "빈칸에 알맞은 말은?\nI ___ wear a uniform at school.",
+     choices: ["have to", "has to", "have", "should to"], ans: 0,
+     exp: ["have to + 동사원형 = '~해야 한다'(의무).", "주어 I에는 have to — has to는 he/she 등 3인칭 단수에만 써요."],
+     tip: "I/you/we/they → have to, he/she/it → has to! should 다음에는 to 없이 동사원형!"},
+    {id: "e19", subject: "en", lv: 2, unit: "L3", badge: "윤정미 L3",
+     q: "다음 중 어법상 어색한 것은?",
+     choices: ["The cake was made by my mom.", "English is spoken in many countries.", "The song is sang by many students.", "This bridge was built in 2020."], ans: 2,
+     exp: ["sing의 과거분사(p.p.)는 sung이에요. sang은 과거형.", "The song is sung by many students가 맞아요."],
+     tip: "sing - sang - sung! p.p. 자리에 과거형(sang)이 오면 함정!"},
+    {id: "e20", subject: "en", lv: 2, unit: "L3", badge: "윤정미 L3",
+     q: "대화의 빈칸에 알맞은 말은?\nA: Do we have to bring our books?\nB: No, you ___ . I have extra books.",
+     choices: ["don't have to", "must not", "have to", "can't"], ans: 0,
+     exp: ["'~할 필요 없다'는 don't have to.", "must not은 '~하면 안 된다'(금지)라서 뜻이 달라요."],
+     tip: "don't have to(필요 없음) ≠ must not(금지)! 시험 단골 구별!"},
+    {id: "e21", subject: "en", lv: 2, unit: "L3", badge: "윤정미 L3",
+     q: "다음 우리말을 바르게 영작한 것은?\n그 벽화는 우리 반 학생들에 의해 그려졌다.",
+     choices: ["The mural was painted by our classmates.", "The mural painted by our classmates.", "The mural was painting by our classmates.", "The mural were painted by our classmates."], ans: 0,
+     exp: ["수동태: be동사(was) + p.p.(painted) + by.", "The mural은 단수 → was. be동사를 빼먹거나 were를 쓰면 틀려요."],
+     tip: "be + p.p.에서 be동사를 빼먹으면(painted만) 오답! 단수 주어는 was!"},
+    {id: "e22", subject: "en", lv: 2, unit: "L3", badge: "윤정미 L3",
+     q: "다음 능동태 문장을 수동태로 바르게 바꾼 것은?\nStudents painted the wall.",
+     choices: ["The wall was painted by students.", "The wall was paint by students.", "The wall is painted by students.", "The wall painted by students."], ans: 0,
+     exp: ["목적어 The wall을 주어로 올리고, 과거 painted → was + p.p.(painted) + by students.", "is painted는 현재형이 돼 원래 시제와 달라요."],
+     tip: "능동태 과거 → 수동태 was/were + p.p.! p.p.는 painted 그대로!"},
+    {id: "e23", subject: "en", lv: 3, unit: "L3", badge: "윤정미 L3",
+     q: "다음 문장의 빈칸에 알맞은 말을 순서대로 바르게 짝지은 것은?\nThe song ___ by many people, and we ___ practice it today.",
+     choices: ["is sung / have to", "was sang / have to", "is sung / has to", "is singing / have to"], ans: 0,
+     exp: ["① '불려진다'(현재 수동태) → is + p.p.(sung). sang은 과거형이라 X.", "② 주어 we → have to + 동사원형(practice)."],
+     tip: "① sing-sang-sung → p.p. sung ② we에는 have to!"},
+    {id: "e24", subject: "en", lv: 3, unit: "L3", badge: "윤정미 L3",
+     q: "다음 중 어법상 바른 문장만을 옳게 고른 것은?\nA. The door was opened by Tom.\nB. This book is wrote by a famous writer.\nC. You don't have to come early.\nD. The bridge was build in 1990.",
+     choices: ["A, C", "A, B", "C, D", "B, D"], ans: 0,
+     exp: ["B는 is written(write-wrote-written), D는 was built(build-built-built)여야 해요.", "A(was opened)와 C(don't have to)는 바른 문장."],
+     tip: "불규칙 p.p. 눈으로 잡기: wrote(X)→written, build(X)→built!"},
+
+    /* ---------- L4 · Are You Money Smart (주격 관계대명사 + 접속사 if) ---------- */
+    {id: "e25", subject: "en", lv: 1, unit: "L4", badge: "윤정미 L4",
+     q: "빈칸에 알맞은 말은?\nI know a girl ___ plays the violin.",
+     choices: ["who", "which", "whose", "what"], ans: 0,
+     exp: ["사람 선행사 a girl + 뒤에 동사 plays → 주격 관계대명사 who.", "사물이면 which, 사람·사물 둘 다면 that을 써요."],
+     tip: "사람 = who, 사물 = which, 둘 다 that! 관계대명사 what은 선행사가 없을 때만!"},
+    {id: "e26", subject: "en", lv: 1, unit: "L4", badge: "윤정미 L4",
+     q: "빈칸에 알맞은 말은?\nIf it ___ tomorrow, we will stay home.",
+     choices: ["rains", "will rain", "rained", "is raining"], ans: 0,
+     exp: ["if 조건절에서는 미래의 일도 현재형으로 써요: If it rains tomorrow, we will ~.", "주절에 will이 있으니 if절에는 will을 쓰지 않아요."],
+     tip: "if + 현재, 주절 + will! If it will rain(X) → If it rains(O)!"},
+    {id: "e27", subject: "en", lv: 2, unit: "L4", badge: "윤정미 L4",
+     q: "다음 중 어법상 어색한 것은?",
+     choices: ["I know a boy who plays the guitar.", "This is a plant which grows in the desert.", "The girl which sits next to me is my cousin.", "I have a dog that likes water."], ans: 2,
+     exp: ["사람 선행사(The girl)에는 who 또는 that을 써요.", "which는 사물에만 쓰기 때문에 The girl who sits ~가 맞아요."],
+     tip: "사람 + which는 절대 안 돼요 → who/that!"},
+    {id: "e28", subject: "en", lv: 2, unit: "L4", badge: "윤정미 L4",
+     q: "대화의 빈칸에 알맞은 말은?\nA: What will you do if you ___ money?\nB: I will buy a bike.",
+     choices: ["get", "will get", "got", "getting"], ans: 0,
+     exp: ["If + 현재(you get), 주절 + will(will buy).", "if절에는 will을 쓰지 않고 주어 + 현재형 동사가 와요."],
+     tip: "if 조건절에 will을 넣으면 바로 오답! if you get(O), if you will get(X)!"},
+    {id: "e29", subject: "en", lv: 2, unit: "L4", badge: "윤정미 L4",
+     q: "다음 두 문장을 바르게 합친 것은?\nI have a friend. He lives in Busan.",
+     choices: ["I have a friend who live in Busan.", "I have a friend who lives in Busan.", "I have a friend who he lives in Busan.", "I have a friend which lives in Busan."], ans: 1,
+     exp: ["He(사람)를 주격 관계대명사 who로 바꿔요. He가 who로 대신됐으니 who he처럼 두 번 쓰지 않아요.", "선행사 a friend가 3인칭 단수라 동사는 lives."],
+     tip: "who 다음에 주어(he)를 또 쓰면 오류! who lives(O) / who he lives(X)!"},
+    {id: "e30", subject: "en", lv: 2, unit: "L4", badge: "윤정미 L4",
+     q: "다음 중 어법상 바른 것은?",
+     choices: ["The smartphone who has a big screen is expensive.", "The smartphone which has a big screen is expensive.", "The smartphone which have a big screen is expensive.", "The smartphone who have a big screen is expensive."], ans: 1,
+     exp: ["선행사 The smartphone은 사물 → which/that.", "주어가 단수라 동사는 has(3인칭 단수)."],
+     tip: "사물 which/that + 단수 동사(has)! which have(X)!"},
+    {id: "e31", subject: "en", lv: 3, unit: "L4", badge: "윤정미 L4",
+     q: "다음 문장의 빈칸에 알맞은 말을 순서대로 바르게 짝지은 것은?\nThis is the boy ___ sits next to me, and if you ___ him, he will help you.",
+     choices: ["who / ask", "which / ask", "who / will ask", "which / asks"], ans: 0,
+     exp: ["① 사람 선행사 + 주격 → who.", "② if 조건절은 현재형 → if you ask him(주절 he will help you)."],
+     tip: "① 사람 who ② if절엔 will 금지, 현재형 ask!"},
+    {id: "e32", subject: "en", lv: 3, unit: "L4", badge: "윤정미 L4",
+     q: "다음 중 어법상 바른 문장만을 옳게 고른 것은?\nA. The boy who sits next to me is good at math.\nB. If it will rain tomorrow, we won't go out.\nC. I have a cat that likes milk.\nD. The girl which is wearing a blue coat is my sister.",
+     choices: ["A, C", "A, B", "C, D", "B, D"], ans: 0,
+     exp: ["B는 If it rains tomorrow(if절 현재형), D는 The girl who/that is wearing(사람 선행사).", "A(who sits)와 C(that likes)는 바른 문장."],
+     tip: "if + will(X), 사람 선행사 + which(X) — 두 함정을 한 번에 확인!"},
+
+    /* ---------- L5 · The City as a Canvas (목적격 관계대명사 + used to) ---------- */
+    {id: "e33", subject: "en", lv: 1, unit: "L5", badge: "윤정미 L5",
+     q: "빈칸에 알맞은 말은?\nThis is the mural ___ we painted.",
+     choices: ["which", "who", "whose", "what"], ans: 0,
+     exp: ["사물 선행사 the mural + 뒤에 '주어(we) + 동사(painted)' → 목적격 관계대명사 which.", "목적격 관계대명사는 생략할 수도 있어요."],
+     tip: "관계대명사 뒤가 '주어+동사'면 목적격 → 사물 which, 사람 whom(who/that)!"},
+    {id: "e34", subject: "en", lv: 2, unit: "L5", badge: "윤정미 L5",
+     q: "빈칸에 알맞은 말은?\nThis is the girl ___ I met at the festival.",
+     choices: ["whom", "which", "whose", "what"], ans: 0,
+     exp: ["사람 선행사 the girl + 뒤에 '주어(I) + 동사(met)' → 목적격 whom(또는 who/that).", "which는 사물에만, whose는 소유격(~의)이에요."],
+     tip: "목적격: 사람 whom, 사물 which, 둘 다 that! 목적격은 생략 가능!"},
+    {id: "e35", subject: "en", lv: 2, unit: "L5", badge: "윤정미 L5",
+     q: "다음 중 어법상 어색한 것은?",
+     choices: ["I like the song which we sang yesterday.", "This is the book which I read last week.", "The boy which we met yesterday is my cousin.", "The city that we visited was beautiful."], ans: 2,
+     exp: ["사람 선행사(The boy)의 목적격에는 whom/who/that을 써요.", "which는 사물에만 쓰기 때문에 The boy whom(who/that) we met ~이 맞아요."],
+     tip: "사람 which는 절대 안 돼요 → who/whom/that!"},
+    {id: "e36", subject: "en", lv: 2, unit: "L5", badge: "윤정미 L5",
+     q: "빈칸에 알맞은 말은?\nHe ___ play the piano when he was young. Now he doesn't.",
+     choices: ["used to", "use to", "use", "is used to"], ans: 0,
+     exp: ["used to + 동사원형 = '예전에 ~하곤 했다'(지금은 안 함).", "be used to -ing(~에 익숙하다)와 구별해야 해요."],
+     tip: "used to + 동사원형! be used to -ing(~에 익숙하다)와 헷갈리지 않기!"},
+    {id: "e37", subject: "en", lv: 2, unit: "L5", badge: "윤정미 L5",
+     q: "대화의 빈칸에 알맞은 말은?\nA: ___ you use to live in Seoul?\nB: Yes, but now I live in Busan.",
+     choices: ["Did", "Do", "Are", "Were"], ans: 0,
+     exp: ["used to의 의문문은 Did + 주어 + use to + 동사원형.", "Did가 과거를 나타내니 뒤에는 used가 아니라 use가 와요."],
+     tip: "의문문은 Did you use to ~? used to(X)! 부정문은 didn't use to!"},
+    {id: "e38", subject: "en", lv: 3, unit: "L5", badge: "윤정미 L5",
+     q: "다음 우리말을 바르게 영작한 것은?\n이것은 우리가 그린 벽화이다.",
+     choices: ["This is the mural which we painted.", "This is the mural which we painted it.", "This is the mural what we painted.", "This is the mural which painted we."], ans: 0,
+     exp: ["목적격 관계대명사 which가 painted의 목적어 자리를 대신해요.", "그래서 it을 또 쓰면 목적어 중복 오류! what은 선행사가 있을 때 쓸 수 없어요."],
+     tip: "관계대명사 뒤에 it을 또 쓰면 목적어 중복! which we painted it(X)!"},
+    {id: "e39", subject: "en", lv: 3, unit: "L5", badge: "윤정미 L5",
+     q: "다음 문장의 빈칸에 알맞은 말을 순서대로 바르게 짝지은 것은?\nThis is the camera ___ I bought last year, and I used to ___ photos every weekend.",
+     choices: ["which / take", "what / take", "which / taking", "who / take"], ans: 0,
+     exp: ["① 사물 선행사 the camera + 뒤에 주어(I) + 동사(bought) → 목적격 which.", "② used to + 동사원형 → take."],
+     tip: "① 사물 목적격 which/that ② used to + 동사원형!"},
+    {id: "e40", subject: "en", lv: 3, unit: "L5", badge: "윤정미 L5",
+     q: "다음 중 어법상 바른 문장만을 옳게 고른 것은?\nA. The festival I visited yesterday was fun.\nB. She used to living in Daegu.\nC. The boy which I met was friendly.\nD. Did you use to play the piano?",
+     choices: ["A, D", "A, B", "B, C", "C, D"], ans: 0,
+     exp: ["B는 used to live(동사원형), C는 The boy whom/who/that I met.", "A는 목적격 관계대명사(which/that)가 생략된 문장, D는 Did you use to + 동사원형 의문문."],
+     tip: "목적격 관계대명사는 생략 가능(A), Did you use to(D)!"},
+
+    /* ---------- L6 · The Greatest Love for All (지각동사 + so ~ that) ---------- */
+    {id: "e41", subject: "en", lv: 1, unit: "L6", badge: "윤정미 L6",
+     q: "빈칸에 알맞은 말은?\nI saw him ___ the street.",
+     choices: ["cross", "to cross", "crosses", "crossed"], ans: 0,
+     exp: ["지각동사 see + 목적어(him) + 동사원형(cross).", "to를 붙이거나 시제를 바꾸면 틀려요."],
+     tip: "see·hear·watch + 목적어 + 동사원형! to부정사(to cross)는 오답!"},
+    {id: "e42", subject: "en", lv: 1, unit: "L6", badge: "윤정미 L6",
+     q: "빈칸에 알맞은 말은?\nI was so tired ___ I fell asleep early.",
+     choices: ["that", "to", "so", "because"], ans: 0,
+     exp: ["so + 형용사(tired) + that + 결과 문장(I fell asleep early).", "'너무 ~해서 …하다'는 so ~ that 구문이에요."],
+     tip: "so + 형용사 + that + 완전한 문장! so ~ to(X)!"},
+    {id: "e43", subject: "en", lv: 2, unit: "L6", badge: "윤정미 L6",
+     q: "다음 중 어법상 어색한 것은?",
+     choices: ["I heard her sing a song.", "He saw the car stop at the light.", "She watched me to cook dinner.", "We felt the ground shake."], ans: 2,
+     exp: ["watch도 지각동사라서 목적어 + 동사원형(cook)이에요.", "She watched me cook dinner가 맞아요."],
+     tip: "지각동사 뒤 목적격 보어에 to를 붙이면(to cook) 오답!"},
+    {id: "e44", subject: "en", lv: 2, unit: "L6", badge: "윤정미 L6",
+     q: "다음 우리말을 바르게 영작한 것은?\n그는 너무 피곤해서 일찍 잤다.",
+     choices: ["He was so tired that he went to bed early.", "He was so tired to go to bed early.", "He was so tired that he go to bed early.", "He was so tiring that he went to bed early."], ans: 0,
+     exp: ["so + 형용사(tired) + that + 주어 + 동사(he went).", "사람이 피곤한 것은 tired(-ed)! tiring은 '지루하게 만드는' 쪽이에요."],
+     tip: "so ~ that 뒤에는 '완전한 문장'! so ~ to부정사(X), 사람은 tired(-ed)!"},
+    {id: "e45", subject: "en", lv: 2, unit: "L6", badge: "윤정미 L6",
+     q: "대화의 빈칸에 알맞은 말은?\nA: Did you see Mina ___ the violin?\nB: Yes, she played very well.",
+     choices: ["play", "to play", "plays", "played"], ans: 0,
+     exp: ["see + 목적어(Mina) + 동사원형(play) — '연주하는 것을 보다'.", "지각동사 뒤 목적격 보어는 동사원형이에요."],
+     tip: "see + O + 동사원형! plays/played/to play 모두 오답!"},
+    {id: "e46", subject: "en", lv: 2, unit: "L6", badge: "윤정미 L6",
+     q: "다음 우리말을 바르게 영작한 것은?\n나는 그가 길을 건너는 것을 보았다.",
+     choices: ["I saw him cross the street.", "I saw him to cross the street.", "I saw him crossed the street.", "I saw he cross the street."], ans: 0,
+     exp: ["지각동사 see + 목적어(him, 목적격) + 동사원형(cross).", "he가 아니라 목적격 him을 쓰고, 보어는 동사원형이에요."],
+     tip: "지각동사 뒤 목적어는 '목적격(him)', 보어는 '동사원형(cross)'!"},
+    {id: "e47", subject: "en", lv: 3, unit: "L6", badge: "윤정미 L6",
+     q: "다음 문장의 빈칸에 알맞은 말을 순서대로 바르게 짝지은 것은?\nI saw the boy ___ the box, and the box was so heavy ___ he couldn't lift it.",
+     choices: ["lift / that", "to lift / that", "lift / to", "lifting / that"], ans: 0,
+     exp: ["① see + 목적어 + 동사원형 → saw the boy lift the box.", "② so + 형용사(heavy) + that + 완전한 문장(he couldn't lift it)."],
+     tip: "① 지각동사 + O + 동사원형 ② so ~ that + 문장!"},
+    {id: "e48", subject: "en", lv: 3, unit: "L6", badge: "윤정미 L6",
+     q: "다음 중 어법상 바른 문장만을 옳게 고른 것은?\nA. I watched him to play soccer.\nB. The movie was so boring that I fell asleep.\nC. She heard me sing a song.\nD. He was so tired that he couldn't walk.",
+     choices: ["B, C, D", "A, B, C", "A, C, D", "B, D"], ans: 0,
+     exp: ["A는 watched him play(O) — 지각동사 뒤에는 동사원형이라 to play가 틀려요.", "B(boring: 영화가 지루한), C(heard me sing), D(so tired that ~ couldn't) 모두 바름."],
+     tip: "지각동사 + to부정사(A)만 함정! 나머지 셋은 바른 문장!"},
+
+    /* ---------- L7 · Let's Enjoy Festivals (가주어 it + call A B) ---------- */
+    {id: "e49", subject: "en", lv: 1, unit: "L7", badge: "윤정미 L7",
+     q: "빈칸에 알맞은 말은?\nIt is fun ___ dumplings.",
+     choices: ["to make", "make", "made", "makes"], ans: 0,
+     exp: ["가주어 It ~ 진주어 to부정사: It is fun to make dumplings.", "진주어 자리에는 to + 동사원형(to make)이 와요."],
+     tip: "It is + 형용사 + to + 동사원형! 가주어 It의 진주어 자리!"},
+    {id: "e50", subject: "en", lv: 1, unit: "L7", badge: "윤정미 L7",
+     q: "빈칸에 알맞은 말은?\nWe call this city ___ .",
+     choices: ["a museum", "be a museum", "to a museum", "is a museum"], ans: 0,
+     exp: ["call + A + B: A를 B라고 부르다.", "B 자리에는 명사(a museum)가 와요."],
+     tip: "call + A + B! 'A를 B라고 부른다' — be동사(is/be)를 넣지 않아요!"},
+    {id: "e51", subject: "en", lv: 2, unit: "L7", badge: "윤정미 L7",
+     q: "다음 문장을 가주어 it을 사용해 바르게 바꾼 것은?\nTo ride a bike is fun.",
+     choices: ["It is fun to ride a bike.", "It is fun ride a bike.", "It is to ride a bike fun.", "It fun is to ride a bike."], ans: 0,
+     exp: ["긴 주어 To ride a bike를 문장 뒤로 보내고, 빈 주어 자리에 가주어 it을 세워요.", "It is + 형용사(fun) + to부정사(to ride a bike)."],
+     tip: "It is + 형용사 + to부정사 = To부정사 + is + 형용사!"},
+    {id: "e52", subject: "en", lv: 2, unit: "L7", badge: "윤정미 L7",
+     q: "다음 중 어법상 어색한 것은?",
+     choices: ["It is hard to learn a new language.", "It is important to review every day.", "We call him a hero.", "It is fun swim in the sea."], ans: 3,
+     exp: ["가주어 It ~ 진주어 to부정사이므로 It is fun to swim in the sea가 맞아요.", "동사원형 swim만 오면 진주어 자리가 틀려요."],
+     tip: "It is fun + to부정사! 동사원형(swim)만 오면 오답!"},
+    {id: "e53", subject: "en", lv: 2, unit: "L7", badge: "윤정미 L7",
+     q: "대화의 빈칸에 알맞은 말은?\nA: What do people call this flower?\nB: They ___ it a lucky flower.",
+     choices: ["call", "are call", "call to", "say"], ans: 0,
+     exp: ["call + A(it) + B(a lucky flower) — A를 B라고 부르다.", "say는 'say A B'처럼 쓰지 않아요."],
+     tip: "'~라고 부르다'는 call + A + B! say A B(X), call to A B(X)!"},
+    {id: "e54", subject: "en", lv: 2, unit: "L7", badge: "윤정미 L7",
+     q: "다음 우리말을 바르게 영작한 것은?\n우리는 그 도시를 캔버스라고 부른다.",
+     choices: ["We call the city a canvas.", "We call the city as a canvas.", "We call to the city a canvas.", "We call the city is a canvas."], ans: 0,
+     exp: ["call + A(the city) + B(a canvas).", "as, to, is 같은 말을 끼워 넣지 않아요."],
+     tip: "call + A + B! as/to 같은 전치사 없이 바로 B를 붙여요!"},
+    {id: "e55", subject: "en", lv: 3, unit: "L7", badge: "윤정미 L7",
+     q: "다음 문장의 빈칸에 알맞은 말을 순서대로 바르게 짝지은 것은?\nIt is not easy ___ friends, so we call a good friend ___ treasure.",
+     choices: ["to make / a", "to make / to", "make / a", "making / a"], ans: 0,
+     exp: ["① It is + 형용사(easy) + to부정사(진주어) → to make friends.", "② call + A(a good friend) + B(a treasure)."],
+     tip: "① It ~ to부정사 ② call + A + B(명사 앞 a까지 챙기기)!"},
+    {id: "e56", subject: "en", lv: 3, unit: "L7", badge: "윤정미 L7",
+     q: "다음 중 어법상 바른 문장만을 옳게 고른 것은?\nA. It is fun talk with friends.\nB. They call the festival a music party.\nC. It is important to practice every day.\nD. We call to him a friend.",
+     choices: ["B, C", "A, B", "A, C", "B, D"], ans: 0,
+     exp: ["A는 It is fun to talk으로 to가 필요, D는 We call him a friend(전치사 to 없이).", "B(call + A + B)와 C(It is important to practice)는 바름."],
+     tip: "It is + 형용사 + to부정사! call + A + B(전치사 X)!"},
+
+    /* ---------- L8 · Time Travel (현재완료 + -thing + 형용사) ---------- */
+    {id: "e57", subject: "en", lv: 1, unit: "L8", badge: "윤정미 L8",
+     q: "빈칸에 알맞은 말은?\nI have ___ here for five years.",
+     choices: ["lived", "live", "living", "to live"], ans: 0,
+     exp: ["현재완료 have + 과거분사(p.p.): have lived.", "for + 기간과 함께 '계속 ~해 오고 있다'는 뜻이에요."],
+     tip: "현재완료 = have/has + p.p.! for + 기간, since + 시점과 자주 나와요!"},
+    {id: "e58", subject: "en", lv: 2, unit: "L8", badge: "윤정미 L8",
+     q: "다음 중 어법상 어색한 것은?",
+     choices: ["I have seen the movie twice.", "She has just finished her homework.", "He has gone to Jeju last week.", "We have known each other for ten years."], ans: 2,
+     exp: ["last week는 끝난 과거를 나타내므로 현재완료와 같이 쓰지 못해요.", "He went to Jeju last week가 맞아요."],
+     tip: "last week / yesterday / ago가 나오면 현재완료(X)! 과거형으로!"},
+    {id: "e59", subject: "en", lv: 2, unit: "L8", badge: "윤정미 L8",
+     q: "빈칸에 알맞은 말은?\nI want to eat something ___ .",
+     choices: ["spicy", "spicily", "spice", "spiciness"], ans: 0,
+     exp: ["something 같은 -thing 뒤에서는 형용사가 명사를 뒤에서 꾸며요.", "something spicy = 매운 것. 부사 spicily나 명사는 안 돼요."],
+     tip: "-thing + 형용사! something spicy(O) — 명사 앞에 오는 순서와 반대!"},
+    {id: "e60", subject: "en", lv: 2, unit: "L8", badge: "윤정미 L8",
+     q: "대화의 빈칸에 알맞은 말은?\nA: Have you ever ___ a dolphin?\nB: Yes, I have.",
+     choices: ["seen", "see", "saw", "seeing"], ans: 0,
+     exp: ["Have you ever + p.p.(seen) = '~해 본 적 있니?'(경험).", "saw는 과거형이라서 have 뒤에 올 수 없어요."],
+     tip: "have/has 뒤에는 언제나 p.p.! Have you ever saw(X) → seen(O)!"},
+    {id: "e61", subject: "en", lv: 2, unit: "L8", badge: "윤정미 L8",
+     q: "다음 우리말을 바르게 영작한 것은?\n나는 제주도를 가 본 적이 있다.",
+     choices: ["I have been to Jeju Island.", "I have gone to Jeju Island.", "I have went to Jeju Island.", "I was been to Jeju Island."], ans: 0,
+     exp: ["경험 '~에 가 본 적이 있다'는 have been to.", "have gone to는 '가 버렸다(지금 여기 없다)'는 뜻이에요."],
+     tip: "경험은 have been to, 가버림(결과)은 have gone to!"},
+    {id: "e62", subject: "en", lv: 3, unit: "L8", badge: "윤정미 L8",
+     q: "다음 문장의 빈칸에 알맞은 말을 순서대로 바르게 짝지은 것은?\nI have ___ something ___ in the box.",
+     choices: ["found / special", "find / special", "found / specially", "find / specially"], ans: 0,
+     exp: ["① 현재완료 have + p.p.(found).", "② something을 뒤에서 꾸미는 형용사 special(부사 specially X)."],
+     tip: "① have + p.p. ② -thing + 형용사(부사 X)!"},
+    {id: "e63", subject: "en", lv: 3, unit: "L8", badge: "윤정미 L8",
+     q: "다음 중 어법상 바른 문장만을 옳게 고른 것은?\nA. I have seen him yesterday.\nB. Is there anything wrong?\nC. She has lived here since 2020.\nD. He has bought a car last month.",
+     choices: ["B, C", "A, B", "C, D", "A, D"], ans: 0,
+     exp: ["A는 yesterday → I saw him yesterday. D는 last month → He bought a car last month.", "B(anything + 형용사 wrong)와 C(has lived + since 2020: 계속)는 바름."],
+     tip: "yesterday / last month가 있으면 현재완료(X)! since + 시점은 현재완료(O)!"},
+    {id: "e64", subject: "en", lv: 3, unit: "L8", badge: "윤정미 L8",
+     q: "다음 중 어법상 어색한 것을 모두 고른 것은?\n① I have visited Busan last summer.\n② Did you find anything interesting?\n③ She has been sick since Monday.\n④ I have went to the library.",
+     choices: ["①, ④", "①, ③", "②, ③", "②, ④"], ans: 0,
+     exp: ["① last summer → I visited Busan last summer(과거형). ④ have gone(go-went-gone)이어야 해요.", "② anything interesting(-thing + 형용사, Did + 동사원형 find)와 ③ has been + since Monday는 바름."],
+     tip: "현재완료와 last summer는 못 만나요! went가 아니라 gone!"}
+  ],
+  math: [
+    /* ---------- m1 · 유리수와 순환소수 (초 2 / 중 4 / 고 2) ---------- */
+    {id: "m01", subject: "math", lv: 1, unit: "m1", badge: "1장 유리수",
+     q: "3/8를 소수로 나타낸 것은?",
+     choices: ["0.375", "0.38", "0.325", "0.37"], ans: 0,
+     exp: ["3 ÷ 8을 직접 계산하면 0.375예요.", "분모 8 = 2×2×2로 소인수가 2뿐이라 유한소수로 끝나요."],
+     tip: "분모의 소인수가 2와 5뿐이면 유한소수! 3/8 = 0.375"},
+    {id: "m02", subject: "math", lv: 1, unit: "m1", badge: "1장 유리수",
+     q: "다음 중 순환소수인 것은?",
+     choices: ["3/4", "1/3", "2/5", "7/8"], ans: 1,
+     exp: ["1/3 = 0.333…으로 3이 끝없이 반복돼요 → 순환소수.", "3/4=0.75, 2/5=0.4, 7/8=0.875는 모두 유한소수예요."],
+     tip: "분모의 소인수가 2와 5뿐이면 유한소수, 3·7 등이 남으면 순환소수!"},
+    {id: "m03", subject: "math", lv: 2, unit: "m1", badge: "1장 유리수",
+     q: "다음 중 유한소수로 나타낼 수 있는 분수는?",
+     choices: ["7/12", "5/14", "9/24", "4/15"], ans: 2,
+     exp: ["9/24를 약분하면 3/8이고, 분모 8 = 2³이라 소인수가 2뿐 → 유한소수(0.375).", "7/12(12=2²×3), 5/14(2×7), 4/15(3×5)는 약분해도 3이나 7이 남아 순환소수예요."],
+     tip: "유한소수 판별은 '약분 먼저'! 약분 후 분모의 소인수가 2와 5뿐이어야 해요."},
+    {id: "m04", subject: "math", lv: 2, unit: "m1", badge: "1장 유리수",
+     q: "0.555…를 분수로 나타내면?",
+     choices: ["5/9", "4/9", "5/11", "1/2"], ans: 0,
+     exp: ["x = 0.555…라 하면 10x = 5.555…", "10x − x = 5 → 9x = 5 → x = 5/9."],
+     tip: "순환마디 한 자리면 분모는 9! 0.555… = 5/9"},
+    {id: "m05", subject: "math", lv: 2, unit: "m1", badge: "1장 유리수",
+     q: "0.272727…을 기약분수로 나타내면?",
+     choices: ["3/11", "27/100", "3/10", "27/90"], ans: 0,
+     exp: ["x = 0.2727…이라 하면 100x = 27.2727…", "99x = 27 → x = 27/99 = 3/11 (약분!)."],
+     tip: "순환마디 두 자리면 분모는 99! 마지막에 약분까지(27/99 = 3/11)."},
+    {id: "m06", subject: "math", lv: 2, unit: "m1", badge: "1장 유리수",
+     q: "분수 a/12가 유한소수가 되도록 하는 한 자리 자연수 a는 모두 몇 개인가?",
+     choices: ["3개", "2개", "4개", "5개"], ans: 0,
+     exp: ["12 = 2² × 3이므로, 약분으로 분모의 3을 없애려면 a가 3의 배수여야 해요.", "한 자리 자연수 중 3의 배수는 3, 6, 9 → 3개 (3/12=1/4, 6/12=1/2, 9/12=3/4)."],
+     tip: "분모의 3을 '약분'으로 지우려면 분자가 3의 배수! a = 3, 6, 9"},
+    {id: "m07", subject: "math", lv: 3, unit: "m1", badge: "1장 유리수",
+     q: "0.454545… − 0.333…을 기약분수로 나타내면?",
+     choices: ["4/33", "5/33", "1/11", "7/33"], ans: 0,
+     exp: ["0.4545… = 45/99 = 5/11, 0.333… = 3/9 = 1/3.", "5/11 − 1/3 = 15/33 − 11/33 = 4/33."],
+     tip: "각각 분수로 바꾼 뒤 통분! 45/99는 먼저 5/11로 약분해요."},
+    {id: "m08", subject: "math", lv: 3, unit: "m1", badge: "1장 유리수",
+     q: "0.292929… + 0.333…을 기약분수로 나타내면?",
+     choices: ["62/99", "61/99", "65/99", "20/33"], ans: 0,
+     exp: ["0.2929… = 29/99, 0.333… = 1/3 = 33/99.", "29/99 + 33/99 = 62/99 (62와 99는 서로소라 더 약분 안 돼요)."],
+     tip: "순환마디 자릿수만큼 9를 붙인 분모(2자리→99)! 29/99 + 33/99 = 62/99"},
+
+    /* ---------- m2 · 지수법칙과 식의 계산 (초 1 / 중 4 / 고 3) ---------- */
+    {id: "m09", subject: "math", lv: 1, unit: "m2", badge: "2장 지수법칙",
+     q: "x³ · x⁴을 간단히 하면?",
+     choices: ["x⁷", "x¹²", "x¹", "2x⁷"], ans: 0,
+     exp: ["같은 밑의 곱셈은 지수를 더해요: a^m · a^n = a^(m+n).", "x³ · x⁴ = x^(3+4) = x⁷."],
+     tip: "곱셈은 지수 '덧셈'! (x³)⁴처럼 괄호 밖 지수와는 구별!"},
+    {id: "m10", subject: "math", lv: 2, unit: "m2", badge: "2장 지수법칙",
+     q: "(x²)³ ÷ x⁴을 간단히 하면?",
+     choices: ["x²", "x⁵", "x⁶", "x¹⁰"], ans: 0,
+     exp: ["(x²)³ = x^(2×3) = x⁶ (거듭제곱의 거듭제곱은 지수 곱셈).", "x⁶ ÷ x⁴ = x^(6−4) = x²."],
+     tip: "거듭제곱의 거듭제곱은 지수 '곱셈', 나눗셈은 지수 '뺄셈'!"},
+    {id: "m11", subject: "math", lv: 2, unit: "m2", badge: "2장 지수법칙",
+     q: "(−2x²y)³을 간단히 하면?",
+     choices: ["−8x⁶y³", "−6x⁶y³", "8x⁶y³", "−8x⁵y³"], ans: 0,
+     exp: ["(−2)³ = −8 (음수의 홀수 거듭제곱은 음수), (x²)³ = x⁶, y³.", "→ −8x⁶y³."],
+     tip: "음수의 홀수 거듭제곱은 음수! 계수 −2까지 꼭 세제곱(−8)!"},
+    {id: "m12", subject: "math", lv: 2, unit: "m2", badge: "2장 지수법칙",
+     q: "(2x)³ ÷ 4x²을 간단히 하면?",
+     choices: ["2x", "2x²", "4x", "2x⁵"], ans: 0,
+     exp: ["(2x)³ = 2³x³ = 8x³.", "8x³ ÷ 4x² = 2x."],
+     tip: "(2x)³은 2³x³ = 8x³! 계수 2까지 세제곱하는 걸 잊지 마세요."},
+    {id: "m13", subject: "math", lv: 2, unit: "m2", badge: "2장 지수법칙",
+     q: "3(2x − y) − 2(x − 3y)를 간단히 하면?",
+     choices: ["4x + 3y", "4x − 9y", "8x + 3y", "4x − 3y"], ans: 0,
+     exp: ["3(2x − y) = 6x − 3y, −2(x − 3y) = −2x + 6y.", "6x − 2x = 4x, −3y + 6y = 3y → 4x + 3y."],
+     tip: "빼기 기호 뒤 괄호는 두 항의 부호를 모두 바꿔 분배: −2(x − 3y) = −2x + 6y!"},
+    {id: "m14", subject: "math", lv: 3, unit: "m2", badge: "2장 지수법칙",
+     q: "(−3ab²)² × 2a³b ÷ 6a²b⁴을 간단히 하면?",
+     choices: ["3a³b", "3a²b", "3a³b⁵", "6a³b"], ans: 0,
+     exp: ["(−3ab²)² = 9a²b⁴ → × 2a³b = 18a⁵b⁵.", "18a⁵b⁵ ÷ 6a²b⁴ = 3a³b."],
+     tip: "부호·계수·a·b를 따로따로 지수법칙으로 정리! 지수 덧셈 → 뺄셈 순서."},
+    {id: "m15", subject: "math", lv: 3, unit: "m2", badge: "2장 지수법칙",
+     q: "x = 2, y = −1일 때, (2x²y)³ ÷ (−4x³y²)의 값은?",
+     choices: ["16", "−16", "8", "4"], ans: 0,
+     exp: ["먼저 간단히: (2x²y)³ = 8x⁶y³ → ÷ (−4x³y²) = −2x³y.", "x = 2, y = −1 대입 → −2 × 2³ × (−1) = 16."],
+     tip: "대입 전에 '먼저 간단히'! 음수 y의 홀수 거듭제곱 부호를 확인!"},
+    {id: "m16", subject: "math", lv: 3, unit: "m2", badge: "2장 지수법칙",
+     q: "2³ × 4² = 2^x일 때, x의 값은?",
+     choices: ["7", "5", "6", "12"], ans: 0,
+     exp: ["밑을 2로 통일: 4² = (2²)² = 2⁴.", "2³ × 2⁴ = 2^(3+4) = 2⁷ → x = 7."],
+     tip: "밑을 2로 통일! 4²을 2⁴로 바꾸는 게 핵심(8로 착각하면 함정)!"},
+
+    /* ---------- m3 · 일차부등식 (초 2 / 중 4 / 고 2) ---------- */
+    {id: "m17", subject: "math", lv: 1, unit: "m3", badge: "3장 일차부등식",
+     q: "부등식 x + 3 > 7을 만족하는 x의 값은?",
+     choices: ["5", "4", "3", "1"], ans: 0,
+     exp: ["양변에서 3을 빼면 x > 4.", "4보다 큰 값은 5뿐이에요 (4는 '>'에 포함되지 않아요)."],
+     tip: "x > 4에서 4는 포함 X! 부등호에 등호가 없으면 경계값은 빼요."},
+    {id: "m18", subject: "math", lv: 1, unit: "m3", badge: "3장 일차부등식",
+     q: "일차부등식 2x − 1 < 5의 해는?",
+     choices: ["x < 3", "x > 3", "x < 2", "x > 2"], ans: 0,
+     exp: ["2x < 6 → 양변을 2로 나누면 x < 3.", "양수로 나누면 부등호 방향은 그대로예요."],
+     tip: "양수로 나눌 때는 부등호 방향 그대로! (음수로 나눌 때만 뒤집기)"},
+    {id: "m19", subject: "math", lv: 2, unit: "m3", badge: "3장 일차부등식",
+     q: "부등식 −2x ≥ 6의 해는?",
+     choices: ["x ≤ −3", "x ≥ −3", "x ≤ 3", "x ≥ 3"], ans: 0,
+     exp: ["양변을 −2로 나누면 부등호 방향이 뒤집혀요.", "x ≤ −3 (예: x = −4 → −2×(−4)=8 ≥ 6 참)."],
+     tip: "음수로 나누면 부등호 '뒤집기'! −2x ≥ 6 → x ≤ −3"},
+    {id: "m20", subject: "math", lv: 2, unit: "m3", badge: "3장 일차부등식",
+     q: "부등식 3x + 2 ≤ x + 8의 해는?",
+     choices: ["x ≤ 3", "x ≥ 3", "x ≤ 2", "x ≥ 2"], ans: 0,
+     exp: ["x를 왼쪽으로, 숫자를 오른쪽으로: 3x − x ≤ 8 − 2.", "2x ≤ 6 → x ≤ 3."],
+     tip: "항을 옮기면 부호가 바뀜! 3x − x ≤ 8 − 2 → 2x ≤ 6 → x ≤ 3."},
+    {id: "m21", subject: "math", lv: 2, unit: "m3", badge: "3장 일차부등식",
+     q: "부등식 5 − 2x > 1을 만족하는 가장 큰 정수 x는?",
+     choices: ["1", "2", "0", "3"], ans: 0,
+     exp: ["5 − 2x > 1 → −2x > −4 → x < 2 (음수로 나눠서 방향 뒤집힘).", "2보다 작은 가장 큰 정수는 1 (2는 포함되지 않아요)."],
+     tip: "x < 2에서 '가장 큰 정수'는 2가 아니라 1! 경계값 포함 여부 확인!"},
+    {id: "m22", subject: "math", lv: 2, unit: "m3", badge: "3장 일차부등식",
+     q: "어떤 수 x의 2배에서 5를 뺀 수가 x보다 크지 않다. 이를 부등식으로 나타낸 것은?",
+     choices: ["2x − 5 ≤ x", "2x − 5 < x", "2x − 5 ≥ x", "2x + 5 ≤ x"], ans: 0,
+     exp: ["'~보다 크지 않다' = '작거나 같다(≤)'.", "'x의 2배에서 5를 뺀 수' = 2x − 5 → 2x − 5 ≤ x. (풀면 x ≤ 5)"],
+     tip: "'~보다 크지 않다' = ≤, '~보다 작지 않다' = ≥! 등호가 들어가는 걸 놓치지 않기."},
+    {id: "m23", subject: "math", lv: 3, unit: "m3", badge: "3장 일차부등식",
+     q: "부등식 −3(x − 2) > 2x + 4를 만족하는 가장 큰 정수 x는?",
+     choices: ["0", "1", "−1", "2"], ans: 0,
+     exp: ["−3x + 6 > 2x + 4 → −5x > −2.", "음수로 나누면 부등호 뒤집힘: x < 2/5 (=0.4) → 가장 큰 정수는 0."],
+     tip: "−5x > −2에서 −5로 나누면 x < 2/5! 0 < 0.4라 0이 포함, 1은 제외!"},
+    {id: "m24", subject: "math", lv: 3, unit: "m3", badge: "3장 일차부등식",
+     q: "한 변의 길이가 (x + 3)cm인 정사각형의 둘레가 40cm보다 작을 때, x의 값이 될 수 있는 것은?",
+     choices: ["6", "7", "8", "9"], ans: 0,
+     exp: ["둘레 = 4(x + 3) < 40 → x + 3 < 10 → x < 7.", "7 미만인 값은 6뿐이에요 (x = 7이면 둘레가 40cm라서 '작다'에 안 맞아요)."],
+     tip: "'보다 작다'는 경계 7을 포함하지 않아요! x = 7 → 둘레 40cm(X)."},
+
+    /* ---------- m4 · 연립방정식 (초 2 / 중 4 / 고 2) ---------- */
+    {id: "m25", subject: "math", lv: 1, unit: "m4", badge: "4장 연립방정식",
+     q: "연립방정식 x + y = 5, x − y = 1의 해에서 x의 값은?",
+     choices: ["3", "2", "4", "1"], ans: 0,
+     exp: ["두 식을 변끼리 더하면 2x = 6 → x = 3.", "y = 5 − 3 = 2라서 해는 x = 3, y = 2."],
+     tip: "x의 부호가 +, −로 반대면 '더해서' 소거! 2x = 6."},
+    {id: "m26", subject: "math", lv: 1, unit: "m4", badge: "4장 연립방정식",
+     q: "x = 2, y = 3이 다음 중 어느 방정식의 해인가?",
+     choices: ["2x + y = 7", "x + y = 6", "3x − y = 4", "x − y = 1"], ans: 0,
+     exp: ["x = 2, y = 3을 대입: 2×2 + 3 = 7 → 참!", "x + y = 5(6 아님), 3x − y = 3(4 아님), x − y = −1(1 아님)."],
+     tip: "해는 '대입해서 참이 되는지' 확인! 2x + y = 7에 2, 3을 넣으면 7."},
+    {id: "m27", subject: "math", lv: 2, unit: "m4", badge: "4장 연립방정식",
+     q: "연립방정식 2x + y = 7, x − y = 2의 해는?",
+     choices: ["x = 3, y = 1", "x = 2, y = 3", "x = 1, y = 5", "x = 3, y = 2"], ans: 0,
+     exp: ["두 식을 더하면 3x = 9 → x = 3.", "x − y = 2에 x = 3 대입 → y = 1."],
+     tip: "한 문자를 소거한 뒤 남은 문자도 꼭 구해서 두 식에 대입 확인!"},
+    {id: "m28", subject: "math", lv: 2, unit: "m4", badge: "4장 연립방정식",
+     q: "연립방정식 x + 2y = 8, 2x − y = 1의 해는?",
+     choices: ["x = 2, y = 3", "x = 3, y = 2", "x = 1, y = 3", "x = 2, y = 2"], ans: 0,
+     exp: ["대입법: x = 8 − 2y를 2x − y = 1에 넣으면 2(8 − 2y) − y = 1.", "16 − 5y = 1 → y = 3, x = 8 − 6 = 2."],
+     tip: "대입법은 한 식을 'x =' 꼴로 고친 뒤 다른 식에! 16 − 5y = 1."},
+    {id: "m29", subject: "math", lv: 2, unit: "m4", badge: "4장 연립방정식",
+     q: "두 직선 y = 2x + 1과 y = −x + 7이 만나는 점의 좌표는?",
+     choices: ["(2, 5)", "(2, 3)", "(3, 7)", "(1, 3)"], ans: 0,
+     exp: ["교점은 두 식을 연립: 2x + 1 = −x + 7 → 3x = 6 → x = 2.", "y = 2×2 + 1 = 5 → (2, 5)."],
+     tip: "직선의 교점 = 연립방정식의 해! x를 구한 뒤 y도 대입해서 확인."},
+    {id: "m30", subject: "math", lv: 2, unit: "m4", badge: "4장 연립방정식",
+     q: "x = 1, y = −2가 연립방정식 ax + y = −1, 3x + by = −1의 해일 때, a + b의 값은?",
+     choices: ["3", "1", "2", "5"], ans: 0,
+     exp: ["ax + y = −1에 대입: a − 2 = −1 → a = 1.", "3x + by = −1에 대입: 3 − 2b = −1 → b = 2 → a + b = 3."],
+     tip: "미지수 a, b가 있어도 x = 1, y = −2를 각 식에 대입하면 바로 풀려요!"},
+    {id: "m31", subject: "math", lv: 3, unit: "m4", badge: "4장 연립방정식",
+     q: "연립방정식 2x + 3y = 6, 4x + ay = 12가 해를 무수히 많이 가질 때, a의 값은?",
+     choices: ["6", "3", "12", "2"], ans: 0,
+     exp: ["해가 무수히 많으려면 두 식이 같은 직선(일치)이어야 해요.", "2x + 3y = 6의 양변을 2배 하면 4x + 6y = 12 → a = 6."],
+     tip: "해가 무수히 많다 = 계수의 비가 모두 같다(일치)! 4/2 = a/3 → a = 6."},
+    {id: "m32", subject: "math", lv: 3, unit: "m4", badge: "4장 연립방정식",
+     q: "어른 1명과 어린이 1명의 입장료 합계는 15,000원이고, 어른 2명과 어린이 3명의 입장료 합계는 39,000원이다. 어른 1명의 입장료는?",
+     choices: ["6,000원", "9,000원", "7,000원", "8,000원"], ans: 0,
+     exp: ["어른 a, 어린이 c라 하면 a + c = 15000 ①, 2a + 3c = 39000 ②.", "①×2: 2a + 2c = 30000 → ② − ①×2: c = 9000 → a = 15000 − 9000 = 6000."],
+     tip: "①을 2배 해서 빼면 어린이(c)가 먼저! 구하는 건 '어른' 입장료 a!"},
+
+    /* ---------- m5 · 일차함수와 그래프 (초 1 / 중 4 / 고 3) ---------- */
+    {id: "m33", subject: "math", lv: 1, unit: "m5", badge: "5장 일차함수",
+     q: "일차함수 y = 3x + 2의 y절편은?",
+     choices: ["2", "3", "−2", "2/3"], ans: 0,
+     exp: ["y절편은 x = 0일 때의 y값이에요.", "x = 0을 넣으면 y = 2 → 점 (0, 2)에서 y축과 만나요."],
+     tip: "y절편은 (0, b)! x절편(−b/a, 0)과 헷갈리지 않기."},
+    {id: "m34", subject: "math", lv: 2, unit: "m5", badge: "5장 일차함수",
+     q: "x절편이 2이고 y절편이 −4인 일차함수의 식은?",
+     choices: ["y = 2x − 4", "y = 2x + 4", "y = −2x − 4", "y = 4x − 2"], ans: 0,
+     exp: ["y절편이 −4이므로 y = ax − 4.", "x = 2일 때 y = 0 → 0 = 2a − 4 → a = 2 → y = 2x − 4."],
+     tip: "y절편으로 b를 먼저, x절편으로 a를 구해요! x절편 2 → x=2, y=0 대입."},
+    {id: "m35", subject: "math", lv: 2, unit: "m5", badge: "5장 일차함수",
+     q: "두 점 (1, 3), (3, 7)을 지나는 직선의 기울기는?",
+     choices: ["2", "4", "1/2", "−2"], ans: 0,
+     exp: ["기울기 = (y의 증가량) ÷ (x의 증가량).", "(7 − 3) ÷ (3 − 1) = 4 ÷ 2 = 2."],
+     tip: "기울기는 y 증가량이 위(분자)! x 증가량이 분자면 함정!"},
+    {id: "m36", subject: "math", lv: 2, unit: "m5", badge: "5장 일차함수",
+     q: "직선 y = ax + 3이 점 (2, 7)을 지날 때, a의 값은?",
+     choices: ["2", "3", "5", "1"], ans: 0,
+     exp: ["점 (2, 7)을 식에 대입: 7 = 2a + 3.", "2a = 4 → a = 2."],
+     tip: "점이 그래프 위에 있으면 '대입해서 등식 성립'! 7 = 2a + 3."},
+    {id: "m37", subject: "math", lv: 2, unit: "m5", badge: "5장 일차함수",
+     q: "일차함수 y = −2x + 4의 그래프가 x축과 만나는 점의 x좌표는?",
+     choices: ["2", "−2", "4", "1/2"], ans: 0,
+     exp: ["x축과 만나는 점은 y = 0인 점이에요.", "−2x + 4 = 0 → −2x = −4 → x = 2 (점 (2, 0))."],
+     tip: "x축 교점은 y = 0을 대입! y절편(0, 4)과 헷갈리지 않기."},
+    {id: "m38", subject: "math", lv: 3, unit: "m5", badge: "5장 일차함수",
+     q: "직선 y = 2x + 1과 평행하고 점 (1, 5)를 지나는 직선의 식은?",
+     choices: ["y = 2x + 3", "y = 2x + 5", "y = −2x + 3", "y = 2x − 3"], ans: 0,
+     exp: ["평행 → 기울기 a = 2 그대로 → y = 2x + b.", "(1, 5) 대입: 5 = 2×1 + b → b = 3 → y = 2x + 3."],
+     tip: "평행한 두 직선은 기울기 a만 같고 b는 달라요! (1, 5) 대입으로 b 구하기."},
+    {id: "m39", subject: "math", lv: 3, unit: "m5", badge: "5장 일차함수",
+     q: "일차함수 y = −3x + 6의 그래프가 지나지 않는 사분면은?",
+     choices: ["제3사분면", "제1사분면", "제2사분면", "제4사분면"], ans: 0,
+     exp: ["a = −3 < 0 → 오른쪽 아래로 내려가는 직선.", "y절편 6 → (0, 6), x절편 2 → (2, 0)을 지나므로 제1·2·4사분면을 지나고 제3사분면은 지나지 않아요."],
+     tip: "a < 0, b > 0인 직선은 제3사분면을 지나지 않아요! 두 절편을 찍어 보면 끝."},
+    {id: "m40", subject: "math", lv: 3, unit: "m5", badge: "5장 일차함수",
+     q: "일차함수 y = ax + b의 그래프가 두 점 (0, −2), (2, 0)을 지날 때, a × b의 값은?",
+     choices: ["−2", "2", "−4", "1"], ans: 0,
+     exp: ["점 (0, −2)가 y절편 → b = −2.", "(2, 0) 대입: 0 = 2a − 2 → a = 1 → a × b = 1 × (−2) = −2."],
+     tip: "(0, b)가 보이면 b는 바로 −2! 남은 점으로 a를 구해 곱해요."},
+
+    /* ---------- m6 · 삼각형의 성질 (초 2 / 중 4 / 고 2) ---------- */
+    {id: "m41", subject: "math", lv: 1, unit: "m6", badge: "6장 삼각형",
+     q: "이등변삼각형에서 꼭지각이 40°일 때, 한 밑각의 크기는?",
+     choices: ["70°", "40°", "140°", "100°"], ans: 0,
+     exp: ["이등변삼각형의 두 밑각은 크기가 같아요.", "(180° − 40°) ÷ 2 = 70°."],
+     tip: "밑각 = (180° − 꼭지각) ÷ 2! 두 밑각은 항상 같아요."},
+    {id: "m42", subject: "math", lv: 1, unit: "m6", badge: "6장 삼각형",
+     q: "삼각형의 세 내각의 크기의 합은?",
+     choices: ["180°", "360°", "90°", "270°"], ans: 0,
+     exp: ["삼각형의 세 내각의 합은 항상 180°예요.", "사각형은 360° — 삼각형 2개로 나뉘니까요(180°×2)."],
+     tip: "삼각형 내각의 합 180°, 사각형은 360°! (n각형 = (n − 2) × 180°)"},
+    {id: "m43", subject: "math", lv: 2, unit: "m6", badge: "6장 삼각형",
+     q: "이등변삼각형에서 꼭지각의 이등분선은 밑변을 어떻게 나누는가?",
+     choices: ["수직이등분한다", "그냥 이등분만 한다", "2 : 1로 나눈다", "나누지 않는다"], ans: 0,
+     exp: ["이등변삼각형의 꼭지각 이등분선은 밑변과 수직으로 만나며 밑변을 반으로 나눠요.", "즉 꼭지각의 이등분선 = 밑변의 수직이등분선."],
+     tip: "'수직이등분'! 직각이면서 반으로 나눠요."},
+    {id: "m44", subject: "math", lv: 2, unit: "m6", badge: "6장 삼각형",
+     q: "삼각형의 외심에서 세 꼭짓점에 이르는 거리는?",
+     choices: ["모두 같다", "꼭짓점마다 다르다", "두 개만 같다", "0이다"], ans: 0,
+     exp: ["외심은 세 꼭짓점에서 같은 거리(외접원의 반지름)에 있는 점이에요.", "그래서 OA = OB = OC가 돼요."],
+     tip: "외심 = 외접원의 중심 = 꼭짓점까지 거리 같음!"},
+    {id: "m45", subject: "math", lv: 2, unit: "m6", badge: "6장 삼각형",
+     q: "직각삼각형의 외심은 어디에 있는가?",
+     choices: ["빗변의 중점", "직각인 꼭짓점", "삼각형 내부의 임의의 점", "꼭지각 이등분선 위"], ans: 0,
+     exp: ["직각삼각형의 외심은 빗변의 중점에 있어요.", "그래서 빗변이 외접원의 지름이 되고, 빗변의 절반이 외접원의 반지름이에요."],
+     tip: "직각삼각형 외심 = 빗변의 중점! 빗변 = 외접원의 지름."},
+    {id: "m46", subject: "math", lv: 2, unit: "m6", badge: "6장 삼각형",
+     q: "삼각형의 내심에서 세 변에 이르는 거리는?",
+     choices: ["모두 같다", "변마다 다르다", "1 : 2이다", "2 : 1이다"], ans: 0,
+     exp: ["내심은 세 변에서 같은 거리(내접원의 반지름)에 있는 점이에요.", "세 변에 내린 수선의 길이가 모두 같아요."],
+     tip: "내심 = 내접원의 중심 = 변까지 수선의 길이 같음! 각의 이등분선의 교점."},
+    {id: "m47", subject: "math", lv: 3, unit: "m6", badge: "6장 삼각형",
+     q: "△ABC에서 ∠B = 60°, ∠C = 40°이고 내심을 I라 할 때, ∠BIC의 크기는?",
+     choices: ["130°", "110°", "100°", "140°"], ans: 0,
+     exp: ["∠A = 180° − 60° − 40° = 80°.", "∠BIC = 90° + ∠A/2 = 90° + 40° = 130° (또는 180° − (∠B/2 + ∠C/2) = 180° − 50° = 130°)."],
+     tip: "내심: ∠BIC = 90° + ∠A/2! ∠A는 내심 I와 마주 보는 꼭지각."},
+    {id: "m48", subject: "math", lv: 3, unit: "m6", badge: "6장 삼각형",
+     q: "△ABC에서 ∠A = 50°이고 O가 외심일 때, ∠BOC의 크기는?",
+     choices: ["100°", "50°", "25°", "80°"], ans: 0,
+     exp: ["외심 O에서 ∠BOC는 호 BC에 대한 중심각이에요.", "중심각 = 원주각의 2배 → ∠BOC = 2 × ∠A = 2 × 50° = 100°."],
+     tip: "외심: ∠BOC = 2∠A! (내심 ∠BIC = 90° + ∠A/2와 구별!)"},
+
+    /* ---------- m7 · 사각형의 성질 (초 2 / 중 4 / 고 2) ---------- */
+    {id: "m49", subject: "math", lv: 1, unit: "m7", badge: "7장 사각형",
+     q: "평행사변형에서 두 대각선은 서로 어떻게 되는가?",
+     choices: ["서로 이등분한다", "길이가 같다", "수직으로 만난다", "아무 관계 없다"], ans: 0,
+     exp: ["평행사변형의 두 대각선은 서로의 중점에서 만나요(서로 이등분).", "길이가 같음은 직사각형, 수직은 마름모의 성질이에요."],
+     tip: "평행사변형: 대각선 '서로 이등분' / 직사각형: '길이 같음' / 마름모: '수직'!"},
+    {id: "m50", subject: "math", lv: 1, unit: "m7", badge: "7장 사각형",
+     q: "두 쌍의 대변이 각각 평행한 사각형은?",
+     choices: ["평행사변형", "사다리꼴", "등변사다리꼴", "임의의 사각형"], ans: 0,
+     exp: ["두 쌍의 대변이 각각 평행한 사각형이 평행사변형이에요.", "한 쌍만 평행하면 사다리꼴이에요."],
+     tip: "'두 쌍'이 각각 평행이면 평행사변형! 한 쌍만 평행하면 사다리꼴."},
+    {id: "m51", subject: "math", lv: 2, unit: "m7", badge: "7장 사각형",
+     q: "평행사변형 ABCD에서 ∠A = 70°일 때, ∠B의 크기는?",
+     choices: ["110°", "70°", "140°", "90°"], ans: 0,
+     exp: ["평행사변형은 이웃한 두 내각의 합이 180°예요.", "∠B = 180° − 70° = 110°."],
+     tip: "평행사변형 '이웃한 각'은 합 180°, '마주 보는 각'은 크기가 같음!"},
+    {id: "m52", subject: "math", lv: 2, unit: "m7", badge: "7장 사각형",
+     q: "직사각형의 두 대각선의 성질은?",
+     choices: ["길이가 같고 서로 이등분한다", "수직으로 만난다", "길이가 다르다", "서로 이등분하지 않는다"], ans: 0,
+     exp: ["직사각형은 평행사변형이므로 대각선이 서로 이등분해요.", "여기에 대각선의 길이가 같다는 성질이 더해져요."],
+     tip: "직사각형 대각선: 길이 같음 + 서로 이등분! (수직은 마름모의 성질)"},
+    {id: "m53", subject: "math", lv: 2, unit: "m7", badge: "7장 사각형",
+     q: "마름모의 두 대각선의 성질은?",
+     choices: ["수직이등분한다", "길이가 같다", "서로 평행하다", "서로 이등분하지 않는다"], ans: 0,
+     exp: ["마름모의 대각선은 서로 수직으로 만나며 서로를 이등분해요.", "대각선의 길이가 같다는 보장은 없어요(정사각형만 해당)."],
+     tip: "마름모: 대각선 '수직이등분'! 직사각형의 '길이 같음'과 구별!"},
+    {id: "m54", subject: "math", lv: 2, unit: "m7", badge: "7장 사각형",
+     q: "평행사변형 ABCD에서 ∠A : ∠B = 2 : 3일 때, ∠A의 크기는?",
+     choices: ["72°", "108°", "90°", "60°"], ans: 0,
+     exp: ["이웃한 내각 ∠A + ∠B = 180°.", "비 2 : 3 → 2k + 3k = 5k = 180° → k = 36° → ∠A = 2k = 72°."],
+     tip: "평행사변형 이웃한 내각의 합 180°를 비례식으로! 5k = 180° → k = 36°."},
+    {id: "m55", subject: "math", lv: 3, unit: "m7", badge: "7장 사각형",
+     q: "평행사변형 ABCD에서 대각선의 교점을 O라 할 때, 항상 참인 것만을 옳게 고른 것은?\nA. OA = OC\nB. OB = OD\nC. ∠AOB = 90°\nD. AC = BD",
+     choices: ["A, B", "A, B, C", "A, B, D", "A, C, D"], ans: 0,
+     exp: ["평행사변형의 대각선은 서로 이등분 → OA = OC, OB = OD (A, B).", "수직(C)은 마름모, 길이 같음(D)은 직사각형에서만 항상 성립해요."],
+     tip: "'항상' 참인지 묻는 문제! 직각·길이는 특별한 사각형(마름모·직사각형)에서만!"},
+    {id: "m56", subject: "math", lv: 3, unit: "m7", badge: "7장 사각형",
+     q: "평행사변형 ABCD에서 AB = 8cm, BC = 10cm이고 ∠A의 이등분선이 BC와 만나는 점을 E라 할 때, BE의 길이는?",
+     choices: ["8cm", "10cm", "5cm", "4cm"], ans: 0,
+     exp: ["∠BAE = ∠EAD(이등분)이고, AD ∥ BC라서 ∠EAD = ∠AEB(엇각).", "→ ∠BAE = ∠AEB라서 △ABE는 이등변삼각형 → BE = AB = 8cm."],
+     tip: "평행사변형 + 각의 이등분선 → 생기는 삼각형은 이등변삼각형!"},
+
+    /* ---------- m8 · 경우의 수와 확률 기초 (초 1 / 중 4 / 고 3) ---------- */
+    {id: "m57", subject: "math", lv: 1, unit: "m8", badge: "8장 경우의 수·확률",
+     q: "동전 1개를 던질 때 앞면이 나올 확률은?",
+     choices: ["1/2", "1", "1/3", "1/4"], ans: 0,
+     exp: ["모든 경우의 수 2(앞면, 뒷면) 중 앞면이 나오는 경우 1.", "확률 = 1 ÷ 2 = 1/2."],
+     tip: "확률 = (그 사건의 경우의 수) ÷ (모든 경우의 수)!"},
+    {id: "m58", subject: "math", lv: 2, unit: "m8", badge: "8장 경우의 수·확률",
+     q: "A 지점에서 B 지점까지 가는 길이 3가지, B에서 C까지 가는 길이 2가지일 때, A에서 B를 거쳐 C까지 가는 방법의 수는?",
+     choices: ["6", "5", "9", "12"], ans: 0,
+     exp: ["A → B(3가지) 다음에 B → C(2가지)를 연이어 해요.", "곱의 법칙: 3 × 2 = 6."],
+     tip: "'거쳐서(연이어)'는 곱의 법칙, '또는(택일)'은 합의 법칙!"},
+    {id: "m59", subject: "math", lv: 2, unit: "m8", badge: "8장 경우의 수·확률",
+     q: "주사위 1개를 던질 때, 짝수 또는 5의 눈이 나오는 경우의 수는?",
+     choices: ["4", "3", "5", "6"], ans: 0,
+     exp: ["짝수 눈: 2, 4, 6 → 3가지. 5의 눈: 5 → 1가지.", "겹치는 경우가 없으니 합의 법칙: 3 + 1 = 4."],
+     tip: "'또는'으로 나뉘는 경우는 합의 법칙! 겹치는 경우가 있으면 빼 줘요."},
+    {id: "m60", subject: "math", lv: 2, unit: "m8", badge: "8장 경우의 수·확률",
+     q: "주사위 1개를 던질 때 4 이하의 눈이 나올 확률은?",
+     choices: ["2/3", "1/3", "1/2", "3/4"], ans: 0,
+     exp: ["4 이하의 눈: 1, 2, 3, 4 → 4가지. 전체 6가지.", "4/6을 약분하면 2/3."],
+     tip: "확률은 꼭 기약분수로! 4/6 → 2/3."},
+    {id: "m61", subject: "math", lv: 2, unit: "m8", badge: "8장 경우의 수·확률",
+     q: "동전 2개를 동시에 던질 때, 적어도 1개는 앞면이 나올 확률은?",
+     choices: ["3/4", "1/2", "1/4", "2/3"], ans: 0,
+     exp: ["전체 경우: (앞,앞), (앞,뒤), (뒤,앞), (뒤,뒤) → 4가지.", "여사건 '둘 다 뒷면' 확률 1/4 → 1 − 1/4 = 3/4."],
+     tip: "'적어도'가 나오면 여사건(1 − 반대 사건)이 빠르다! 1 − 1/4 = 3/4."},
+    {id: "m62", subject: "math", lv: 3, unit: "m8", badge: "8장 경우의 수·확률",
+     q: "1, 2, 3, 4의 숫자가 적힌 카드 4장을 일렬로 놓을 때, 2장의 짝수 카드가 서로 이웃하게 놓이는 경우의 수는?",
+     choices: ["12", "6", "24", "10"], ans: 0,
+     exp: ["짝수 카드 (2, 4)를 한 묶음으로 보면 '묶음, 1, 3' 3개의 나열 → 3! = 6.", "묶음 안에서 2와 4가 자리를 바꾸는 2! = 2 → 6 × 2 = 12."],
+     tip: "'이웃(붙어 있다)' 조건은 한 묶음으로! 묶음 '안'의 자리 바꿈(2!)을 잊지 않기."},
+    {id: "m63", subject: "math", lv: 3, unit: "m8", badge: "8장 경우의 수·확률",
+     q: "1부터 10까지의 자연수 중에서 하나를 뽑을 때, 뽑은 수가 3의 배수 또는 4의 배수일 확률은?",
+     choices: ["1/2", "2/5", "3/5", "1/4"], ans: 0,
+     exp: ["3의 배수: 3, 6, 9 → 3개. 4의 배수: 4, 8 → 2개.", "1~10에는 12의 배수(공배수)가 없으니 3 + 2 = 5개 → 5/10 = 1/2."],
+     tip: "두 배수의 공배수(12의 배수)가 있으면 빼 줘야 해요! 1~10에는 없음 → 5/10 = 1/2."},
+    {id: "m64", subject: "math", lv: 3, unit: "m8", badge: "8장 경우의 수·확률",
+     q: "주사위 2개를 동시에 던질 때, 두 눈의 합이 8일 확률은?",
+     choices: ["5/36", "1/6", "1/9", "7/36"], ans: 0,
+     exp: ["합이 8인 순서쌍: (2,6), (3,5), (4,4), (5,3), (6,2) → 5가지.", "전체 6 × 6 = 36가지 → 5/36."],
+     tip: "(2,6)과 (6,2)는 서로 다른 경우! 순서쌍으로 세기!"}
+  ]
+};
+
+
 /* ==========================================================================
    홈(오늘) — v4 글로벌 2단·노스크롤 홈: 3열 슬림 히어로 · 미션 스트립 · 플로우 스테퍼 코스 카드 · 3열 이어하기 타일
    ========================================================================== */
@@ -6776,6 +7634,7 @@ function renderHomeHTML() {
     hero +
     missionsHTML(getMissions()) +
     courseStartHTML() +
+    examEntryHTML() +
     tabsHTML +
     todayPanel + roadPanel + recordPanel +
     '</div>';
@@ -8378,6 +9237,7 @@ function renderGrammarHTML() {
   html += '<header class="board strip v4strip"><div class="strip-main"><p class="crumb">🏠 과외방 › 문법</p><h1>영어 문법</h1>' +
     '<p>원리로 끝내는 중2 기초 10챕터 · 완료 ' + stats.gDone + ' / ' + GRAMMAR.length + '</p></div>' +
     '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
+  html += examJumpBtnHTML('en');
   html += lessonMapHTML();
   html += '<div class="card">' +
     '<div class="pace-block" style="margin-top:0;padding-top:0">' + paceBarHTML(pct, flagPctFor('grammar', pace), fLabel, 'accent') +
@@ -8546,6 +9406,7 @@ function renderMathHTML() {
   html += '<header class="board strip v4strip"><div class="strip-main"><p class="crumb">🏠 과외방 › 수학</p><h1>수학 원리</h1>' +
     '<p>1타 강사 개념 카드 · 중2 핵심 8챕터 · 마스터 ' + stats.mDone + ' / ' + MATH.length + '</p></div>' +
     '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
+  html += examJumpBtnHTML('math');
   html += '<div class="card">' +
     '<div class="pace-block" style="margin-top:0;padding-top:0">' + paceBarHTML(pct, flagPctFor('math', pace), fLabel, 'good') +
     '<div class="pace-caption"><span>개념 마스터 <b>' + stats.mDone + '</b> / ' + MATH.length + '</span><span>' +
@@ -8981,6 +9842,9 @@ function renderNotesHTML() {
   html += '<header class="board strip v4strip"><div class="strip-main"><p class="crumb">🏠 과외방 › 복습·기록</p><h1>질문·오답 노트</h1>' +
     '<p>헷갈린 것은 적어 두면 내 것이 돼요 · 노트 ' + notes.length + '개 · 헷갈려요 단어 ' + confused.length + '개</p></div>' +
     '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
+
+  // v4.2: 기출 유형에서 틀린 문제 자동 오답노트 섹션 (1클릭 다시 풀기)
+  html += notesExamWrongHTML();
 
   // v4: 3단 대시보드(폰에서는 1열) — 새 노트 | 노트 목록(독립 스크롤) | 헷갈려요 단어(독립 스크롤)
   html += '<div class="notes-grid">';
@@ -9461,6 +10325,532 @@ const Cheer = (function () {
 })();
 
 /* ==========================================================================
+   v4.2 내신 기출 유형 도전 (영어·수학 · 초급/중급/고급) + 자동 오답노트
+   · 기본 세트(전체 섞어서) 10문제 = 초급 2 + 중급 5 + 고급 3 (20/50/30%)
+     + 오답노트에 쌓인 문항이 있으면 최대 3문제 '🔄 오답 복습'으로 자동 덧붙임(+α)
+   · 오답 → jt_wrong_exam_en / jt_wrong_exam_math (JSON 배열, 문항 id) 자동 저장
+   · 다시 맞히면 오답 목록에서 자동 졸업 + 초록 토스트 "오답 탈출! 진짜 잘했어! 🎉"
+   ========================================================================== */
+
+const EXAM_LV = {
+  1: {label: '초급', emoji: '🟢', cls: 'lv1'},
+  2: {label: '중급', emoji: '🔵', cls: 'lv2'},
+  3: {label: '고급', emoji: '🟣', cls: 'lv3'}
+};
+const EXAM_UNITS_EN = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8'];
+const EXAM_UNITS_MATH = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8'];
+const EXAM_INDEX = (function () {
+  const m = {};
+  try {
+    (EXAM_V42.en || []).concat(EXAM_V42.math || []).forEach(function (q) { m[q.id] = q; });
+  } catch (e) {}
+  return m;
+})();
+
+function examBank(subject) { return subject === 'math' ? (EXAM_V42.math || []) : (EXAM_V42.en || []); }
+function examSubjLabel(subject) { return subject === 'math' ? '📐 수학' : '🇬🇧 영어'; }
+function examUnitList(subject) { return subject === 'math' ? EXAM_UNITS_MATH : EXAM_UNITS_EN; }
+function examUnitLabel(subject, unit) {
+  if (unit === 'all') return subject === 'math' ? '전체 (m1~m8)' : '전체 (L1~L8)';
+  if (subject === 'math') {
+    const c = (typeof MATH !== 'undefined') ? MATH.find(function (x) { return x.id === unit; }) : null;
+    return c ? (c.num + '장 ' + c.title) : unit;
+  }
+  const L = (typeof CURRICULUM_META !== 'undefined' && CURRICULUM_META.lessons) ? CURRICULUM_META.lessons[unit] : null;
+  return unit + ' · ' + (L ? L.title : '');
+}
+
+/* ---------- 오답노트 저장 (기존 localStorage 키와 충돌 없음) ---------- */
+function wrongExamKey(subject) { return subject === 'math' ? 'jt_wrong_exam_math' : 'jt_wrong_exam_en'; }
+function getWrongExam(subject) {
+  try {
+    const a = JSON.parse(LS.get(wrongExamKey(subject)) || '[]');
+    if (!Array.isArray(a)) return [];
+    return a.filter(function (id) { return !!EXAM_INDEX[id]; });
+  } catch (e) { return []; }
+}
+function setWrongExam(subject, arr) { LS.set(wrongExamKey(subject), JSON.stringify(arr)); }
+function addWrongExam(q) {
+  if (!q) return false;
+  const a = getWrongExam(q.subject);
+  if (a.indexOf(q.id) >= 0) return false;
+  a.push(q.id);
+  setWrongExam(q.subject, a);
+  return true;
+}
+function removeWrongExam(q) {
+  if (!q) return false;
+  const a = getWrongExam(q.subject);
+  const b = a.filter(function (id) { return id !== q.id; });
+  if (b.length === a.length) return false;
+  setWrongExam(q.subject, b);
+  return true;
+}
+function examWrongTotal() { return getWrongExam('en').length + getWrongExam('math').length; }
+
+/* ---------- 세트 구성 (초급 20% · 중급 50% · 고급 30% + 오답 +α) ---------- */
+function examRand(seed) {
+  let s = (seed >>> 0) || 1;
+  return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+function examShuffle(arr, seed) {
+  const r = arr.slice();
+  const rnd = examRand(seed || 1);
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    const t = r[i]; r[i] = r[j]; r[j] = t;
+  }
+  return r;
+}
+function examRatioCounts(n) {
+  if (n <= 0) return {1: 0, 2: 0, 3: 0};
+  const c1 = Math.round(n * 0.2);
+  const c2 = Math.round(n * 0.5);
+  return {1: c1, 2: c2, 3: Math.max(0, n - c1 - c2)};
+}
+function examPickMixed(pool, n, seed) {
+  if (!pool.length || n <= 0) return [];
+  const target = Math.min(n, pool.length);
+  const want = examRatioCounts(target);
+  const used = {};
+  const picked = [];
+  [1, 2, 3].forEach(function (lv) {
+    const cand = examShuffle(pool.filter(function (q) { return q.lv === lv; }), (seed || 1) + lv * 977);
+    cand.slice(0, want[lv]).forEach(function (q) { if (!used[q.id]) { used[q.id] = 1; picked.push(q); } });
+  });
+  if (picked.length < target) {
+    const rest = examShuffle(pool.filter(function (q) { return !used[q.id]; }), (seed || 1) + 7919);
+    rest.forEach(function (q) { if (picked.length < target) { used[q.id] = 1; picked.push(q); } });
+  }
+  return examShuffle(picked, (seed || 1) + 31337);
+}
+function examRoundKey(subject, lv, unit, wrongOnly, seed) {
+  return [subject, lv, unit, wrongOnly ? 'w' : 'n', seed].join('|');
+}
+function buildExamRound(force) {
+  const ex = state.exam;
+  if (!ex.picks || typeof ex.picks !== 'object') ex.picks = {};
+  if (!ex.graduated || typeof ex.graduated !== 'object') ex.graduated = {};
+  const subject = ex.subject === 'math' ? 'math' : 'en';
+  const lv = ex.lv || 'all';
+  const unit = ex.unit || 'all';
+  const wrongOnly = !!ex.wrongOnly;
+  const seed = num(ex.seed, 1) || 1;
+  const key = examRoundKey(subject, lv, unit, wrongOnly, (lv === 'all' && !wrongOnly) ? seed : 0);
+  if (!force && ex.ids && ex.ids.length && ex.key === key) {
+    if (ex.idx >= ex.ids.length) ex.idx = 0;
+    if (ex.idx < 0) ex.idx = 0;
+    return;
+  }
+  const bank = examBank(subject);
+  let ids = [];
+  let reviewIds = [];
+  if (wrongOnly) {
+    const w = getWrongExam(subject);
+    ids = bank.filter(function (q) { return w.indexOf(q.id) >= 0 && (unit === 'all' || q.unit === unit); }).map(function (q) { return q.id; });
+  } else if (lv === 'all') {
+    const pool = bank.filter(function (q) { return unit === 'all' || q.unit === unit; });
+    const base = examPickMixed(pool, EXAM_V42.meta.setSize || 10, seed);
+    ids = base.map(function (q) { return q.id; });
+    // +α: 오답노트 문항을 기본 세트 뒤에 최대 alphaMax(3)문제 자동 덧붙임
+    const w = getWrongExam(subject).filter(function (id) {
+      const q = EXAM_INDEX[id];
+      return q && (unit === 'all' || q.unit === unit) && ids.indexOf(id) < 0;
+    });
+    const alpha = w.slice(-(EXAM_V42.meta.alphaMax || 3)).reverse();
+    alpha.forEach(function (id) { ids.push(id); reviewIds.push(id); });
+  } else {
+    const wantLv = num(lv, 0);
+    ids = bank.filter(function (q) { return q.lv === wantLv && (unit === 'all' || q.unit === unit); }).map(function (q) { return q.id; });
+  }
+  ex.key = key;
+  ex.ids = ids;
+  ex.reviewIds = reviewIds;
+  ex.idx = 0;
+  // 새 라운드: '틀린 문제만/노트 다시 풀기'(wrongOnly)와 +α 복습 문항은 항상 새로 풀 수 있게 이전 선택을 비운다
+  if (wrongOnly) {
+    ids.forEach(function (id) { delete ex.picks[id]; delete ex.graduated[id]; });
+  } else {
+    reviewIds.forEach(function (id) { delete ex.picks[id]; });
+  }
+}
+function examCurrent() {
+  const ex = state.exam;
+  if (!ex.ids || !ex.ids.length) return null;
+  if (ex.idx < 0) ex.idx = 0;
+  if (ex.idx >= ex.ids.length) ex.idx = ex.ids.length - 1;
+  return EXAM_INDEX[ex.ids[ex.idx]] || null;
+}
+function examSolvedCount(ex) {
+  return (ex.ids || []).filter(function (id) { const p = ex.picks ? ex.picks[id] : null; return p !== undefined && p !== null; }).length;
+}
+function examCorrectCount(ex) {
+  return (ex.ids || []).filter(function (id) {
+    const q = EXAM_INDEX[id]; const p = ex.picks ? ex.picks[id] : null;
+    return q && p !== undefined && p !== null && p === q.ans;
+  }).length;
+}
+
+/* ---------- 화면 진입 · 필터 동작 ---------- */
+function examOpen(subject) {
+  const s = subject === 'math' ? 'math' : 'en';
+  const ex = state.exam;
+  const wasDone = ex.ids && ex.ids.length && examSolvedCount(ex) === ex.ids.length;
+  ex.subject = s;
+  ex.lv = 'all'; ex.unit = 'all'; ex.wrongOnly = false; ex.idx = 0;
+  if (wasDone) ex.seed = num(ex.seed, 1) + 1;
+  ex.seed = num(ex.seed, 1) || 1;
+  buildExamRound(true);
+  state.tab = 'exam';
+  state.guide = null;
+  hideNudge();
+  render();
+  scrollPageTop();
+}
+function examExit() { switchTab('home'); }
+function examSetSubject(subject) {
+  const s = subject === 'math' ? 'math' : 'en';
+  const ex = state.exam;
+  if (ex.subject !== s) {
+    ex.subject = s; ex.unit = 'all'; ex.lv = 'all'; ex.wrongOnly = false; ex.idx = 0;
+  }
+  buildExamRound(true);
+  render();
+  scrollPageTop();
+}
+function examSetLv(v) {
+  const ex = state.exam;
+  if (v === 'wrong') {
+    ex.wrongOnly = !ex.wrongOnly;
+    if (ex.wrongOnly) ex.lv = 'all';
+  } else {
+    ex.wrongOnly = false;
+    ex.lv = ['1', '2', '3'].indexOf(String(v)) >= 0 ? String(v) : 'all';
+  }
+  ex.idx = 0;
+  buildExamRound(true);
+  render();
+  scrollPageTop();
+}
+function examSetUnit(u) {
+  const ex = state.exam;
+  const subject = ex.subject === 'math' ? 'math' : 'en';
+  const ok = u === 'all' || examUnitList(subject).indexOf(u) >= 0;
+  ex.unit = ok ? u : 'all';
+  ex.idx = 0;
+  buildExamRound(true);
+  render();
+  scrollPageTop();
+}
+function examReshuffle() {
+  const ex = state.exam;
+  ex.lv = 'all'; ex.wrongOnly = false; ex.idx = 0;
+  ex.seed = num(ex.seed, 1) + 1;
+  buildExamRound(true);
+  render();
+  scrollPageTop();
+}
+function examAll() {
+  const ex = state.exam;
+  ex.lv = 'all'; ex.unit = 'all'; ex.wrongOnly = false; ex.idx = 0;
+  buildExamRound(true);
+  render();
+  scrollPageTop();
+}
+function examRetry(id) {
+  const q = EXAM_INDEX[id];
+  if (!q) return;
+  if (state.tab !== 'exam') pushNav('노트로 돌아가기');
+  const ex = state.exam;
+  ex.subject = q.subject; ex.lv = 'all'; ex.unit = 'all'; ex.wrongOnly = true; ex.idx = 0;
+  buildExamRound(true);
+  const at = (ex.ids || []).indexOf(id);
+  if (at >= 0) ex.idx = at;
+  state.tab = 'exam';
+  state.guide = null;
+  hideNudge();
+  render();
+  scrollPageTop();
+}
+
+/* ---------- 문제 풀이 동작 ---------- */
+function examPick(ci) {
+  const q = examCurrent();
+  if (!q) return;
+  const ex = state.exam;
+  if (!ex.picks) ex.picks = {};
+  const prev = ex.picks[q.id];
+  if (prev !== undefined && prev !== null) return;
+  if (ci < 0 || ci >= q.choices.length) return;
+  ex.picks[q.id] = ci;
+  const ok = ci === q.ans;
+  LS.set('jt_exam_total', String(num(LS.get('jt_exam_total'), 0) + 1));
+  if (ok) LS.set('jt_exam_correct', String(num(LS.get('jt_exam_correct'), 0) + 1));
+  recordQuizDay(ok);
+  recordStudy();
+  const wasWrong = getWrongExam(q.subject).indexOf(q.id) >= 0;
+  if (ok) {
+    try { Sfx.correct(); } catch (e) {}
+    if (wasWrong) {
+      removeWrongExam(q);
+      if (!ex.graduated) ex.graduated = {};
+      ex.graduated[q.id] = 1;
+      cheerToast('오답 탈출! 진짜 잘했어! 🎉');
+      try { Cheer.play('perfect'); } catch (e) {}
+    } else if (q.lv === 3) {
+      try { Cheer.play('perfect'); } catch (e) {}
+    } else {
+      try { Cheer.play('mid'); } catch (e) {}
+    }
+  } else {
+    addWrongExam(q);
+    delete (ex.graduated || {})[q.id];
+    try { Sfx.wrong(); } catch (e) {}
+    toast('오답노트에 저장! 🔥 틀린 문제만에서 다시 도전!', 1900);
+    try { Cheer.play('comfort'); } catch (e) {}
+  }
+  render();
+}
+function examGo(i) {
+  const ex = state.exam;
+  const n = (ex.ids || []).length;
+  if (!n) return;
+  const ni = clamp(num(i, 0), 0, n - 1);
+  if (ni === ex.idx) { render(); return; }
+  ex.idx = ni;
+  render();
+  scrollPageTop();
+}
+function examPrev() {
+  const ex = state.exam;
+  if (ex.idx > 0) examGo(ex.idx - 1);
+}
+function examNext() {
+  const ex = state.exam;
+  const n = (ex.ids || []).length;
+  if (!n) return;
+  if (ex.idx < n - 1) { examGo(ex.idx + 1); return; }
+  const un = ex.ids.findIndex(function (id) { const p = ex.picks ? ex.picks[id] : null; return p === undefined || p === null; });
+  if (un >= 0 && un !== ex.idx) examGo(un);
+}
+function examJump(i) { examGo(num(i, 0)); }
+
+/* ---------- UI 조각 ---------- */
+function examEntryHTML() {
+  const enW = getWrongExam('en').length, mW = getWrongExam('math').length;
+  return '<section class="exam-entry card" aria-label="내신 기출 도전 — 초·중·고">' +
+    '<div class="ee-head">' +
+      '<span class="ee-ico" aria-hidden="true">🎯</span>' +
+      '<span class="ee-main"><b>내신 기출 도전 <span class="ee-lv">(초·중·고)</span></b>' +
+      '<span class="ee-sub">내신 기출 유형 · ' + esc(EXAM_V42.meta.ratioLabel) + '</span></span>' +
+    '</div>' +
+    '<div class="ee-btns">' +
+      '<button type="button" class="btn btn-sm ee-btn en" data-act="exam-open" data-subject="en" aria-label="영어 내신 기출 도전">🇬🇧 영어 기출' + (enW ? '<span class="cnt">' + enW + '</span>' : '') + '</button>' +
+      '<button type="button" class="btn btn-sm ee-btn math" data-act="exam-open" data-subject="math" aria-label="수학 내신 기출 도전">📐 수학 기출' + (mW ? '<span class="cnt">' + mW + '</span>' : '') + '</button>' +
+    '</div></section>';
+}
+function examJumpBtnHTML(subject) {
+  const isEn = subject !== 'math';
+  const w = getWrongExam(isEn ? 'en' : 'math').length;
+  return '<button type="button" class="exam-jump ' + (isEn ? 'en' : 'math') + '" data-act="exam-open" data-subject="' + (isEn ? 'en' : 'math') + '">' +
+    '<span class="ej-ico" aria-hidden="true">🎯</span>' +
+    '<span class="ej-main"><b>' + (isEn ? '영어' : '수학') + ' 내신 기출 도전 (초·중·고)</b>' +
+    '<span>' + (isEn ? '동아(윤정미) 중2 L1~L8 연계' : '중2 수학 8단원 연계') + ' · 64문항 · 초급 20% 중급 50% 고급 30% + 오답 +α' + (w ? ' · 오답 ' + w : '') + '</span></span>' +
+    '<span class="ej-go">도전 →</span></button>';
+}
+
+function examTopHTML(bank, ex, wrongTotal) {
+  const subject = ex.subject === 'math' ? 'math' : 'en';
+  const isEn = subject === 'en';
+  const lv = ex.lv || 'all';
+  const unit = ex.unit || 'all';
+  const wrongOnly = !!ex.wrongOnly;
+  const mixed = lv === 'all' && !wrongOnly;
+  const alphaN = (ex.reviewIds || []).length;
+  let h = '<div class="card exam-top">';
+  h += '<div class="seg exam-subj" role="group" aria-label="과목 선택">' +
+    '<button type="button" data-act="exam-subj" data-v="en" aria-pressed="' + (isEn) + '">🇬🇧 영어 내신 기출</button>' +
+    '<button type="button" data-act="exam-subj" data-v="math" aria-pressed="' + (!isEn) + '">📐 수학 내신 기출</button></div>';
+  h += '<div class="chiprow exam-lv-row" role="group" aria-label="난이도 필터">' +
+    '<button type="button" class="chip ex-lv-chip all" data-act="exam-lv" data-v="all" aria-pressed="' + (mixed) + '">전체(섞어서)</button>' +
+    '<button type="button" class="chip ex-lv-chip lv1" data-act="exam-lv" data-v="1" aria-pressed="' + (lv === '1' && !wrongOnly) + '">🟢 초급</button>' +
+    '<button type="button" class="chip ex-lv-chip lv2" data-act="exam-lv" data-v="2" aria-pressed="' + (lv === '2' && !wrongOnly) + '">🔵 중급</button>' +
+    '<button type="button" class="chip ex-lv-chip lv3" data-act="exam-lv" data-v="3" aria-pressed="' + (lv === '3' && !wrongOnly) + '">🟣 고급</button>' +
+    '<button type="button" class="chip ex-lv-chip wrong" data-act="exam-lv" data-v="wrong" aria-pressed="' + (wrongOnly) + '">🔥 틀린 문제만 <span class="cnt">(' + wrongTotal + ')</span></button>' +
+    '</div>';
+  let opts = '<option value="all"' + (unit === 'all' ? ' selected' : '') + '>' + esc(examUnitLabel(subject, 'all')) + '</option>';
+  examUnitList(subject).forEach(function (u) {
+    const cnt = bank.filter(function (q) { return q.unit === u; }).length;
+    opts += '<option value="' + u + '"' + (unit === u ? ' selected' : '') + '>' + esc(examUnitLabel(subject, u)) + ' (' + cnt + ')</option>';
+  });
+  h += '<div class="exam-unit-row">' +
+    '<label class="fsel"><span>' + (isEn ? '과' : '단원') + '</span><select id="exam-unit-sel" aria-label="' + (isEn ? '영어 과 선택' : '수학 단원 선택') + '">' + opts + '</select></label>' +
+    (mixed ? '<button type="button" class="btn btn-sm exam-shuffle" data-act="exam-reshuffle" aria-label="새 10문제 세트 섞기">🔄 새 세트</button>' : '') +
+    '</div>';
+  h += '<p class="exam-ratio-note">' + (isEn ? '영어 내신 기출 유형' : '수학 내신 기출 유형') + ' · ' + esc(EXAM_V42.meta.ratioLabel) +
+    ' · 기본 세트 10문제(초급 2 + 중급 5 + 고급 3)' + (alphaN ? ' + <b>오답 복습 ' + alphaN + '문제</b> 자동 포함' : '') + '</p>';
+  h += '</div>';
+  return h;
+}
+
+function examDotsHTML(ex) {
+  let h = '<div class="qdots exam-dots" role="group" aria-label="문제 번호 — 누르면 바로 그 문제로 이동">';
+  (ex.ids || []).forEach(function (id, i) {
+    const q = EXAM_INDEX[id];
+    if (!q) return;
+    const picked = ex.picks ? ex.picks[id] : null;
+    const answered = picked !== null && picked !== undefined;
+    const st = !answered ? 'none' : (picked === q.ans ? 'ok' : 'no');
+    const rev = !!ex.wrongOnly || (ex.reviewIds || []).indexOf(id) >= 0;
+    h += '<button type="button" class="qdot ' + st + (rev ? ' rev' : '') + (i === ex.idx ? ' cur' : '') + '" data-act="exam-jump" data-i="' + i + '" aria-label="' + (i + 1) + '번 문제 ' + (st === 'ok' ? '정답' : (st === 'no' ? '오답' : '미풀이')) + (rev ? ' · 오답 복습' : '') + '"' + (i === ex.idx ? ' aria-current="true"' : '') + '>' + (i + 1) + '</button>';
+  });
+  return h + '</div>';
+}
+
+function examCardHTML(q, ex) {
+  const picked = ex.picks ? ex.picks[q.id] : null;
+  const answered = picked !== null && picked !== undefined;
+  const ok = answered && picked === q.ans;
+  const lv = EXAM_LV[q.lv] || EXAM_LV[2];
+  const isRev = !!ex.wrongOnly || (ex.reviewIds || []).indexOf(q.id) >= 0;
+  const graduated = !!(ex.graduated && ex.graduated[q.id]);
+  let h = '<div class="quiz-card exam-card" data-qid="' + esc(q.id) + '">';
+  h += '<div class="pillrow exam-pills">' +
+    '<span class="lv-badge ' + lv.cls + '">' + lv.emoji + ' ' + lv.label + '</span>' +
+    '<span class="mbadge tb">' + esc(q.badge) + '</span>' +
+    (isRev ? '<span class="mbadge ex-rev-badge">🔄 오답 복습</span>' : '') +
+    '</div>';
+  h += '<p class="q-head exam-q"><span class="q-no">Q' + (ex.idx + 1) + '.</span><span>' + esc(q.q) + '</span></p>';
+  h += '<div class="q-choices exam-choices" role="group" aria-label="선택지">';
+  (q.choices || []).forEach(function (ch, i) {
+    let cls = 'choice';
+    if (answered) {
+      if (i === q.ans) cls += ' correct';
+      else if (i === picked) cls += ' wrong';
+      else cls += ' dim';
+    }
+    h += '<button type="button" class="' + cls + '" data-act="exam-pick" data-i="' + i + '"' + (answered ? ' disabled' : '') + '>' +
+      '<span class="ch-key">' + 'ABCDE'[i] + '</span><span class="ch-txt">' + esc(ch) + '</span></button>';
+  });
+  h += '</div>';
+  if (answered) {
+    const fb = ok ? pick(PRAISE.correct) : pick(PRAISE.wrong);
+    h += '<div class="q-explain exam-exp">' +
+      '<p class="q-fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '⭕ 정답! ' : '❌ 아쉬워요! ') + esc(fb) + '</p>' +
+      '<div class="ex-steps"><b class="ex-steps-h">단계별 풀이</b><ol>' +
+      (q.exp || []).map(function (s) {
+        return '<li>' + (q.subject === 'math' ? colorAns(s, q.choices[q.ans]) : esc(s)) + '</li>';
+      }).join('') +
+      '</ol></div>' +
+      '<p class="ex-tip"><b>⚠ 시험 함정</b> ' + esc(q.tip) + '</p>' +
+      (ok
+        ? (graduated ? '<p class="ex-grad">🎉 오답노트에서 졸업! 다시 맞혀서 진짜 내 것이 됐어!</p>' : '')
+        : '<p class="flip-hint ex-note-hint">틀린 문제는 오답노트에 자동 저장! 노트 탭과 🔥 틀린 문제만에서 다시 도전할 수 있어.</p>') +
+      '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function examSummaryHTML(ex, correctN) {
+  const total = (ex.ids || []).length;
+  const allOk = correctN === total;
+  return '<div class="card exam-done" aria-label="세트 결과">' +
+    '<b>' + (allOk ? '🎉 전부 정답! ' : '') + total + '문제 중 ' + correctN + '개 정답</b>' +
+    '<div class="promise-actions">' +
+      '<button type="button" class="btn btn-primary" data-act="exam-reshuffle">🔄 새 세트 섞기</button>' +
+      (getWrongExam(ex.subject).length ? '<button type="button" class="btn" data-act="exam-lv" data-v="wrong">🔥 틀린 문제만 다시</button>' : '') +
+    '</div></div>';
+}
+
+function renderExamHTML() {
+  const ex = state.exam;
+  buildExamRound(false);
+  const subject = ex.subject === 'math' ? 'math' : 'en';
+  const isEn = subject === 'en';
+  const bank = examBank(subject);
+  const wrongTotal = getWrongExam(subject).length;
+  const q = examCurrent();
+  const solved = examSolvedCount(ex);
+  const correctN = examCorrectCount(ex);
+  let html = '<div class="viewpane exam-v42">';
+  html += '<header class="board strip v4strip"><div class="strip-main">' +
+    '<p class="crumb">🏠 과외방 › 내신 기출 유형</p>' +
+    '<h1>🎯 내신 기출 도전 <span class="ex-h1-sub">(초·중·고)</span></h1>' +
+    '<p>내신 기출 유형 · ' + (isEn ? '동아(윤정미) 중2 L1~L8 연계' : '중2 수학 8단원 연계') + ' · ' + esc(EXAM_V42.meta.ratioLabel) + '</p></div>' +
+    '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
+  html += '<p class="exam-honest">※ ' + esc(EXAM_V42.meta.note) + ' · <b>내신 기출 유형</b>으로 표기한 교과서 연계 연습입니다.</p>';
+  html += examTopHTML(bank, ex, wrongTotal);
+  if (!q) {
+    html += '<div class="card empty-card exam-empty"><p style="margin:0;font-weight:800">' +
+      (ex.wrongOnly ? '이 조건에 틀린 기출 문제가 없어요! 🎉' : '고른 조건에 맞는 기출 문제가 없어요.') + '</p>' +
+      '<p class="flip-hint" style="margin:0">' + (ex.wrongOnly ? '기출 도전에서 틀린 문제가 생기면 여기에 자동으로 모여요.' : '필터를 바꿔서 다시 골라 보세요.') + '</p>' +
+      '<div class="promise-actions">' +
+        '<button type="button" class="btn btn-primary" data-act="exam-all">전체(섞어서)로 돌아가기</button>' +
+      '</div></div>';
+    html += '</div>';
+    return html;
+  }
+  html += '<div class="exam-quiz-wrap quiz-wrap">';
+  html += examDotsHTML(ex);
+  html += '<div class="quiz-stats exam-stats">' +
+    '<div class="qs"><span class="qs-l">문제</span><span class="qs-v">' + (ex.idx + 1) + ' / ' + ex.ids.length + '</span></div>' +
+    '<div class="qs"><span class="qs-l">맞힌 문제</span><span class="qs-v">' + correctN + '</span></div>' +
+    '<div class="qs"><span class="qs-l">푼 문제</span><span class="qs-v">' + solved + '</span></div>' +
+    '<div class="qs"><span class="qs-l">오답노트</span><span class="qs-v">' + wrongTotal + '</span></div>' +
+    '</div>';
+  html += '<div class="pbar thin"><div class="pbar-fill ' + (isEn ? 'en' : 'math') + '" style="width:' + Math.round(solved / ex.ids.length * 100) + '%"></div></div>';
+  html += examCardHTML(q, ex);
+  html += '<div class="qnav" role="group" aria-label="문제 이동">' +
+    '<button type="button" class="btn" data-act="exam-prev"' + (ex.idx <= 0 ? ' disabled' : '') + '>◀ 이전 문제</button>' +
+    '<span class="qnav-pos">' + (ex.idx + 1) + ' / ' + ex.ids.length + ' · 푼 문제 ' + solved + '</span>' +
+    '<button type="button" class="btn" data-act="exam-next"' + (ex.idx >= ex.ids.length - 1 && solved >= ex.ids.length ? ' disabled' : '') + '>다음 문제 ▶</button></div>';
+  if (solved === ex.ids.length) html += examSummaryHTML(ex, correctN);
+  html += '<p class="exam-legend">🟢 정답 · 🔴 오답 · ⚪ 미풀이 · 번호 점을 누르면 바로 이동! · 정답은 응원 보이스, 오답은 오답노트에 자동 저장!</p>';
+  html += '</div></div>';
+  return html;
+}
+
+/* ---------- 노트 탭: 틀린 기출 문제 (N) 섹션 ---------- */
+function notesExamWrongHTML() {
+  const enW = getWrongExam('en'), mW = getWrongExam('math');
+  const total = enW.length + mW.length;
+  let h = '<section class="card notes-exam-wrong" aria-label="틀린 기출 문제">';
+  h += '<div class="ncc-head"><h2 class="sec-title sm">🎯 틀린 기출 문제 (' + total + ')</h2>' +
+    '<span class="sec-sub">기출 유형에서 틀린 문제가 자동 저장 · 누르면 1클릭 다시 풀기!</span></div>';
+  if (!total) {
+    h += '<div class="exw-empty"><p>아직 틀린 기출 문제가 없어요. 내신 기출 도전에서 틀린 문제가 여기에 자동으로 모여요!</p>' +
+      '<div class="exw-empty-btns">' +
+      '<button type="button" class="btn btn-sm btn-primary" data-act="exam-open" data-subject="en">🇬🇧 영어 기출 도전</button>' +
+      '<button type="button" class="btn btn-sm btn-teal" data-act="exam-open" data-subject="math">📐 수학 기출 도전</button>' +
+      '</div></div>';
+  } else {
+    h += '<div class="exw-list">';
+    [['en', '🇬🇧 영어'], ['math', '📐 수학']].forEach(function (pair) {
+      const subj = pair[0];
+      const w = getWrongExam(subj);
+      if (!w.length) return;
+      h += '<div class="exw-group"><div class="exw-ghead"><b>' + pair[1] + '</b><span class="cnt">' + w.length + '문항</span></div>';
+      w.slice().reverse().forEach(function (id) {
+        const q = EXAM_INDEX[id];
+        if (!q) return;
+        const lv = EXAM_LV[q.lv] || EXAM_LV[2];
+        h += '<div class="exw-item">' +
+          '<div class="exw-q"><div class="exw-meta"><span class="lv-badge ' + lv.cls + '">' + lv.emoji + ' ' + lv.label + '</span>' +
+          '<span class="mbadge tb">' + esc(q.badge) + '</span></div>' +
+          '<p class="exw-text">' + esc(String(q.q).replace(/\n/g, ' ')) + '</p></div>' +
+          '<button type="button" class="btn btn-sm btn-primary exw-go" data-act="exam-retry" data-id="' + esc(id) + '" aria-label="' + esc(q.badge) + ' ' + lv.label + ' 문제 다시 풀기">다시 풀기 →</button>' +
+          '</div>';
+      });
+      h += '</div>';
+    });
+    h += '</div>';
+  }
+  h += '</section>';
+  return h;
+}
+
+/* ==========================================================================
    컨트롤러 — 렌더, 이벤트 위임, 휴식 시트, 넛지, 타이머, 부트
    ========================================================================== */
 
@@ -9479,6 +10869,7 @@ function render() {
   else if (state.tab === 'vocab') html = renderVocabHTML();
   else if (state.tab === 'grammar') html = renderGrammarHTML();
   else if (state.tab === 'math') html = renderMathHTML();
+  else if (state.tab === 'exam') html = renderExamHTML();
   else if (state.tab === 'guide') html = renderGuideHTML();
   else html = renderNotesHTML();
   // v4: 전역 내비게이션 스택 — 점프해 온 화면에는 상단에 '← 이전 화면(회고·홈…) 돌아가기' 버튼을 보여 준다
@@ -9920,6 +11311,17 @@ function onDocClick(e) {
       break;
     }
     case 'g-open': openChapter('g', el.dataset.id); break;
+    case 'exam-open': examOpen(el.dataset.subject); break;
+    case 'exam-subj': examSetSubject(el.dataset.v); break;
+    case 'exam-lv': examSetLv(el.dataset.v); break;
+    case 'exam-pick': examPick(parseInt(el.dataset.i, 10)); break;
+    case 'exam-prev': examPrev(); break;
+    case 'exam-next': examNext(); break;
+    case 'exam-jump': examJump(el.dataset.i); break;
+    case 'exam-reshuffle': examReshuffle(); break;
+    case 'exam-all': examAll(); break;
+    case 'exam-retry': examRetry(el.dataset.id); break;
+    case 'exam-exit': examExit(); break;
     case 'g-back': closeChapter('g'); break;
     case 'g-prev': stepChapter('g', -1); break;
     case 'g-next': stepChapter('g', 1); break;
@@ -10059,6 +11461,7 @@ function onChange(e) {
     render(); noteActivity(); return;
   }
   if (t.id === 'home-math-pick') { state.homeMathPick = t.value; ssSet('jt_math_pick', t.value); noteActivity(); return; }
+  if (t.id === 'exam-unit-sel') { examSetUnit(t.value); noteActivity(); return; }
   if (t.id === 'guide-math-pick') {
     const g = state.guide || loadOrCreateGuide('math');
     if (MATH.some(c => c.id === t.value)) {
