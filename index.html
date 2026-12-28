@@ -2437,10 +2437,17 @@ body { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 8px); }
 }
 
 /* ---------- 12. 좁은 화면·낮은 화면 보정 ---------- */
+@media (max-width: 620px) {
+  .course-cards.v4 { grid-template-columns: 1fr; }
+}
 @media (max-width: 560px) {
   .v4hero { gap: 5px; padding: 7px 8px; }
   .hv-date { display: none; }
   .hv-teacher-text { font-size: 12.5px; }
+  .mchip { padding: 4px 6px; gap: 3px; }
+  .mchip-emo { display: none; }
+  .mchip-t { font-size: 11px; }
+  .wdot { width: 20px; }
   .v4hero .dday-badge { min-width: 78px; padding: 3px 6px 2px; }
   .v4hero .dday-badge .dd-num { font-size: 24px; }
   .v4hero .dday-badge .dd-sub { font-size: 9px; }
@@ -5876,10 +5883,12 @@ function resumeKind(kind) {
     const lg = getLast('grammar');
     state.tab = 'grammar';
     state.grammar.open = (lg && GRAMMAR.some(c => c.id === lg.id)) ? lg.id : null;
+    if (state.grammar.open) state.chapTimer = {kind: 'g', id: state.grammar.open, start: Date.now()};
   } else if (kind === 'math') {
     const lm = getLast('math');
     state.tab = 'math';
     state.math.open = (lm && MATH.some(c => c.id === lm.id)) ? lm.id : null;
+    if (state.math.open) state.chapTimer = {kind: 'm', id: state.math.open, start: Date.now()};
   }
   if (state.tab === 'grammar') state.guide = null;
   ssSet('jt_tab', state.tab);
@@ -8644,9 +8653,11 @@ function onDocClick(e) {
         saveLast('vocab', {mode: 'card', cat: state.vocab.cat, id: state.vocab.id});
       } else if (m.tab === 'grammar') {
         state.tab = 'grammar'; state.grammar.open = m.chapId || 'g1';
+        state.chapTimer = {kind: 'g', id: state.grammar.open, start: Date.now()};
         saveLast('grammar', {id: state.grammar.open});
       } else {
         state.tab = 'math'; state.math.open = m.chapId || 'm1';
+        state.chapTimer = {kind: 'm', id: state.math.open, start: Date.now()};
         saveLast('math', {id: state.math.open});
         if (state.math.open === 'm5') syncMathAB();
       }
