@@ -4487,17 +4487,17 @@ html[data-wordmode="1"] .vocab-layout .card-area > .word-stage { flex: 1 1 auto;
 .wm-emblem { width: 38px; height: 38px; flex: 0 0 auto; display: block; }
 .wm-brand-txt { min-width: 0; }
 .wm-brand-txt h1 { margin: 0; font-family: var(--f-title); font-size: 17px; font-weight: 900; color: #FFFFFF; line-height: 1.15; white-space: nowrap; letter-spacing: -0.01em; }
-.wm-brand-txt p { margin: 1px 0 0; font-size: 10.5px; font-weight: 800; color: #FFD98A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wm-brand-txt p { margin: 1px 0 0; font-size: 11.5px; font-weight: 800; color: #FFD98A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wm-setbtn {
-  min-height: 40px; padding: 0 10px; border: 0; border-radius: 12px; cursor: pointer;
-  background: var(--wm-gold); color: var(--wm-gold-ink); font-family: var(--f-body); font-size: 12.5px; font-weight: 900; white-space: nowrap;
+  min-height: 44px; padding: 0 11px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--wm-gold); color: var(--wm-gold-ink); font-family: var(--f-body); font-size: 13.5px; font-weight: 900; white-space: nowrap;
   box-shadow: 0 2px 0 #C69422; -webkit-tap-highlight-color: transparent;
 }
 .wm-setbtn:active { transform: translateY(1px); }
 .wm-bar-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; margin-top: 2px; min-width: 0; }
 .wm-bar { flex: 1 1 auto; height: 7px; min-width: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
 .wm-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FFC94A, #FF9A3D); }
-.wm-bar-lbl { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: #FFE7B0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wm-bar-lbl { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #FFE7B0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wm-bar-lbl b { color: #FFFFFF; font-weight: 900; }
 
 /* ---------- 3. 한 줄 요약 스트립 + 타이머 필 (달리면 선명한 레드 + 흐르는 빛) ---------- */
@@ -4505,17 +4505,43 @@ html[data-wordmode="1"] .vocab-layout .card-area > .word-stage { flex: 1 1 auto;
   display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 2px 3px 2px 10px;
   border-radius: 13px; background: var(--wm-soft); box-shadow: inset 0 0 0 1.5px var(--wm-line); min-width: 0;
 }
-.wm-strip-txt { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 800; color: var(--wm-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wm-strip-txt { flex: 0 0 auto; font-size: 12.5px; font-weight: 800; color: var(--wm-ink-2); white-space: nowrap; }
 .wm-strip-txt b { color: var(--wm-navy); font-weight: 900; }
+.wm-today { flex: 0 0 auto; font-size: 12.5px; font-weight: 800; color: var(--wm-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wm-today b { color: var(--wm-navy); font-weight: 900; }
+/* 오늘 목표 에너지 바 — 오늘 외운 개수가 차오르는 게 한눈에! */
+.wm-ebar {
+  flex: 1 1 34px; min-width: 22px; height: 10px; border-radius: 999px; overflow: hidden; position: relative;
+  background: #DCE3F5; box-shadow: inset 0 1px 2px rgba(12, 22, 64, 0.16);
+}
+.wm-ebar i {
+  display: block; height: 100%; min-width: 0; border-radius: 999px;
+  background: linear-gradient(90deg, #0E9F6E 0%, #10B981 55%, #34D399 100%);
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.55);
+  transition: width 0.35s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+.wm-ebar.done { background: #FFE9A8; box-shadow: inset 0 0 0 1.5px #E0A91C; }
+.wm-ebar.done i {
+  background: linear-gradient(90deg, #F59E0B 0%, #FFC94A 55%, #FDE68A 100%);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
+}
+.wm-epct { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 900; color: #0E7A55; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wm-epct.done { color: #8A5A00; }
+.wm-done-badge {
+  font-style: normal; font-size: 10px; font-weight: 900; color: #FFFFFF; background: #C2410C;
+  border-radius: 999px; padding: 1px 5px; line-height: 1.35; animation: wmDoneGlow 1.4s ease-in-out infinite;
+}
+@keyframes wmDoneGlow { 50% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35); } }
+@media (prefers-reduced-motion: reduce) { .wm-done-badge { animation: none; } }
 .wm-timer-chip {
-  position: relative; flex: 0 0 auto; min-height: 36px; padding: 0 10px 3px 9px; border: 0; border-radius: 999px; cursor: pointer;
-  background: #EEF1F7; color: #334066; font-family: var(--f-body); font-size: 13px; font-weight: 800;
+  position: relative; flex: 0 0 auto; min-height: 44px; padding: 0 11px 4px 10px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #EEF1F7; color: #334066; font-family: var(--f-body); font-size: 14px; font-weight: 800;
   display: inline-flex; align-items: center; gap: 5px; overflow: hidden;
   box-shadow: inset 0 0 0 1.5px #C3CAD9; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent;
 }
 .wm-timer-chip b { font-weight: 900; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
 .wm-timer-chip .wm-tdot { width: 8px; height: 8px; border-radius: 50%; background: #9AA3B5; display: inline-block; flex: 0 0 auto; }
-.wm-timer-chip .wm-tstate { font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; }
+.wm-timer-chip .wm-tstate { font-size: 11.5px; font-weight: 900; letter-spacing: -0.01em; }
 .wm-timer-chip.running {
   color: #FFFFFF; background: linear-gradient(100deg, #991B1B 0%, #C81E1E 25%, #DC2626 50%, #C81E1E 75%, #991B1B 100%);
   background-size: 220% 100%; animation: wmShimmer 2.4s linear infinite;
@@ -4568,34 +4594,34 @@ html[data-wordmode="1"] .vocab-layout .card-area > .word-stage { flex: 1 1 auto;
 .wm-secs { display: flex; gap: 4px; overflow-x: auto; padding: 1px 1px 3px; scrollbar-width: none; min-width: 0; }
 .wm-secs::-webkit-scrollbar { display: none; }
 .wm-secs button {
-  flex: 0 0 auto; min-height: 34px; padding: 0 9px; border: 0; border-radius: 999px; cursor: pointer;
-  background: var(--wm-soft); color: var(--wm-ink-2); font-family: var(--f-body); font-size: 11.5px; font-weight: 900; white-space: nowrap;
+  flex: 0 0 auto; min-height: 42px; padding: 0 11px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--wm-soft); color: var(--wm-ink-2); font-family: var(--f-body); font-size: 13px; font-weight: 900; white-space: nowrap;
   box-shadow: inset 0 0 0 1.5px var(--wm-line);
 }
 .wm-secs button[aria-pressed="true"] { background: var(--wm-navy); color: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--wm-navy); }
 .wm-hub-cta { display: flex; align-items: stretch; gap: 6px; }
 .wm-start-btn {
-  flex: 1 1 auto; min-height: 52px; border: 0; border-radius: 15px; cursor: pointer; padding: 6px 12px;
+  flex: 1 1 auto; min-height: 58px; border: 0; border-radius: 15px; cursor: pointer; padding: 6px 12px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   background: linear-gradient(120deg, var(--wm-orange) 0%, var(--wm-orange-2) 100%); color: #FFFFFF;
-  font-family: var(--f-body); font-size: 15px; font-weight: 900; box-shadow: 0 3px 0 #8A3B00, 0 6px 14px rgba(194, 87, 10, 0.25);
+  font-family: var(--f-body); font-size: 16.5px; font-weight: 900; box-shadow: 0 3px 0 #8A3B00, 0 6px 14px rgba(194, 87, 10, 0.25);
   -webkit-tap-highlight-color: transparent;
 }
-.wm-start-btn small { font-size: 11px; font-weight: 800; color: #FFF3DC; }
+.wm-start-btn small { font-size: 12px; font-weight: 800; color: #FFF3DC; }
 .wm-start-btn[disabled] { opacity: 0.55; }
-.wm-note { margin: 0 2px 2px; font-size: 10.5px; line-height: 1.45; font-weight: 700; color: var(--wm-ink-2); }
+.wm-note { margin: 0 2px 2px; font-size: 11.5px; line-height: 1.45; font-weight: 700; color: var(--wm-ink-2); }
 .wm-daygrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 @media (min-width: 600px) { .wm-daygrid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; } }
 .wm-daytile {
-  min-height: 62px; border: 0; border-radius: 13px; cursor: pointer; padding: 5px 4px 6px; text-align: center;
+  min-height: 72px; border: 0; border-radius: 13px; cursor: pointer; padding: 5px 4px 6px; text-align: center;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; overflow: hidden;
   background: var(--wm-paper); color: var(--wm-ink); font-family: var(--f-body);
   box-shadow: inset 0 0 0 1.5px var(--wm-line), 0 1px 2px rgba(21, 35, 92, 0.06);
   -webkit-tap-highlight-color: transparent;
 }
-.wm-daytile b { font-size: 12.5px; font-weight: 900; color: var(--wm-navy); letter-spacing: -0.01em; }
-.wm-dt-t { max-width: 100%; font-size: 9.5px; font-weight: 800; color: var(--wm-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wm-dt-p { font-size: 10px; font-weight: 900; color: var(--wm-orange-ink); font-variant-numeric: tabular-nums; }
+.wm-daytile b { font-size: 14px; font-weight: 900; color: var(--wm-navy); letter-spacing: -0.01em; }
+.wm-dt-t { max-width: 100%; font-size: 11px; font-weight: 800; color: var(--wm-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wm-dt-p { font-size: 11.5px; font-weight: 900; color: var(--wm-orange-ink); font-variant-numeric: tabular-nums; }
 .wm-dt-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--wm-soft-2); display: block; }
 .wm-dt-bar u { display: block; height: 100%; background: var(--wm-orange-2); text-decoration: none; }
 .wm-daytile.prog { box-shadow: inset 0 0 0 1.5px var(--wm-orange-2), 0 1px 2px rgba(21, 35, 92, 0.08); }
@@ -4607,18 +4633,18 @@ html[data-wordmode="1"] .vocab-layout .card-area > .word-stage { flex: 1 1 auto;
 /* ---------- 6. DAY 화면: 헤더 · 3탭 ---------- */
 .wm-dayhead { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 2px 1px 0; }
 .wm-back {
-  flex: 0 0 auto; min-height: 40px; padding: 0 9px; border: 0; border-radius: 11px; cursor: pointer;
-  background: var(--wm-soft-2); color: var(--wm-navy); font-family: var(--f-body); font-size: 12px; font-weight: 900; white-space: nowrap;
+  flex: 0 0 auto; min-height: 44px; padding: 0 10px; border: 0; border-radius: 11px; cursor: pointer;
+  background: var(--wm-soft-2); color: var(--wm-navy); font-family: var(--f-body); font-size: 13px; font-weight: 900; white-space: nowrap;
 }
 .wm-daytitle { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 6px; overflow: hidden; white-space: nowrap; }
 .wm-daypill { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #FFFFFF; background: var(--wm-navy); border-radius: 7px; padding: 2px 6px; }
-.wm-daytitle b { font-size: 14.5px; font-weight: 900; color: var(--wm-navy); }
-.wm-daytitle small { font-size: 10.5px; font-weight: 800; color: var(--wm-ink-2); overflow: hidden; text-overflow: ellipsis; }
-.wm-dayprog { flex: 0 0 auto; font-size: 12px; font-weight: 900; color: var(--wm-orange-ink); font-variant-numeric: tabular-nums; }
+.wm-daytitle b { font-size: 16px; font-weight: 900; color: var(--wm-navy); }
+.wm-daytitle small { font-size: 11.5px; font-weight: 800; color: var(--wm-ink-2); overflow: hidden; text-overflow: ellipsis; }
+.wm-dayprog { flex: 0 0 auto; font-size: 13.5px; font-weight: 900; color: var(--wm-orange-ink); font-variant-numeric: tabular-nums; }
 .wm-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .wm-tabs button {
-  min-height: 42px; border: 0; border-radius: 12px; cursor: pointer; padding: 2px 4px;
-  background: var(--wm-paper); color: var(--wm-ink-2); font-family: var(--f-body); font-size: 12.5px; font-weight: 900;
+  min-height: 46px; border: 0; border-radius: 12px; cursor: pointer; padding: 2px 4px;
+  background: var(--wm-paper); color: var(--wm-ink-2); font-family: var(--f-body); font-size: 14px; font-weight: 900;
   box-shadow: inset 0 0 0 1.5px var(--wm-line);
 }
 .wm-tabs button[aria-selected="true"] { background: var(--wm-navy); color: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--wm-navy), 0 2px 0 var(--wm-navy-2); }
@@ -4647,8 +4673,8 @@ html[data-wordmode="1"] .wm-room .wm-room-body { flex: 1 1 auto; min-height: 0; 
 
 /* ---------- 8. 전체 목록 ---------- */
 .wm-listbar { display: flex; align-items: center; gap: 6px; padding: 1px 1px 0; }
-.wm-listbar .chip { min-height: 38px; padding: 0 10px; font-size: 12px; font-weight: 900; }
-.wm-listcnt { margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--wm-ink-2); }
+.wm-listbar .chip { min-height: 44px; padding: 0 12px; font-size: 13px; font-weight: 900; }
+.wm-listcnt { margin-left: auto; font-size: 12.5px; font-weight: 800; color: var(--wm-ink-2); }
 .wm-list { display: grid; gap: 4px; padding-bottom: 4px; }
 .wm-row {
   display: flex; align-items: stretch; gap: 4px; min-width: 0; border-radius: 12px; background: var(--wm-paper);
@@ -4656,55 +4682,55 @@ html[data-wordmode="1"] .wm-room .wm-room-body { flex: 1 1 auto; min-height: 0; 
 }
 .wm-row.known { background: var(--wm-soft); }
 .wm-row-main {
-  flex: 1 1 auto; min-width: 0; min-height: 46px; border: 0; background: transparent; cursor: pointer; text-align: left;
+  flex: 1 1 auto; min-width: 0; min-height: 50px; border: 0; background: transparent; cursor: pointer; text-align: left;
   display: flex; align-items: center; gap: 5px; padding: 4px 4px 4px 8px; font-family: var(--f-body); color: var(--wm-ink);
 }
 .wm-rdot { width: 8px; height: 8px; border-radius: 50%; background: #B9C1D6; flex: 0 0 auto; }
 .wm-rdot.good { background: var(--good); }
 .wm-rdot.warn { background: #D97706; }
-.wm-rw { flex: 0 0 auto; max-width: 44%; font-size: 14px; font-weight: 900; color: var(--wm-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wm-rp { flex: 0 0 auto; font-size: 10px; font-weight: 800; color: var(--wm-orange-ink); background: var(--wm-orange-soft); border-radius: 5px; padding: 1px 4px; }
-.wm-rm { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 700; color: var(--wm-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wm-rw { flex: 0 0 auto; max-width: 44%; font-size: 16px; font-weight: 900; color: var(--wm-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wm-rp { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--wm-orange-ink); background: var(--wm-orange-soft); border-radius: 5px; padding: 1px 4px; }
+.wm-rm { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700; color: var(--wm-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wm-check {
-  flex: 0 0 auto; min-width: 58px; min-height: 46px; border: 0; cursor: pointer; padding: 0 8px;
-  background: var(--wm-soft-2); color: var(--wm-navy); font-family: var(--f-body); font-size: 11.5px; font-weight: 900;
+  flex: 0 0 auto; min-width: 64px; min-height: 50px; border: 0; cursor: pointer; padding: 0 8px;
+  background: var(--wm-soft-2); color: var(--wm-navy); font-family: var(--f-body); font-size: 12.5px; font-weight: 900;
 }
 .wm-check.on { background: var(--good); color: #FFFFFF; }
 
 /* ---------- 9. DAY 퀴즈 ---------- */
 .wm-quizbar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .wm-qseg { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--wm-soft); border-radius: 12px; padding: 3px; box-shadow: inset 0 0 0 1.5px var(--wm-line); }
-.wm-qseg button { min-height: 38px; border: 0; border-radius: 9px; cursor: pointer; background: transparent; color: var(--wm-ink-2); font-family: var(--f-body); font-size: 12px; font-weight: 900; }
+.wm-qseg button { min-height: 44px; border: 0; border-radius: 9px; cursor: pointer; background: transparent; color: var(--wm-ink-2); font-family: var(--f-body); font-size: 13px; font-weight: 900; }
 .wm-qseg button[aria-pressed="true"] { background: var(--wm-navy); color: #FFFFFF; }
 .wm-quizcard, .wm-qresult {
   background: var(--wm-paper); border-radius: 18px; padding: 10px 11px 11px; display: grid; gap: 8px;
   box-shadow: inset 0 0 0 1.5px var(--wm-line), 0 4px 14px rgba(21, 35, 92, 0.08);
 }
-.wm-qmeta { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 900; color: var(--wm-ink-2); font-variant-numeric: tabular-nums; }
+.wm-qmeta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 900; color: var(--wm-ink-2); font-variant-numeric: tabular-nums; }
 .wm-qask { margin: 0; text-align: center; padding: 4px 0 2px; }
 .wm-qword { font-size: clamp(1.9rem, 8vw, 2.6rem); font-weight: 900; color: var(--wm-navy); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .wm-qmean { font-size: clamp(1.35rem, 5.6vw, 1.8rem); font-weight: 900; color: var(--wm-ink); }
 .wm-choices { display: grid; gap: 5px; }
-.wm-choices .choice { min-height: 46px; }
+.wm-choices .choice { min-height: 52px; font-size: 15.5px; }
 .wm-room .choice.correct { background: #DCF2E4; color: #0D5C36; box-shadow: inset 0 0 0 2px var(--good); }
 .wm-room .choice.wrong { background: #FEE2E2; color: #991B1B; box-shadow: inset 0 0 0 2px #DC2626; }
 .wm-room .choice.dim { opacity: 0.55; }
-.wm-qfb { border-radius: 11px; padding: 7px 9px; font-size: 12.5px; font-weight: 900; line-height: 1.4; }
+.wm-qfb { border-radius: 11px; padding: 8px 10px; font-size: 13.5px; font-weight: 900; line-height: 1.4; }
 .wm-qfb.ok { background: #DCF2E4; color: #0D5C36; }
 .wm-qfb.no { background: #FDEFD2; color: #7A3400; }
 .wm-qnav { display: grid; grid-template-columns: 1fr 1.3fr; gap: 5px; }
-.wm-qnav button { min-height: 46px; border: 0; border-radius: 12px; cursor: pointer; font-family: var(--f-body); font-size: 13px; font-weight: 900; background: var(--wm-soft-2); color: var(--wm-navy); }
+.wm-qnav button { min-height: 52px; border: 0; border-radius: 12px; cursor: pointer; font-family: var(--f-body); font-size: 14.5px; font-weight: 900; background: var(--wm-soft-2); color: var(--wm-navy); }
 .wm-qnav button.wm-qnext { background: var(--wm-navy); color: #FFFFFF; box-shadow: 0 3px 0 var(--wm-navy-2); }
 .wm-qnav button[disabled] { opacity: 0.4; }
 .wm-qresult { text-align: center; justify-items: center; padding: 16px 12px 14px; }
 .wm-qr-emo { font-size: 40px; line-height: 1; }
-.wm-qr-title { font-size: 17px; font-weight: 900; color: var(--wm-navy); }
-.wm-qr-praise { margin: 0; font-size: 13.5px; font-weight: 800; color: var(--wm-orange-ink); line-height: 1.45; }
+.wm-qr-title { font-size: 18.5px; font-weight: 900; color: var(--wm-navy); }
+.wm-qr-praise { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--wm-orange-ink); line-height: 1.45; }
 .wm-qr-bar { width: 100%; height: 8px; border-radius: 999px; background: var(--wm-soft-2); overflow: hidden; }
 .wm-qr-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--wm-orange), var(--wm-orange-2)); }
-.wm-qr-sub { margin: 0; font-size: 11.5px; font-weight: 700; color: var(--wm-ink-2); line-height: 1.45; }
+.wm-qr-sub { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--wm-ink-2); line-height: 1.45; }
 .wm-qr-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
-.wm-qr-btns button { min-height: 46px; border: 0; border-radius: 12px; cursor: pointer; font-family: var(--f-body); font-size: 12.5px; font-weight: 900; background: var(--wm-soft-2); color: var(--wm-navy); }
+.wm-qr-btns button { min-height: 50px; border: 0; border-radius: 12px; cursor: pointer; font-family: var(--f-body); font-size: 13.5px; font-weight: 900; background: var(--wm-soft-2); color: var(--wm-navy); }
 .wm-qr-btns button:first-child { background: var(--wm-orange); color: #FFFFFF; box-shadow: 0 3px 0 #8A3B00; }
 
 /* ---------- 10. 목표 설정 시트(모달) ---------- */
@@ -4718,53 +4744,67 @@ html[data-wordmode="1"] .wm-room .wm-room-body { flex: 1 1 auto; min-height: 0; 
 @media (min-width: 640px) { .wm-sheet { border-radius: 22px; padding-bottom: 14px; } }
 .wm-sheet-head { display: flex; align-items: center; gap: 8px; }
 .wm-sheet-head h2 { flex: 1 1 auto; margin: 0; font-family: var(--f-title); font-size: 19px; font-weight: 900; color: var(--wm-navy); }
-.wm-sheet-close { flex: 0 0 auto; min-height: 42px; padding: 0 14px; border: 0; border-radius: 12px; cursor: pointer; background: var(--wm-navy); color: #FFFFFF; font-family: var(--f-body); font-size: 13px; font-weight: 900; }
+.wm-sheet-close { flex: 0 0 auto; min-height: 46px; padding: 0 14px; border: 0; border-radius: 12px; cursor: pointer; background: var(--wm-navy); color: #FFFFFF; font-family: var(--f-body); font-size: 14px; font-weight: 900; }
 .wm-set-sec { display: grid; gap: 6px; padding-top: 8px; border-top: 1.5px solid var(--wm-line); }
 .wm-set-sec:first-of-type { border-top: 0; padding-top: 0; }
-.wm-set-title { display: flex; align-items: baseline; gap: 6px; font-size: 13.5px; font-weight: 900; color: var(--wm-navy); }
-.wm-set-title span { font-size: 11px; font-weight: 800; color: var(--wm-ink-2); }
+.wm-set-title { display: flex; align-items: baseline; gap: 6px; font-size: 15px; font-weight: 900; color: var(--wm-navy); }
+.wm-set-title span { font-size: 12px; font-weight: 800; color: var(--wm-ink-2); }
 .wm-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .wm-chips button {
-  min-height: 42px; padding: 0 12px; border: 0; border-radius: 11px; cursor: pointer;
-  background: var(--wm-soft); color: var(--wm-ink); font-family: var(--f-body); font-size: 13px; font-weight: 900;
+  min-height: 46px; padding: 0 13px; border: 0; border-radius: 11px; cursor: pointer;
+  background: var(--wm-soft); color: var(--wm-ink); font-family: var(--f-body); font-size: 14.5px; font-weight: 900;
   box-shadow: inset 0 0 0 1.5px var(--wm-line);
 }
 .wm-chips button[aria-pressed="true"] { background: var(--wm-orange); color: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--wm-orange); }
 .wm-stepper { display: flex; align-items: center; gap: 6px; }
-.wm-stepper button { flex: 0 0 auto; min-height: 44px; padding: 0 12px; border: 0; border-radius: 11px; cursor: pointer; background: var(--wm-navy); color: #FFFFFF; font-family: var(--f-body); font-size: 13px; font-weight: 900; }
-.wm-stepper output { flex: 1 1 auto; text-align: center; font-size: 16px; font-weight: 900; color: var(--wm-navy); font-variant-numeric: tabular-nums; }
+.wm-stepper button { flex: 0 0 auto; min-height: 48px; padding: 0 13px; border: 0; border-radius: 11px; cursor: pointer; background: var(--wm-navy); color: #FFFFFF; font-family: var(--f-body); font-size: 14.5px; font-weight: 900; }
+.wm-stepper output { flex: 1 1 auto; text-align: center; font-size: 18px; font-weight: 900; color: var(--wm-navy); font-variant-numeric: tabular-nums; }
 .wm-custom { display: flex; align-items: center; gap: 5px; }
 .wm-custom input {
-  flex: 1 1 auto; min-width: 0; min-height: 42px; border: 1.5px solid var(--wm-line); border-radius: 11px; padding: 0 9px;
-  font-family: var(--f-body); font-size: 14px; font-weight: 800; color: var(--wm-ink); background: #FFFFFF;
+  flex: 1 1 auto; min-width: 0; min-height: 46px; border: 1.5px solid var(--wm-line); border-radius: 11px; padding: 0 9px;
+  font-family: var(--f-body); font-size: 15px; font-weight: 800; color: var(--wm-ink); background: #FFFFFF;
 }
-.wm-custom button { flex: 0 0 auto; min-height: 42px; padding: 0 12px; border: 0; border-radius: 11px; cursor: pointer; background: var(--wm-soft-2); color: var(--wm-navy); font-family: var(--f-body); font-size: 12.5px; font-weight: 900; }
+.wm-custom button { flex: 0 0 auto; min-height: 46px; padding: 0 13px; border: 0; border-radius: 11px; cursor: pointer; background: var(--wm-soft-2); color: var(--wm-navy); font-family: var(--f-body); font-size: 14px; font-weight: 900; }
 .wm-select {
-  width: 100%; min-height: 44px; border: 1.5px solid var(--wm-line); border-radius: 11px; padding: 0 9px;
-  font-family: var(--f-body); font-size: 14px; font-weight: 800; color: var(--wm-ink); background: #FFFFFF;
+  width: 100%; min-height: 48px; border: 1.5px solid var(--wm-line); border-radius: 11px; padding: 0 9px;
+  font-family: var(--f-body); font-size: 15px; font-weight: 800; color: var(--wm-ink); background: #FFFFFF;
 }
-.wm-set-info { margin: 0; font-size: 11.5px; font-weight: 700; color: var(--wm-ink-2); line-height: 1.45; }
+.wm-set-info { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--wm-ink-2); line-height: 1.45; }
 
 /* ---------- 11. 좁은 화면 보정 ---------- */
 @media (max-width: 420px) {
+  .wm-from { display: none; }
+  .wm-strip { gap: 4px; padding-left: 7px; }
+  .wm-strip-txt, .wm-today { font-size: 11.5px; }
+  .wm-epct { font-size: 11px; }
+  .wm-done-badge { font-size: 9px; padding: 0 4px; }
+  .wm-ebar { height: 8px; }
   .wm-brand-txt h1 { font-size: 15.5px; }
   .wm-brand-txt p { font-size: 10px; }
   .wm-emblem { width: 34px; height: 34px; }
   .wm-setbtn { padding: 0 8px; font-size: 12px; }
   .wm-strip-txt { font-size: 11px; }
   .wm-timer-chip { font-size: 12px; padding: 0 8px 3px 7px; gap: 4px; }
-  .wm-timer-chip .wm-tstate { font-size: 9.5px; }
+  .wm-timer-chip .wm-tstate { font-size: 10px; }
   .study-clock { font-size: 11px; }
   .study-clock .sc-state { font-size: 9px; }
-  .wm-daytile { min-height: 58px; }
+  .wm-daytile { min-height: 68px; }
   .wm-room .ws-actions { gap: 4px; }
-  .wm-rw { font-size: 13px; }
+  .wm-rw { font-size: 15px; }
 }
 @media (min-width: 640px) and (max-width: 899px) {
   .wm-room .word-stage { max-width: 780px; width: 100%; margin-left: auto; margin-right: auto; }
 }
 @media (min-width: 900px) {
   .wm-room { max-width: 980px; width: 100%; margin: 0 auto; }
+}
+
+/* ---------- 12. 잠깐 쉴게요: 상단 툴바 컴팩트 버튼 ---------- */
+.rest-top-btn { font-size: 18px; }
+@media (max-width: 420px) {
+  .topbar-title { display: none; }
+  .topbar-tools { margin-left: 0; }
+  .topbar-tools > .rest-top-btn { margin-left: auto; }
 }
 
 </style>
@@ -4774,6 +4814,7 @@ html[data-wordmode="1"] .wm-room .wm-room-body { flex: 1 1 auto; min-height: 0; 
   <div class="topbar-inner">
     <button type="button" class="topbar-title" data-tab="home" aria-label="과외방 홈으로"><span class="tb-ico" data-ico="book" aria-hidden="true">📘</span> <span class="tb-full">지연이의 과외방</span><span class="tb-short">과외방</span></button>
     <div class="topbar-tools">
+      <button type="button" class="tool-btn rest-top-btn" id="restTopBtn" data-act="rest" aria-label="잠깐 쉬기 — 쉬는 시간 정하기" title="잠깐 쉬기">☕</button>
       <span class="study-clock" id="studyClock" role="timer" aria-label="오늘 실제 공부 시간" title="화면을 맨 앞에 두고 공부한 시간만 잽니다. 탭을 벗어나거나 다른 앱으로 가면 자동으로 멈춰요.">
         <i class="sc-dot" id="studyClockDot" aria-hidden="true"></i>
         <span class="sc-ico" data-ico="tool_timer" aria-hidden="true">⏱</span><b id="studyClockVal">00:00</b>
@@ -5061,7 +5102,7 @@ const TEACHER = {
     "집중이 안 되는 날은 단어 3개만 보고 나가도 최고야!",
     "틀려도 괜찮아. 다시 보면 그게 내 실력이 돼.",
     "지연이 속도대로 가도 돼. 멈추지만 않으면 선생님은 만족해!",
-    "쉬고 싶으면 ‘잠깐 쉴게요’ 눌러! 시간 정해서 다시 오면 돼 🤙",
+    "쉬고 싶으면 ‘잠깐 쉬기’ 눌러! 시간 정해서 다시 오면 돼 🤙",
     "지금 이 10분이 3월의 지연이를 편하게 만들 거야!",
     "선생님은 지연이 편이야. 천천히, 그러나 꾸준히 같이 가자!",
     "오늘도 과외방에 온 것만으로 반은 해낸 거야. 나머지 반은 천천히 채우자!"
@@ -5102,7 +5143,7 @@ const NUDGES = {
   warm: {
     text: "좀 피곤해 보이네~ 얼른 가서 물 한 잔 마시고 쉬었다 와! 대신 마음속에 정한 시간엔 꼭 돌아와서 하기! 🤙",
     btns: [
-      {act:"nudge-rest", label:"잠깐 쉴게요 ☕", primary:true},
+      {act:"nudge-rest", label:"잠깐 쉬기 ☕", primary:true},
       {act:"nudge-continue", label:"계속 할게요"}
     ]
   }
@@ -8310,7 +8351,6 @@ function renderHomeHTML() {
     yesterdayReviewHTML() +
     promiseCardHTML() +
     resumeTilesHTML() +
-    endReviewRowHTML() +
     '</div>';
 
   const roadPanel = '<div class="htab-panel htab-sub" data-htab-panel="road"' + (ht === 'road' ? '' : ' hidden') + '>' +
@@ -9085,7 +9125,7 @@ function renderVocabHTML() {
   let html = '<div class="viewpane vocab-v5">';
   html += '<header class="board strip v4strip"><div class="strip-main"><p class="crumb">🏠 과외방 › 단어</p><h1>영단어·숙어</h1>' +
     '<p>핵심 영단어 ' + wordsN + '개 + 필수 숙어 ' + idiomN + '개 = ' + VOCAB.length + '개 · 완벽해요 ' + stats.vGood + '개</p></div>' +
-    '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
+    '</header>';
 
   // v5: 슬림 단어 상단 — 하루 목표(15/18/20) + 접어 두는 필터(주제·내신·학년·기억 + 꿀팁 + 페이스)
   html += '<div class="card vocab-top v4 v5">';
@@ -10505,7 +10545,7 @@ function renderGrammarHTML() {
   let html = '<div class="viewpane">';
   html += '<header class="board strip v4strip"><div class="strip-main"><p class="crumb">🏠 과외방 › 문법</p><h1>영어 문법</h1>' +
     '<p>원리로 끝내는 중2 기초 10챕터 · 완료 ' + stats.gDone + ' / ' + GRAMMAR.length + '</p></div>' +
-    '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
+    '</header>';
   html += examJumpBtnHTML('en');
   html += lessonMapHTML();
   html += '<div class="card">' +
@@ -10780,7 +10820,7 @@ function renderNotesHTML() {
   let html = '<div class="viewpane notes-v4">';
   html += '<header class="board strip v4strip"><div class="strip-main"><p class="crumb">🏠 과외방 › 복습·기록</p><h1>질문·오답 노트</h1>' +
     '<p>헷갈린 것은 적어 두면 내 것이 돼요 · 노트 ' + notes.length + '개 · 헷갈려요 단어 ' + confused.length + '개</p></div>' +
-    '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
+    '</header>';
 
   // v4.2: 기출 유형에서 틀린 문제 자동 오답노트 섹션 (1클릭 다시 풀기)
   html += notesExamWrongHTML();
@@ -11718,7 +11758,7 @@ function renderExamHTML() {
     '<p class="crumb">🏠 과외방 › 내신 기출 유형</p>' +
     '<h1>' + iconHTML('exam') + ' 내신 기출 도전 <span class="ex-h1-sub">(초·중·고)</span></h1>' +
     '<p>내신 기출 유형 · 동아(윤정미) 중2 L1~L8 연계 · ' + esc(EXAM_V42.meta.ratioLabel) + '</p></div>' +
-    '<button type="button" class="rest-btn on-board" data-act="rest">잠깐 쉴게요 ☕</button></header>';
+    '</header>';
   html += '<p class="exam-honest">※ ' + esc(EXAM_V42.meta.note) + ' · <b>내신 기출 유형</b>으로 표기한 교과서 연계 연습입니다.</p>';
   html += examTopHTML(bank, ex, wrongTotal);
   if (!q) {
@@ -12018,7 +12058,7 @@ function openRestModal() {
   const cur = getPromise();
   root.innerHTML = '<div class="sheet-backdrop" id="restModal" role="dialog" aria-modal="true" aria-labelledby="restTitle">' +
     '<div class="sheet">' +
-      '<h2 id="restTitle">잠깐 쉴게요 ☕</h2>' +
+      '<h2 id="restTitle">잠깐 쉬기 ☕</h2>' +
       '<p class="rest-msg">' + esc(REST_MSG) + '</p>' +
       (cur ? '<p class="rest-sub">지금 약속: ' + esc(cur.label) + '까지 돌아오기</p>' : '') +
       '<p class="rest-sub">돌아올 시간을 골라 주면 선생님이 약속 기억하고 있을게!</p>' +
@@ -12884,10 +12924,20 @@ function wmHeaderHTML(st) {
       '<span class="wm-bar-lbl"><b>' + st.known + '</b>/1,000 · 🔥 ' + streak + '일</span></div>' +
   '</header>';
 }
+function wmEnergyBarHTML(st) {
+  var goal = wmDailyGoal();
+  var pct = Math.min(100, Math.round(st.today / goal * 100));
+  var done = st.today >= goal;
+  return '<span class="wm-today">오늘 <b>' + st.today + '</b>/' + goal + '개</span>' +
+    '<span class="wm-ebar' + (done ? ' done' : '') + '" role="progressbar" aria-label="오늘 목표 진행률" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + Math.min(st.today, goal) + '" aria-valuetext="' + pct + '%">' +
+      '<i style="width:' + pct + '%"></i></span>' +
+    '<span class="wm-epct' + (done ? ' done' : '') + '" aria-label="' + pct + '%' + (done ? ' 달성' : '') + '">' + pct + '%' + (done ? '<em class="wm-done-badge">달성!</em>' : '') + '</span>';
+}
 function wmStripHTML(st) {
-  var sd = wmStartDay(), goal = wmDailyGoal();
+  var sd = wmStartDay();
   return '<div class="wm-strip" role="group" aria-label="목표 요약 — 시작 DAY, 오늘 목표, 타이머">' +
-    '<span class="wm-strip-txt">DAY <b>' + pad2(sd) + '</b>부터 · 오늘 <b>' + st.today + '</b>/' + goal + '개</span>' +
+    '<span class="wm-strip-txt">DAY <b>' + pad2(sd) + '</b><span class="wm-from">부터</span></span>' +
+    wmEnergyBarHTML(st) +
     wmTimerChipHTML() + '</div>';
 }
 function wmTimerDoneHTML() {
